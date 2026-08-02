@@ -11,6 +11,7 @@ import {
   CardContent,
   Chip,
   FormControlLabel,
+  InputAdornment,
   MenuItem,
   Stack,
   Switch,
@@ -20,6 +21,7 @@ import {
 import {
   CategoryOutlined,
   Inventory2Outlined,
+  LockOutlined,
   SearchOutlined,
 } from "@mui/icons-material";
 import { ProductType } from "@prisma/client";
@@ -101,6 +103,19 @@ export function ProductFormMui({
                 {...register("code")}
                 error={Boolean(errors.code)}
                 required
+                slotProps={{
+                  htmlInput: {
+                    readOnly: true,
+                    "aria-readonly": true,
+                  },
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <LockOutlined fontSize="small" color="disabled" />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
               />
               <TextField
                 label={common("name")}

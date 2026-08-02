@@ -26,6 +26,34 @@ test("Arabic mode keeps the workspace and DataGrid in RTL", async ({ page }) => 
   const viewportWidth = page.viewportSize()?.width ?? 1280;
   expect(rtlDrawer?.x ?? 0).toBeGreaterThan(viewportWidth - 300);
 
+  const assistantFab = page.getByTestId("ai-assistant-trigger");
+  const assistantBox = await assistantFab.boundingBox();
+  expect((assistantBox?.x ?? Number.POSITIVE_INFINITY) + (assistantBox?.width ?? 0)).toBeLessThanOrEqual(
+    rtlDrawer?.x ?? 0,
+  );
+
+  const widgetLayers = await page.evaluate(() => {
+    const assistant = document.querySelector('[data-testid="ai-assistant-trigger"]');
+    const drawer = document.querySelector(".MuiDrawer-paper");
+    return {
+      assistant: assistant ? Number.parseInt(getComputedStyle(assistant).zIndex, 10) : 0,
+      drawer: drawer ? Number.parseInt(getComputedStyle(drawer).zIndex, 10) : 0,
+    };
+  });
+  expect(widgetLayers.assistant).toBeGreaterThan(widgetLayers.drawer);
+
+  await page.goto("/purchases", { waitUntil: "domcontentloaded", timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: "فواتير الشراء", exact: true })).toBeVisible();
+    await expect(page.getByText("إجمالي الفاتورة", { exact: true }).last()).toBeVisible();
+  await expect(page.getByText("Supplier Information", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Invoice Total", { exact: true })).toHaveCount(0);
+
+  await page.goto("/sales", { waitUntil: "domcontentloaded", timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: "فواتير البيع", exact: true })).toBeVisible();
+    await expect(page.getByText("بيانات العميل", { exact: true }).last()).toBeVisible();
+  await expect(page.getByText("Customer Information", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Invoice Total", { exact: true })).toHaveCount(0);
+
   await page.goto("/inventory/movements", {
     waitUntil: "domcontentloaded",
     timeout: 30_000,

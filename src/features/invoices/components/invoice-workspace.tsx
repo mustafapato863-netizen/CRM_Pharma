@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Alert,
   Autocomplete,
@@ -104,6 +104,7 @@ export function InvoiceWorkspace({
   canCreate,
 }: InvoiceWorkspaceProps) {
   const locale = useLocale();
+  const t = useTranslations("invoices");
 
   // Form State
   const [selectedPartyId, setSelectedPartyId] = useState<string>("");
@@ -354,14 +355,14 @@ export function InvoiceWorkspace({
   // Submit invoice
   const handleSubmitInvoice = async () => {
     if (!selectedPartyId) {
-      setSnackbarMessage(mode === "purchase" ? "رجاءً اختر المورد أولاً" : "رجاءً اختر العميل أولاً");
+      setSnackbarMessage(t(mode === "purchase" ? "selectSupplierFirst" : "selectCustomerFirst"));
       setSnackbarSeverity("error");
       return;
     }
 
     const validLines = lines.filter((l) => l.productId && l.quantity > 0);
     if (validLines.length === 0) {
-      setSnackbarMessage("يجب إضافة منتج واحد على الأقل بكمية صالحة");
+      setSnackbarMessage(t("addValidProduct"));
       setSnackbarSeverity("error");
       return;
     }
@@ -369,12 +370,12 @@ export function InvoiceWorkspace({
     // Validate batches
     for (const line of validLines) {
       if (mode === "sales" && !line.batchId) {
-        setSnackbarMessage("رجاءً اختر رقم التشغيلة للمنتجات المباعة");
+        setSnackbarMessage(t("selectBatchForSales"));
         setSnackbarSeverity("error");
         return;
       }
       if (mode === "purchase" && !line.batchNumber) {
-        setSnackbarMessage("رجاءً أدخل رقم التشغيلة للمنتجات المشتراة");
+        setSnackbarMessage(t("enterBatchForPurchase"));
         setSnackbarSeverity("error");
         return;
       }
@@ -424,20 +425,20 @@ export function InvoiceWorkspace({
     if (res.success) {
       setSnackbarMessage(
         mode === "purchase"
-          ? "تم حفظ فاتورة المشتريات وتحديث المخزون بنجاح!"
-          : "تمت عملية البيع وحفظ فاتورة المبيعات بنجاح!"
+          ? t("purchaseSaved")
+          : t("salesSaved")
       );
       setSnackbarSeverity("success");
       handleReset();
     } else {
-      setSnackbarMessage(res.error || "حدث خطأ أثناء حفظ الفاتورة");
+      setSnackbarMessage(res.error || t("invoiceSaveError"));
       setSnackbarSeverity("error");
     }
   };
 
   // Mock handlers for Quick Actions
   const handleQuickAction = (actionName: string) => {
-    setSnackbarMessage(`ميزة "${actionName}" تم محاكاتها بنجاح!`);
+    setSnackbarMessage(t("quickActionMessage", { action: actionName }));
     setSnackbarSeverity("success");
   };
 
@@ -472,9 +473,9 @@ export function InvoiceWorkspace({
               variant="outlined"
               size="small"
               startIcon={<SaveRounded fontSize="small" />}
-              onClick={() => handleQuickAction("حفظ كمسودة (Save Draft)")}
+              onClick={() => handleQuickAction(t("saveDraft"))}
             >
-              Save Draft
+              {t("saveDraft")}
             </Button>
             <Button
               variant="contained"
@@ -491,17 +492,17 @@ export function InvoiceWorkspace({
               disabled={isSubmitting || !canCreate}
               onClick={handleSubmitInvoice}
             >
-              {mode === "purchase" ? "Submit Invoice" : "Complete Sale"}
+              {t(mode === "purchase" ? "submitInvoice" : "completeSale")}
             </Button>
             <IconButton
               size="small"
-              onClick={() => handleQuickAction("طباعة الفاتورة (Print)")}
-              aria-label={mode === "purchase" ? "Print purchase invoice" : "Print sales invoice"}
+              onClick={() => handleQuickAction(t("printInvoice"))}
+              aria-label={t(mode === "purchase" ? "printPurchaseInvoice" : "printSalesInvoice")}
               sx={{ border: 1, borderColor: "divider", borderRadius: 1.5, px: 1.25, py: 0.75 }}
             >
               <PrintRounded fontSize="small" sx={{ mr: 0.5 }} />
               <Typography variant="button" sx={{ fontSize: "0.8125rem", fontWeight: 700 }}>
-                {mode === "purchase" ? "Print" : "Print Receipt"}
+                {t(mode === "purchase" ? "print" : "printReceipt")}
               </Typography>
             </IconButton>
             {mode === "sales" && (
@@ -509,14 +510,14 @@ export function InvoiceWorkspace({
                 variant="outlined"
                 color="secondary"
                 size="small"
-                onClick={() => handleQuickAction("تعليق الفاتورة (Hold)")}
+                onClick={() => handleQuickAction(t("holdInvoice"))}
               >
-                Hold
+                {t("holdInvoice")}
               </Button>
             )}
             <IconButton
               size="small"
-              aria-label="More invoice actions"
+              aria-label={t("moreActions")}
               sx={{ border: 1, borderColor: "divider", borderRadius: 1.5 }}
             >
               <MoreVertRounded fontSize="small" />
@@ -541,13 +542,13 @@ export function InvoiceWorkspace({
               <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
                 <Box>
                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>
-                    Invoice Total
+                    {t("invoiceTotal")}
                   </Typography>
                   <Typography variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
                     {currency} {grandTotal.toLocaleString(locale, { minimumFractionDigits: 2 })}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                    incl. all taxes
+                    {t("inclTaxes")}
                   </Typography>
                 </Box>
                 <Avatar sx={{ bgcolor: "primary.main", color: "primary.contrastText" }}>
@@ -572,24 +573,24 @@ export function InvoiceWorkspace({
               <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
                 <Box>
                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>
-                    Paid Amount
+                    {t("paidAmount")}
                   </Typography>
                   <Typography variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
                     {currency} {amountPaid.toLocaleString(locale, { minimumFractionDigits: 2 })}
                   </Typography>
                   <Box sx={{ mt: 0.5 }}>
                     {amountPaid >= grandTotal && grandTotal > 0 ? (
-                      <Chip label="Paid in full" size="small" color="success" sx={{ height: 20, fontSize: "0.68rem" }} />
+                      <Chip label={t("paidInFull")} size="small" color="success" sx={{ height: 20, fontSize: "0.68rem" }} />
                     ) : grandTotal > 0 ? (
                       <Chip
-                        label={`${((amountPaid / grandTotal) * 100).toFixed(2)}% of total`}
+                        label={t("percentOfTotal", { percent: ((amountPaid / grandTotal) * 100).toFixed(2) })}
                         size="small"
                         color="success"
                         sx={{ height: 20, fontSize: "0.68rem" }}
                       />
                     ) : (
                       <Typography variant="caption" color="text.secondary">
-                        No payments yet
+                        {t("noPaymentsYet")}
                       </Typography>
                     )}
                   </Box>
@@ -616,7 +617,7 @@ export function InvoiceWorkspace({
               <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
                 <Box>
                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>
-                    {mode === "purchase" ? "Due Amount" : "Balance / Change"}
+                    {t(mode === "purchase" ? "dueAmount" : "balanceChange")}
                   </Typography>
                   <Typography variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
                     {currency}{" "}
@@ -627,21 +628,21 @@ export function InvoiceWorkspace({
                   <Box sx={{ mt: 0.5 }}>
                     {mode === "purchase" ? (
                       <Chip
-                        label={`${((remainingBalance / (grandTotal || 1)) * 100).toFixed(2)}% remaining`}
+                        label={t("percentRemaining", { percent: ((remainingBalance / (grandTotal || 1)) * 100).toFixed(2) })}
                         size="small"
                         color="warning"
                         sx={{ height: 20, fontSize: "0.68rem" }}
                       />
                     ) : amountPaid > grandTotal ? (
                       <Chip
-                        label="Change to customer"
+                        label={t("changeToCustomer")}
                         size="small"
                         color="secondary"
                         sx={{ height: 20, fontSize: "0.68rem" }}
                       />
                     ) : (
                       <Chip
-                        label="Remaining due"
+                        label={t("remainingDue")}
                         size="small"
                         color="warning"
                         sx={{ height: 20, fontSize: "0.68rem" }}
@@ -676,13 +677,13 @@ export function InvoiceWorkspace({
               <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
                 <Box>
                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>
-                    {mode === "purchase" ? "Total Items" : "Items Count"}
+                    {t(mode === "purchase" ? "totalItems" : "itemsCount")}
                   </Typography>
                   <Typography variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
                     {lineCount}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                    Line items
+                    {t("lineItems")}
                   </Typography>
                 </Box>
                 <Avatar sx={{ bgcolor: "info.main", color: "info.contrastText" }}>
@@ -701,7 +702,7 @@ export function InvoiceWorkspace({
           <Card variant="outlined" sx={{ height: "100%" }}>
             <CardContent sx={{ p: 2.25 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 2 }}>
-                {mode === "purchase" ? "Supplier Information" : "Customer Information"}
+                {t(mode === "purchase" ? "supplierInformation" : "customerInformation")}
               </Typography>
 
               <Stack spacing={2}>
@@ -713,7 +714,7 @@ export function InvoiceWorkspace({
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label={mode === "purchase" ? "Supplier Name" : "Customer Name"}
+                      label={t(mode === "purchase" ? "supplierName" : "customerName")}
                       variant="outlined"
                       size="small"
                     />
@@ -726,7 +727,7 @@ export function InvoiceWorkspace({
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         fullWidth
-                        label="Contact Person"
+                        label={t("contactPerson")}
                         value={selectedPartyId ? "Mr. Ahmed Salah" : ""}
                         disabled
                         size="small"
@@ -735,7 +736,7 @@ export function InvoiceWorkspace({
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         fullWidth
-                        label="Phone"
+                        label={t("phone")}
                         value={selectedPartyId ? "+20 100 555 1234" : ""}
                         disabled
                         size="small"
@@ -744,7 +745,7 @@ export function InvoiceWorkspace({
                     <Grid size={{ xs: 12 }}>
                       <TextField
                         fullWidth
-                        label="Email"
+                        label={t("email")}
                         value={selectedPartyId ? "orders@globalpharma.com" : ""}
                         disabled
                         size="small"
@@ -753,27 +754,27 @@ export function InvoiceWorkspace({
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         fullWidth
-                        label="Invoice Reference"
+                        label={t("invoiceReference")}
                         value={reference}
                         onChange={(e) => setReference(e.target.value)}
                         size="small"
-                        placeholder="e.g. INV-GPD-2024-0567"
+                        placeholder={t("invoiceReferencePlaceholder")}
                       />
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         select
                         fullWidth
-                        label="Payment Terms"
+                        label={t("paymentTerms")}
                         value={paymentMethod === "Cash" ? "Cash" : "Net 30 Days"}
                         onChange={(e) =>
                           setPaymentMethod(e.target.value === "Cash" ? "Cash" : "Bank Transfer")
                         }
                         size="small"
                       >
-                        <MenuItem value="Net 30 Days">Net 30 Days</MenuItem>
-                        <MenuItem value="Net 15 Days">Net 15 Days</MenuItem>
-                        <MenuItem value="Cash">Cash on Delivery</MenuItem>
+                        <MenuItem value="Net 30 Days">{t("net30Days")}</MenuItem>
+                        <MenuItem value="Net 15 Days">{t("net15Days")}</MenuItem>
+                        <MenuItem value="Cash">{t("cashOnDelivery")}</MenuItem>
                       </TextField>
                     </Grid>
                   </Grid>
@@ -783,7 +784,7 @@ export function InvoiceWorkspace({
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         fullWidth
-                        label="Phone"
+                        label={t("phone")}
                         value={selectedPartyId ? "+20 102 345 6789" : ""}
                         disabled
                         size="small"
@@ -792,7 +793,7 @@ export function InvoiceWorkspace({
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         fullWidth
-                        label="Email"
+                        label={t("email")}
                         value={selectedPartyId ? "sara.ali@email.com" : ""}
                         disabled
                         size="small"
@@ -802,20 +803,20 @@ export function InvoiceWorkspace({
                       <TextField
                         select
                         fullWidth
-                        label="Customer Type"
+                        label={t("customerType")}
                         value="Retail"
                         disabled
                         size="small"
                       >
-                        <MenuItem value="Retail">Retail</MenuItem>
-                        <MenuItem value="Wholesale">Wholesale</MenuItem>
+                        <MenuItem value="Retail">{t("retail")}</MenuItem>
+                        <MenuItem value="Wholesale">{t("wholesale")}</MenuItem>
                       </TextField>
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                         <TextField
                           fullWidth
-                          label="Loyalty Points"
+                          label={t("loyaltyPoints")}
                           value={selectedPartyId ? "820 pts" : ""}
                           disabled
                           size="small"
@@ -823,7 +824,7 @@ export function InvoiceWorkspace({
                         {selectedPartyId && (
                           <Chip
                             icon={<StarRounded fontSize="small" />}
-                            label="Loyalty Member"
+                            label={t("loyaltyMember")}
                             color="success"
                             size="small"
                           />
@@ -842,7 +843,7 @@ export function InvoiceWorkspace({
           <Card variant="outlined" sx={{ height: "100%" }}>
             <CardContent sx={{ p: 2.25 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 2 }}>
-                Invoice Details
+                {t("invoiceDetails")}
               </Typography>
 
               <Grid container spacing={2}>
@@ -850,7 +851,7 @@ export function InvoiceWorkspace({
                   <TextField
                     fullWidth
                     type="date"
-                    label={mode === "purchase" ? "Purchase Date" : "Sale Date"}
+                    label={t(mode === "purchase" ? "purchaseDate" : "saleDate")}
                     value={invoiceDate}
                     onChange={(e) => setInvoiceDate(e.target.value)}
                     slotProps={{ inputLabel: { shrink: true } }}
@@ -861,7 +862,7 @@ export function InvoiceWorkspace({
                   <TextField
                     fullWidth
                     type={mode === "purchase" ? "date" : "text"}
-                    label={mode === "purchase" ? "Due Date" : "Cashier / User"}
+                    label={t(mode === "purchase" ? "dueDate" : "cashierUser")}
                     value={mode === "purchase" ? dueDate : "Pharmacist Admin"}
                     onChange={(e) => mode === "purchase" && setDueDate(e.target.value)}
                     slotProps={{ inputLabel: { shrink: true } }}
@@ -873,41 +874,41 @@ export function InvoiceWorkspace({
                   <TextField
                     select
                     fullWidth
-                    label="Warehouse / Store"
+                    label={t("warehouseStore")}
                     value={warehouseId}
                     onChange={(e) => setWarehouseId(e.target.value)}
                     size="small"
                   >
-                    <MenuItem value="Main Warehouse">Main Warehouse</MenuItem>
-                    <MenuItem value="Secondary Store">Secondary Store</MenuItem>
+                        <MenuItem value="Main Warehouse">{t("mainWarehouse")}</MenuItem>
+                        <MenuItem value="Secondary Store">{t("secondaryStore")}</MenuItem>
                   </TextField>
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     select
                     fullWidth
-                    label="Status"
+                    label={t("status")}
                     value={mode === "purchase" ? "Pending" : "Completed"}
                     disabled
                     size="small"
                   >
-                    <MenuItem value="Pending">Pending</MenuItem>
-                    <MenuItem value="Completed">Completed</MenuItem>
-                    <MenuItem value="Draft">Draft</MenuItem>
+                    <MenuItem value="Pending">{t("pending")}</MenuItem>
+                    <MenuItem value="Completed">{t("completed")}</MenuItem>
+                    <MenuItem value="Draft">{t("draft")}</MenuItem>
                   </TextField>
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     select
                     fullWidth
-                    label="Payment Method"
+                    label={t("paymentMethod")}
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
                     size="small"
                   >
-                    <MenuItem value="Cash">Cash</MenuItem>
-                    <MenuItem value="Bank Transfer">Bank Transfer</MenuItem>
-                    <MenuItem value="Card">Card</MenuItem>
+                    <MenuItem value="Cash">{t("cash")}</MenuItem>
+                    <MenuItem value="Bank Transfer">{t("bankTransfer")}</MenuItem>
+                    <MenuItem value="Card">{t("card")}</MenuItem>
                   </TextField>
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
@@ -915,7 +916,7 @@ export function InvoiceWorkspace({
                     <TextField
                       select
                       fullWidth
-                      label="Currency"
+                      label={t("currency")}
                       value={currency}
                       onChange={(e) => setCurrency(e.target.value)}
                       size="small"
@@ -928,14 +929,14 @@ export function InvoiceWorkspace({
                     <TextField
                       select
                       fullWidth
-                      label="Sales Channel"
+                      label={t("salesChannel")}
                       value={salesChannel}
                       onChange={(e) => setSalesChannel(e.target.value)}
                       size="small"
                     >
-                      <MenuItem value="Walk-in">Walk-in</MenuItem>
-                      <MenuItem value="Delivery">Delivery</MenuItem>
-                      <MenuItem value="Online">Online</MenuItem>
+                      <MenuItem value="Walk-in">{t("walkIn")}</MenuItem>
+                      <MenuItem value="Delivery">{t("delivery")}</MenuItem>
+                      <MenuItem value="Online">{t("online")}</MenuItem>
                     </TextField>
                   )}
                 </Grid>
@@ -951,7 +952,7 @@ export function InvoiceWorkspace({
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
             <TextField
               fullWidth
-              placeholder="Scan barcode or search product by name..."
+              placeholder={t("scanBarcodePlaceholder")}
               size="small"
               slotProps={{
                 input: {
@@ -983,7 +984,7 @@ export function InvoiceWorkspace({
                         },
                       ]);
                     }
-                    setSnackbarMessage(`تمت محاكاة مسح الباركود لمنتج: ${prod.name}`);
+                    setSnackbarMessage(t("barcodeScanned", { product: prod.name }));
                     setSnackbarSeverity("success");
                   }
                 }
@@ -992,18 +993,18 @@ export function InvoiceWorkspace({
             <Button
               variant="outlined"
               size="small"
-              onClick={() => handleQuickAction("إضافة سريعة (Quick Add)")}
+              onClick={() => handleQuickAction(t("quickAdd"))}
               sx={{ whiteSpace: "nowrap" }}
             >
-              Quick Add
+              {t("quickAdd")}
             </Button>
             <Button
               variant="outlined"
               size="small"
-              onClick={() => handleQuickAction("المنتجات الأخيرة (Recent Items)")}
+              onClick={() => handleQuickAction(t("recentItems"))}
               sx={{ whiteSpace: "nowrap" }}
             >
-              Recent Items
+              {t("recentItems")}
             </Button>
           </Stack>
         </Paper>
@@ -1013,7 +1014,7 @@ export function InvoiceWorkspace({
       <Card variant="outlined">
         <Box sx={{ p: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
-            Invoice Items
+            {t("invoiceItems")}
           </Typography>
           <Stack direction="row" spacing={1}>
             <Button
@@ -1022,7 +1023,7 @@ export function InvoiceWorkspace({
               startIcon={<AddRounded fontSize="small" />}
               onClick={addLineItem}
             >
-              Add Item
+              {t("addItem")}
             </Button>
             {mode === "purchase" && (
               <>
@@ -1030,17 +1031,17 @@ export function InvoiceWorkspace({
                   variant="outlined"
                   size="small"
                   startIcon={<FileDownloadRounded fontSize="small" />}
-                  onClick={() => handleQuickAction("استيراد عناصر (Import Items)")}
+                  onClick={() => handleQuickAction(t("importItems"))}
                 >
-                  Import Items
+                  {t("importItems")}
                 </Button>
                 <Button
                   variant="outlined"
                   size="small"
                   startIcon={<QrCodeScannerRounded fontSize="small" />}
-                  onClick={() => handleQuickAction("مسح الباركود (Scan Barcode)")}
+                  onClick={() => handleQuickAction(t("scanBarcode"))}
                 >
-                  Scan Barcode
+                  {t("scanBarcode")}
                 </Button>
               </>
             )}
@@ -1052,27 +1053,27 @@ export function InvoiceWorkspace({
             <TableHead>
               <TableRow>
                 <TableCell width={50}>#</TableCell>
-                <TableCell sx={{ minWidth: 220 }}>Product</TableCell>
+                <TableCell sx={{ minWidth: 220 }}>{t("product")}</TableCell>
                 {mode === "purchase" ? (
                   <>
-                    <TableCell sx={{ minWidth: 140 }}>Batch No.</TableCell>
-                    <TableCell sx={{ minWidth: 140 }}>Expiry Date</TableCell>
+                    <TableCell sx={{ minWidth: 140 }}>{t("batchNumberShort")}</TableCell>
+                    <TableCell sx={{ minWidth: 140 }}>{t("expiryDate")}</TableCell>
                   </>
                 ) : (
                   <>
-                    <TableCell sx={{ minWidth: 140 }}>Barcode</TableCell>
-                    <TableCell sx={{ minWidth: 120 }}>Available Stock</TableCell>
+                    <TableCell sx={{ minWidth: 140 }}>{t("barcode")}</TableCell>
+                    <TableCell sx={{ minWidth: 120 }}>{t("availableStock")}</TableCell>
                   </>
                 )}
-                <TableCell width={100}>Qty</TableCell>
-                <TableCell width={120}>{mode === "purchase" ? "Unit Cost" : "Unit Price"}</TableCell>
-                <TableCell width={110}>Discount</TableCell>
-                <TableCell width={100}>Tax (14%)</TableCell>
+                <TableCell width={100}>{t("quantityShort")}</TableCell>
+                <TableCell width={120}>{t(mode === "purchase" ? "unitCost" : "unitPrice")}</TableCell>
+                <TableCell width={110}>{t("discount")}</TableCell>
+                <TableCell width={100}>{t("taxRate", { rate: 14 })}</TableCell>
                 <TableCell width={130} align="right">
-                  Line Total
+                  {t("lineTotal")}
                 </TableCell>
                 <TableCell width={60} align="center">
-                  Actions
+                  {t("actions")}
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -1104,7 +1105,7 @@ export function InvoiceWorkspace({
                             onChange={(e) => updateLineItem(index, "batchNumber", e.target.value)}
                             size="small"
                             fullWidth
-                            placeholder="e.g. B-PAN-01"
+                            placeholder={t("batchNumberPlaceholder")}
                           />
                         </TableCell>
                         <TableCell>
@@ -1126,7 +1127,7 @@ export function InvoiceWorkspace({
                               `${option.batchNumber} (Exp: ${
                                 option.expiryDate
                                   ? new Date(option.expiryDate).toLocaleDateString(locale)
-                                  : "N/A"
+                                  : t("notAvailable")
                               })`
                             }
                             value={availableBatches.find((b) => b.id === line.batchId) || null}
@@ -1136,7 +1137,7 @@ export function InvoiceWorkspace({
                                 {...params}
                                 variant="outlined"
                                 size="small"
-                                placeholder="Select Batch"
+                                placeholder={t("selectBatch")}
                               />
                             )}
                             size="small"
@@ -1204,7 +1205,7 @@ export function InvoiceWorkspace({
                         size="small"
                         color="error"
                         onClick={() => removeLineItem(index)}
-                        aria-label={`Remove invoice line ${index + 1}`}
+                        aria-label={t("removeInvoiceLine", { number: index + 1 })}
                       >
                         <DeleteOutlineRounded fontSize="small" />
                       </IconButton>
@@ -1226,16 +1227,16 @@ export function InvoiceWorkspace({
             <Card variant="outlined" sx={{ height: "100%" }}>
               <CardContent sx={{ p: 2.25, display: "flex", flexDirection: "column", gap: 2 }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
-                  Notes & Attachments
+                  {t("notesAttachments")}
                 </Typography>
                 <TextField
                   multiline
                   minRows={3}
-                  label="Internal Notes / Remarks"
+                  label={t("internalNotes")}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   fullWidth
-                  placeholder="e.g. Delivered on time. All items received in good condition."
+                  placeholder={t("notesPlaceholderPurchase")}
                 />
 
                 {/* Upload box */}
@@ -1264,10 +1265,10 @@ export function InvoiceWorkspace({
                   />
                   <CloudUploadRounded color="primary" sx={{ fontSize: 36, mb: 1 }} />
                   <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                    Drop files here or click to upload
+                    {t("dropFiles")}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                    PDF, JPG, PNG up to 10MB
+                    {t("fileTypes")}
                   </Typography>
                 </Box>
 
@@ -1289,7 +1290,7 @@ export function InvoiceWorkspace({
                         size="small"
                         color="error"
                         onClick={() => removeAttachment(idx)}
-                        aria-label={`Remove attachment ${idx + 1}`}
+                        aria-label={t("removeAttachment", { number: idx + 1 })}
                       >
                         <DeleteOutlineRounded fontSize="small" />
                       </IconButton>
@@ -1304,16 +1305,16 @@ export function InvoiceWorkspace({
               <Card variant="outlined">
                 <CardContent sx={{ p: 2 }}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5 }}>
-                    Notes
+                    {t("notes")}
                   </Typography>
                   <TextField
                     multiline
                     minRows={3}
-                    label="Notes & Remarks"
+                    label={t("notesRemarks")}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     fullWidth
-                    placeholder="Add notes about this sale..."
+                    placeholder={t("notesPlaceholderSales")}
                     size="small"
                   />
                 </CardContent>
@@ -1322,7 +1323,7 @@ export function InvoiceWorkspace({
               <Card variant="outlined" sx={{ flexGrow: 1 }}>
                 <CardContent sx={{ p: 2 }}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5 }}>
-                    Recent Customers
+                    {t("recentCustomers")}
                   </Typography>
                   <Stack spacing={1}>
                     {[
@@ -1363,8 +1364,8 @@ export function InvoiceWorkspace({
                         <Chip label={`${item.points} pts`} size="small" variant="outlined" sx={{ height: 20 }} />
                       </Box>
                     ))}
-                    <Button variant="text" size="small" onClick={() => handleQuickAction("عرض كافة العملاء")}>
-                      View All Customers
+                    <Button variant="text" size="small" onClick={() => handleQuickAction(t("viewAllCustomers"))}>
+                      {t("viewAllCustomers")}
                     </Button>
                   </Stack>
                 </CardContent>
@@ -1379,29 +1380,29 @@ export function InvoiceWorkspace({
             <Card variant="outlined" sx={{ height: "100%" }}>
               <CardContent sx={{ p: 2 }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5 }}>
-                  Quick Actions
+                    {t("quickActions")}
                 </Typography>
                 <Stack spacing={1.5}>
                   <Button
                     variant="outlined"
                     fullWidth
-                    onClick={() => handleQuickAction("تطبيق الخصم (Apply Discount)")}
+                    onClick={() => handleQuickAction(t("applyDiscount"))}
                   >
-                    Apply Discount
+                    {t("applyDiscount")}
                   </Button>
                   <Button
                     variant="outlined"
                     fullWidth
-                    onClick={() => handleQuickAction("استبدال النقاط (Redeem Points)")}
+                    onClick={() => handleQuickAction(t("redeemPoints"))}
                   >
-                    Redeem Points
+                    {t("redeemPoints")}
                   </Button>
                   <Button
                     variant="outlined"
                     fullWidth
-                    onClick={() => handleQuickAction("طباعة عرض السعر (Print Proforma)")}
+                    onClick={() => handleQuickAction(t("printProforma"))}
                   >
-                    Print Proforma Invoice
+                    {t("printProforma")}
                   </Button>
                 </Stack>
               </CardContent>
@@ -1414,13 +1415,13 @@ export function InvoiceWorkspace({
           <Card variant="outlined" sx={{ height: "100%" }}>
             <CardContent sx={{ p: 2.25, display: "flex", flexDirection: "column", gap: 1.75 }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
-                {mode === "purchase" ? "Invoice Summary" : "Sale Summary"}
+                {t(mode === "purchase" ? "invoiceSummary" : "saleSummary")}
               </Typography>
 
               <Stack spacing={1.25}>
                 <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                   <Typography variant="body2" color="text.secondary">
-                    Subtotal (Excl. Tax)
+                    {t("subtotalExclTax")}
                   </Typography>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {currency} {subtotalSum.toFixed(2)}
@@ -1429,7 +1430,7 @@ export function InvoiceWorkspace({
 
                 <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                   <Typography variant="body2" color="text.secondary">
-                    Total Discount
+                    {t("discountTotal")}
                   </Typography>
                   <Typography variant="body2" sx={{ fontWeight: 600, color: "error.main" }}>
                     - {currency} {discountSum.toFixed(2)}
@@ -1438,7 +1439,7 @@ export function InvoiceWorkspace({
 
                 <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                   <Typography variant="body2" color="text.secondary">
-                    VAT (14%)
+                    {t("taxRate", { rate: 14 })}
                   </Typography>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {currency} {taxSum.toFixed(2)}
@@ -1448,7 +1449,7 @@ export function InvoiceWorkspace({
                 {mode === "purchase" && (
                   <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <Typography variant="body2" color="text.secondary">
-                      Shipping / Other Costs
+                      {t("shippingOtherCosts")}
                     </Typography>
                     <TextField
                       type="number"
@@ -1466,7 +1467,7 @@ export function InvoiceWorkspace({
 
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <Typography variant="subtitle1" sx={{ fontWeight: 850 }}>
-                  Grand Total
+                  {t("grandTotal")}
                 </Typography>
                 <Typography variant="h5" color="primary" sx={{ fontWeight: 900 }}>
                   {currency} {grandTotal.toFixed(2)}
@@ -1475,7 +1476,7 @@ export function InvoiceWorkspace({
 
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <Typography variant="body2" color="text.secondary">
-                  {mode === "purchase" ? "Paid Amount" : "Amount Received"}
+                  {t(mode === "purchase" ? "paidAmount" : "amountReceived")}
                 </Typography>
                 <TextField
                   type="number"
@@ -1506,10 +1507,10 @@ export function InvoiceWorkspace({
               >
                 <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
                   {mode === "purchase"
-                    ? "Remaining Balance"
+                    ? t("remainingBalance")
                     : amountPaid >= grandTotal
-                    ? "Change Due"
-                    : "Remaining Due"}
+                    ? t("changeDue")
+                    : t("remainingDue")}
                 </Typography>
                 <Typography
                   variant="subtitle1"
@@ -1546,7 +1547,7 @@ export function InvoiceWorkspace({
                   <TrendingUpRounded color="success" />
                   <Box>
                     <Typography variant="caption" color="success.main" sx={{ fontWeight: 800, display: "block" }}>
-                      Estimated Profit
+                      {t("estimatedProfit")}
                     </Typography>
                     <Typography variant="body2" sx={{ fontWeight: 700 }}>
                       EGP {estimatedProfit.value.toFixed(2)} ({estimatedProfit.percentage.toFixed(2)}%)
@@ -1564,9 +1565,62 @@ export function InvoiceWorkspace({
         open={Boolean(snackbarMessage)}
         onClose={() => setSnackbarMessage(null)}
         autoHideDuration={4000}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        sx={(theme) => ({
+          bottom: { xs: 88, sm: 24 },
+          width: { xs: "calc(100vw - 24px)", sm: 560 },
+          maxWidth: "calc(100vw - 24px)",
+          zIndex: theme.zIndex.snackbar + 1,
+          "& .MuiAlert-root": {
+            width: "100%",
+            minHeight: 56,
+            alignItems: "center",
+            gap: 1.25,
+            padding: { xs: "8px 14px", sm: "9px 16px" },
+            borderRadius: 2.5,
+            boxShadow: "0 14px 34px color-mix(in srgb, #0f172a 22%, transparent)",
+            "& .MuiAlert-icon": {
+              flexShrink: 0,
+              margin: 0,
+              padding: 0,
+            },
+            "& .MuiAlert-message": {
+              flex: "1 1 auto",
+              minWidth: 0,
+              padding: 0,
+              lineHeight: 1.5,
+              direction: locale === "ar" ? "rtl" : "ltr",
+              textAlign: locale === "ar" ? "right" : "left",
+            },
+            "& .MuiAlert-action": {
+              flexShrink: 0,
+              alignSelf: "center",
+              margin: 0,
+              padding: 0,
+              marginInlineStart: "auto",
+              "& .MuiIconButton-root": {
+                margin: 0,
+                padding: 0.5,
+              },
+            },
+          },
+        })}
       >
-        <Alert severity={snackbarSeverity} onClose={() => setSnackbarMessage(null)}>
-          {snackbarMessage}
+        <Alert
+          variant="filled"
+          severity={snackbarSeverity}
+          onClose={() => setSnackbarMessage(null)}
+          sx={{
+            direction: locale === "ar" ? "rtl" : "ltr",
+            textAlign: locale === "ar" ? "right" : "left",
+            fontWeight: 700,
+            lineHeight: 1.5,
+            overflowWrap: "anywhere",
+          }}
+        >
+          <Typography component="span" sx={{ fontWeight: 700, lineHeight: 1.5 }}>
+            {snackbarMessage}
+          </Typography>
         </Alert>
       </Snackbar>
     </Stack>

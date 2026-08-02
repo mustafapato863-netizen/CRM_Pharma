@@ -329,12 +329,24 @@ export function AIAssistantWidget() {
       <Fab
         color="primary"
         onClick={() => setIsOpen(!isOpen)}
+        aria-label={
+          isOpen
+            ? isAr
+              ? "إغلاق المساعد الذكي"
+              : "Close AI assistant"
+            : isAr
+              ? "فتح المساعد الذكي"
+              : "Open AI assistant"
+        }
+        data-testid="ai-assistant-trigger"
         sx={{
           position: "fixed",
           bottom: { xs: 16, sm: 24 },
-          right: isAr ? "auto" : { xs: 16, sm: 24 },
-          left: isAr ? { xs: 16, sm: 24 } : "auto",
-          zIndex: 1100,
+          insetInlineEnd: { xs: 16, sm: 24 },
+          zIndex: (muiTheme) => ({
+            xs: muiTheme.zIndex.fab,
+            lg: muiTheme.zIndex.drawer + 2,
+          }),
           backgroundImage: "linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-secondary-main))",
           boxShadow: "0 6px 20px rgba(0,0,0,0.15), 0 0 10px rgba(var(--mui-palette-primary-main-channel), 0.3)",
           transition: "transform 200ms ease, box-shadow 200ms ease",
@@ -353,12 +365,14 @@ export function AIAssistantWidget() {
           sx={{
             position: "fixed",
             bottom: { xs: 80, sm: 96 },
-            right: isAr ? "auto" : { xs: 16, sm: 24 },
-            left: isAr ? { xs: 16, sm: 24 } : "auto",
+            insetInlineEnd: { xs: 16, sm: 24 },
             width: { xs: "calc(100vw - 32px)", sm: 380, md: 420 },
             height: { xs: "calc(80dvh - 90px)", sm: 540, md: 600 },
             maxHeight: 700,
-            zIndex: 1100,
+            zIndex: (muiTheme) => ({
+              xs: muiTheme.zIndex.fab,
+              lg: muiTheme.zIndex.drawer + 2,
+            }),
             borderRadius: 3.5,
             overflow: "hidden",
             boxShadow: "0 12px 40px rgba(0, 0, 0, 0.16)",

@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { ProductType } from "@prisma/client";
 
-export const productSchema = z.object({
-  code: z.string().min(1, "Product code is required."),
+export const productDetailsSchema = z.object({
   name: z.string().min(1, "Product name is required."),
   searchName: z.string().optional().default(""),
   type: z.nativeEnum(ProductType, {
@@ -10,6 +9,10 @@ export const productSchema = z.object({
   }),
   unit: z.string().min(1, "Unit is required."),
   isActive: z.boolean(),
+});
+
+export const productSchema = productDetailsSchema.extend({
+  code: z.string().min(1, "Product code is required."),
 });
 
 export const productSearchSchema = z.object({

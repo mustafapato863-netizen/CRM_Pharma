@@ -25,7 +25,6 @@ export function ProductEditorMui({
   const submit = (values: ProductFormValues) => {
     const formData = new FormData();
     if (productId) formData.set("id", productId);
-    formData.set("code", values.code);
     formData.set("name", values.name);
     formData.set("searchName", values.searchName ?? "");
     formData.set("type", values.type);

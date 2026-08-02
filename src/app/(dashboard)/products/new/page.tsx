@@ -30,6 +30,7 @@ export default async function NewProductPage() {
     getTranslations("products"),
     getTranslations("actions"),
     prisma.product.findFirst({
+      where: { code: { startsWith: "PRD-" } },
       orderBy: { code: "desc" },
       select: { code: true },
     }),

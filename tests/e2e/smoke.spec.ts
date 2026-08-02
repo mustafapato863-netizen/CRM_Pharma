@@ -78,6 +78,12 @@ test("valid admin login opens protected workspace routes", async ({ page }) => {
   const expandedDrawer = await page.locator(".MuiDrawer-paper").first().boundingBox();
   expect(expandedDrawer?.width ?? 0).toBeGreaterThan(200);
 
+  await page.goto("/products/new", { waitUntil: "domcontentloaded" });
+  const generatedCode = page.locator('input[name="code"]:visible').last();
+  await expect(generatedCode).toHaveValue(/^PRD-\d{6}$/);
+  await expect(generatedCode).toHaveAttribute("readonly", "");
+  await expect(generatedCode).not.toBeEditable();
+
   const defaultProtectedRoutes: ProtectedRoute[] = [
     { path: "/dashboard" },
     { path: "/products" },
