@@ -13,7 +13,7 @@ import { ExpiryAlertsCenter } from "@/features/expiry-alerts/components/expiry-a
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("expiryAlerts");
-  return createPageMetadata(t("title"), t("description"));
+  return createPageMetadata(t("title"), t("description"), { pathname: "/expiry-alerts" });
 }
 
 type SearchParams = Record<string, string | string[] | undefined>;

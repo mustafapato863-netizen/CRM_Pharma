@@ -1,4 +1,51 @@
-import type { PermissionMap, PermissionKey } from "./auth";
+export type PermissionKey =
+  | "dashboard"
+  | "products"
+  | "batchView"
+  | "batchCreate"
+  | "batchEdit"
+  | "batchDelete"
+  | "parties"
+  | "partiesFinancials"
+  | "partiesStatement"
+  | "partiesExport"
+  | "partiesPrint"
+  | "stock"
+  | "stockInView"
+  | "stockInCreate"
+  | "stockOutView"
+  | "stockOutCreate"
+  | "ledger"
+  | "reports"
+  | "expiryAlerts"
+  | "users"
+  | "settings"
+  | "backupExport";
+
+export type PermissionMap = Partial<Record<PermissionKey, boolean>>;
+
+type PermissionCheckKey =
+  | PermissionKey
+  | "productsView"
+  | "productsCreate"
+  | "productsEdit"
+  | "productsDelete"
+  | "batchView"
+  | "batchCreate"
+  | "batchEdit"
+  | "batchDelete"
+  | "partiesView"
+  | "partiesCreate"
+  | "partiesEdit"
+  | "partiesDelete"
+  | "partiesFinancials"
+  | "partiesStatement"
+  | "partiesExport"
+  | "partiesPrint"
+  | "stockInView"
+  | "stockInCreate"
+  | "stockOutView"
+  | "stockOutCreate";
 
 const aliases: Record<string, PermissionKey[]> = {
   productsView: ["products"],
@@ -26,28 +73,7 @@ const aliases: Record<string, PermissionKey[]> = {
 
 export function hasPermission(
   permissions: unknown,
-  key:
-    | PermissionKey
-    | "productsView"
-    | "productsCreate"
-    | "productsEdit"
-    | "productsDelete"
-    | "batchView"
-    | "batchCreate"
-    | "batchEdit"
-    | "batchDelete"
-    | "partiesView"
-    | "partiesCreate"
-    | "partiesEdit"
-    | "partiesDelete"
-    | "partiesFinancials"
-    | "partiesStatement"
-    | "partiesExport"
-    | "partiesPrint"
-    | "stockInView"
-    | "stockInCreate"
-    | "stockOutView"
-    | "stockOutCreate"
+  key: PermissionCheckKey
 ): boolean {
   if (!permissions || typeof permissions !== "object") return false;
 
@@ -59,28 +85,7 @@ export function hasPermission(
 
 export async function requirePermission(
   session: { user?: { permissions?: unknown } | null } | null,
-  key:
-    | PermissionKey
-    | "productsView"
-    | "productsCreate"
-    | "productsEdit"
-    | "productsDelete"
-    | "batchView"
-    | "batchCreate"
-    | "batchEdit"
-    | "batchDelete"
-    | "partiesView"
-    | "partiesCreate"
-    | "partiesEdit"
-    | "partiesDelete"
-    | "partiesFinancials"
-    | "partiesStatement"
-    | "partiesExport"
-    | "partiesPrint"
-    | "stockInView"
-    | "stockInCreate"
-    | "stockOutView"
-    | "stockOutCreate"
+  key: PermissionCheckKey
 ) {
   const permissions = session?.user?.permissions;
 

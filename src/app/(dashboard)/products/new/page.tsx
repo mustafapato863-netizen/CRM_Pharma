@@ -13,10 +13,11 @@ import { PageShell } from "@/components/page-shell";
 import { AppPageHeader } from "@/shared/ui/app-page-header";
 import { nextProductCode } from "@/features/products/utils/code";
 import { ProductEditorMui } from "@/features/products/components/product-editor-mui";
+import { createPageMetadata } from "@/shared/config/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("products");
-  return { title: t("create"), description: t("newDescription") };
+  return createPageMetadata(t("create"), t("newDescription"), { pathname: "/products/new" });
 }
 
 export default async function NewProductPage() {

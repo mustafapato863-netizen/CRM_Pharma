@@ -13,7 +13,7 @@ import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("returns");
-  return createPageMetadata(t("title"), t("description"));
+  return createPageMetadata(t("title"), t("description"), { pathname: "/returns" });
 }
 
 export default async function ReturnsPage() {

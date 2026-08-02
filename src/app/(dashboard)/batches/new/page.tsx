@@ -11,10 +11,11 @@ import { AppPageHeader } from "@/shared/ui/app-page-header";
 import { BatchEditor } from "@/features/batches/components/batch-editor";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/shared/config/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("batches");
-  return { title: t("new"), description: t("newDescription") };
+  return createPageMetadata(t("new"), t("newDescription"), { pathname: "/batches/new" });
 }
 
 type SearchParams = Record<string, string | string[] | undefined>;

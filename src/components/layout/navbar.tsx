@@ -90,6 +90,26 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
   const displayName = userName?.trim() || "Admin";
   const initial = displayName.charAt(0).toUpperCase();
 
+  const arabicRouteCopy: Record<string, { title: string; desc: string }> = {
+    "/dashboard": { title: "لوحة التحكم", desc: "المؤشرات والرسوم اليومية للمخزون والمبيعات والمشتريات" },
+    "/products": { title: "الأصناف والكتالوج", desc: "عرض الأصناف ومستويات المخزون وإضافة دواء جديد" },
+    "/expiry-alerts": { title: "تنبيهات الصلاحية", desc: "مراجعة الدفعات منتهية الصلاحية والقريبة منها" },
+    "/ledger": { title: "دفتر الحسابات", desc: "متابعة القيود والحسابات المالية" },
+    "/payments": { title: "المدفوعات", desc: "تحصيل مديونية العملاء وسداد مستحقات الموردين" },
+    "/sales": { title: "فواتير المبيعات", desc: "إنشاء فواتير البيع ومتابعة العملاء" },
+    "/purchases": { title: "فواتير المشتريات", desc: "إدخال المشتريات وتكلفة الدفعات" },
+    "/returns": { title: "المرتجعات", desc: "تسجيل مرتجعات المبيعات والمشتريات" },
+    "/reports": { title: "مركز التقارير", desc: "تصدير تقارير المخزون والحركات" },
+    "/inventory/movements": { title: "حركات المخزون", desc: "مراجعة الوارد والصادر والتالف" },
+    "/parties": { title: "العملاء والموردون", desc: "إدارة بيانات الجهات والأرصدة" },
+    "/users": { title: "المستخدمون والصلاحيات", desc: "إدارة المستخدمين وأدوار فريق العمل" },
+    "/settings": { title: "الإعدادات والنسخ الاحتياطي", desc: "إدارة بيانات الصيدلية وإعدادات النظام" },
+  };
+
+  const searchPlaceholder = isRtl
+    ? "ابحث عن قسم أو عملية..."
+    : messages.navbar.searchPlaceholder;
+
   const searchableRoutes = [
     { title: "Dashboard", titleAr: "لوحة التحكم - الإحصائيات", path: "/dashboard", desc: "Main metrics, sales & purchase charts", descAr: "المؤشرات الرئيسية ورسوم البيع والشراء" },
     { title: "Products & Catalog", titleAr: "المنتجات والمستودع", path: "/products", desc: "View catalog, stock levels, add new drug", descAr: "عرض الأصناف، مستويات المخزون، وإضافة دواء" },
@@ -197,7 +217,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
 
         <TextField
           size="small"
-          placeholder={messages.navbar.searchPlaceholder}
+          placeholder={searchPlaceholder}
           onClick={() => setPaletteOpen(true)}
           sx={{
             display: { xs: "none", md: "block" },
@@ -275,6 +295,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
             onClick={() => setPaletteOpen(true)}
             sx={{ display: { xs: "flex", md: "none" } }}
             title={messages.navbar.searchPlaceholder}
+            aria-label={messages.navbar.searchPlaceholder}
           >
             <SearchRounded />
           </IconButton>
@@ -283,7 +304,11 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
 
           {showInstallBtn && (
             <Tooltip title={isRtl ? "تحميل التطبيق كبرنامج" : "Install App locally"}>
-              <IconButton onClick={handleInstallClick} color="primary">
+              <IconButton
+                onClick={handleInstallClick}
+                color="primary"
+                aria-label="Install application"
+              >
                 <AppShortcutRounded />
               </IconButton>
             </Tooltip>
@@ -473,7 +498,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
             autoFocus
             fullWidth
             size="medium"
-            placeholder={messages.navbar.searchPlaceholder}
+            placeholder={searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             slotProps={{
@@ -515,12 +540,12 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
                     <ListItemText
                       primary={
                         <Typography variant="body2" sx={{ fontWeight: 800 }}>
-                          {isRtl ? route.titleAr : route.title}
+                          {isRtl ? arabicRouteCopy[route.path]?.title ?? route.title : route.title}
                         </Typography>
                       }
                       secondary={
                         <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
-                          {isRtl ? route.descAr : route.desc}
+                          {isRtl ? arabicRouteCopy[route.path]?.desc ?? route.desc : route.desc}
                         </Typography>
                       }
                     />

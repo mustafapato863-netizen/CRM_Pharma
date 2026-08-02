@@ -15,6 +15,8 @@ export function AppDrawer({ open, onClose, children, width = 420 }: { open: bool
         paper: {
           sx: {
             width: { xs: "100vw", sm: width },
+            top: { xs: 56, md: 64 },
+            height: { xs: "calc(100dvh - 56px)", md: "calc(100dvh - 64px)" },
             borderRadius: 0,
             bgcolor: "background.paper",
             borderInlineStart: 1,

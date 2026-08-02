@@ -12,10 +12,12 @@ import { BatchEditor } from "@/features/batches/components/batch-editor";
 import { calculateBatchQuantity } from "@/features/batches/utils/quantity";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { createPageMetadata } from "@/shared/config/metadata";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const t = await getTranslations("batches");
-  return { title: t("edit"), description: t("editDescription") };
+  const { id } = await params;
+  return createPageMetadata(t("edit"), t("editDescription"), { pathname: `/batches/${id}/edit` });
 }
 
 export default async function EditBatchPage({

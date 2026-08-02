@@ -15,7 +15,7 @@ import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("invoices");
-  return createPageMetadata(t("purchaseTitle"), t("purchaseDescription"));
+  return createPageMetadata(t("purchaseTitle"), t("purchaseDescription"), { pathname: "/purchases" });
 }
 
 export default async function PurchaseInvoicesPage() {

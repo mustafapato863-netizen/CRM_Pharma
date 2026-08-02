@@ -1,0 +1,12 @@
+{
+  "capturedAt": "2026-08-01",
+  "sharedFirstLoadKb": 102,
+  "routes": {
+    "/dashboard": 184,
+    "/products": 381,
+    "/batches": 383,
+    "/parties": 379,
+    "/ledger": 387,
+    "/reports": 216
+  }
+}

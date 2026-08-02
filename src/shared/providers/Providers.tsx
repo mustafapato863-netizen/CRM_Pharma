@@ -2,21 +2,28 @@
 
 import type { ReactNode } from "react";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
-import { QueryProvider } from "./QueryProvider";
+import rtlPlugin from "stylis-plugin-rtl";
 import { ToastProvider } from "./ToastProvider";
 import { PharmacyMuiThemeProvider } from "./MuiThemeProvider";
+import { useLocale } from "@/shared/hooks/use-locale";
 
 /**
  * App-wide provider tree.
  */
 export function Providers({ children }: { children: ReactNode }) {
+  const { locale } = useLocale();
+  const isRtl = locale === "ar";
+
   return (
     <div style={{ height: "100%" }}>
-      <AppRouterCacheProvider options={{ key: "mui" }}>
+      <AppRouterCacheProvider
+        options={{
+          key: isRtl ? "muirtl" : "mui",
+          stylisPlugins: isRtl ? [rtlPlugin] : [],
+        }}
+      >
         <PharmacyMuiThemeProvider>
-          <QueryProvider>
-            <ToastProvider>{children}</ToastProvider>
-          </QueryProvider>
+          <ToastProvider>{children}</ToastProvider>
         </PharmacyMuiThemeProvider>
       </AppRouterCacheProvider>
     </div>

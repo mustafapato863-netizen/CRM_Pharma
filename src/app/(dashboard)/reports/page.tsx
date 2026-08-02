@@ -13,7 +13,7 @@ import {
 
 export async function generateMetadata() {
   const t = await getTranslations("reports");
-  return createPageMetadata(t("title"), t("description"));
+  return createPageMetadata(t("title"), t("description"), { pathname: "/reports" });
 }
 
 type SearchParams = Record<string, string | string[] | undefined>;

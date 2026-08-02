@@ -38,7 +38,9 @@ import { PageShell } from "@/components/page-shell";
 import { ErrorState } from "@/components/error-state";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { getDashboardStats } from "@/features/dashboard/services/dashboard.service";
+import { GettingStartedCard } from "@/features/dashboard/components/getting-started-card";
 import { translations, type Locale } from "@/shared/config/translations";
+import { createPageMetadata } from "@/shared/config/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const cookieStore = await cookies();
@@ -46,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
     cookieStore.get("pharmacy-crm:locale")?.value === "ar" ? "ar" : "en";
   const t = translations[locale].dashboard;
 
-  return { title: t.title, description: t.description };
+  return createPageMetadata(t.title, t.description, { pathname: "/dashboard", locale });
 }
 
 function formatNumber(value: number, locale: Locale) {
@@ -85,6 +87,11 @@ export default async function DashboardPage() {
   const locale =
     cookieStore.get("pharmacy-crm:locale")?.value === "ar" ? "ar" : "en";
   const t = translations[locale].dashboard;
+  const quickActionsTitle = locale === "ar" ? "إجراءات سريعة" : "Quick actions";
+  const quickActionsHint =
+    locale === "ar"
+      ? "استخدم الاختصارات دي لتنفيذ المهام اليومية بسرعة."
+      : "Use these shortcuts to complete common daily tasks faster.";
 
   let stats;
   try {
@@ -150,6 +157,16 @@ export default async function DashboardPage() {
     />
   );
 
+  const actionLinkSx = {
+    minWidth: "auto",
+    px: 0.5,
+    gap: 0.75,
+    fontWeight: 800,
+    "& .MuiButton-endIcon": {
+      margin: 0,
+    },
+  } as const;
+
   return (
     <PageShell>
       <Box
@@ -157,7 +174,7 @@ export default async function DashboardPage() {
           position: "relative",
           isolation: "isolate",
           width: "100%",
-          maxWidth: 1180,
+          maxWidth: 1440,
           mx: "auto",
           "&::before": {
             content: '\"\"',
@@ -229,6 +246,8 @@ export default async function DashboardPage() {
               }}
             />
           </Stack>
+
+          <GettingStartedCard locale={locale} />
 
           <Grid container spacing={{ xs: 1.5, md: 2 }}>
             {metrics.map((metric) => {
@@ -359,7 +378,7 @@ export default async function DashboardPage() {
                         size="small"
                         variant="text"
                         endIcon={actionArrow}
-                        sx={{ fontWeight: 800 }}
+                        sx={actionLinkSx}
                       >
                         {t.viewAll}
                       </Button>
@@ -465,10 +484,10 @@ export default async function DashboardPage() {
                   <Stack spacing={2.25}>
                     <Stack spacing={0.4}>
                       <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
-                        {t.quickActions}
+                        {quickActionsTitle}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        {t.description}
+                        {quickActionsHint}
                       </Typography>
                     </Stack>
                     <Grid container spacing={1}>
@@ -483,6 +502,7 @@ export default async function DashboardPage() {
                             sx={{
                               minHeight: 42,
                               justifyContent: "flex-start",
+                              gap: 1,
                               px: 1.25,
                               borderRadius: 1.5,
                               color: "text.primary",
@@ -492,6 +512,7 @@ export default async function DashboardPage() {
                                 "inset 0 1px 0 color-mix(in srgb, var(--mui-palette-primary-main) 7%, transparent)",
                               "& .MuiButton-startIcon": {
                                 color: "primary.main",
+                                margin: 0,
                               },
                               "&:hover": {
                                 color: "primary.main",
@@ -554,7 +575,7 @@ export default async function DashboardPage() {
                         size="small"
                         variant="text"
                         endIcon={actionArrow}
-                        sx={{ fontWeight: 800 }}
+                        sx={actionLinkSx}
                       >
                         {t.viewAllMovements}
                       </Button>

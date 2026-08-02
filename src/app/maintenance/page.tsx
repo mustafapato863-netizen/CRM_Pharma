@@ -27,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return createPageMetadata(
     t.sidebar.maintenance,
     t.states.comingSoonDescription,
+    { pathname: "/maintenance", locale },
   );
 }
 

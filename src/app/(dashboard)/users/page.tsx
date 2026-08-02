@@ -12,7 +12,7 @@ import { UsersPageClient } from "@/features/users/components/users-page-client";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("users");
-  return createPageMetadata(t("title"), t("description"));
+  return createPageMetadata(t("title"), t("description"), { pathname: "/users" });
 }
 
 function roleLabel(permissions: Record<string, boolean>, t: (key: "owner" | "partner" | "staff" | "viewer") => string) {

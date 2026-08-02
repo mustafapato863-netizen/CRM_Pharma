@@ -1,4 +1,3 @@
-import ExcelJS from "exceljs";
 import type { ProductRow } from "../types";
 
 export function exportProductsCsv(rows: ProductRow[]) {
@@ -24,6 +23,7 @@ export function exportProductsCsv(rows: ProductRow[]) {
 }
 
 export async function exportProductsExcel(rows: ProductRow[]) {
+  const { default: ExcelJS } = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Products");
 

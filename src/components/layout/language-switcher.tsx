@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   Box,
   ButtonBase,
@@ -27,7 +26,6 @@ const languageOptions = [
 export function LanguageSwitcher() {
   const theme = useTheme();
   const { locale, setLocale, messages } = useLocale();
-  const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const open = Boolean(anchorEl);
@@ -122,7 +120,6 @@ export function LanguageSwitcher() {
               onClick={() => {
                 if (language.code !== locale) {
                   setLocale(language.code);
-                  router.refresh();
                 }
                 setAnchorEl(null);
               }}

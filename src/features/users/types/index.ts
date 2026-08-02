@@ -1,4 +1,4 @@
-import type { PermissionMap } from "@/lib/auth";
+import type { PermissionMap } from "@/lib/permissions";
 
 export type UserRow = {
   id: string;

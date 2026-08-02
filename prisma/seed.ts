@@ -1,4 +1,4 @@
-import { randomBytes, scryptSync } from "crypto";
+import bcrypt from "bcrypt";
 import {
   Prisma,
   ProductType,
@@ -32,10 +32,8 @@ const permissions = [
   "settings",
 ] as const;
 
-function hashPassword(password: string) {
-  const salt = randomBytes(16).toString("hex");
-  const derivedKey = scryptSync(password, salt, 64) as Buffer;
-  return `scrypt$16384$8$1$${salt}$${derivedKey.toString("hex")}`;
+async function hashPassword(password: string) {
+  return bcrypt.hash(password, 10);
 }
 
 function normalizeName(name: string) {
@@ -46,7 +44,7 @@ async function main() {
   const adminEmail = process.env.ADMIN_EMAIL?.trim() || "admin@pharmacy.com";
   const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
   const adminName = process.env.ADMIN_NAME?.trim() || "أدمن النظام (Admin)";
-  const adminPasswordHash = hashPassword(adminPassword);
+  const adminPasswordHash = await hashPassword(adminPassword);
 
   console.log("Cleaning existing database records...");
   

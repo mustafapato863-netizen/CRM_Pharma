@@ -11,8 +11,9 @@ export function useLocale() {
   const setLocale = (next: Locale) => {
     window.localStorage.setItem("pharmacy-crm:locale", next);
     document.cookie = `pharmacy-crm:locale=${next}; path=/; max-age=31536000; samesite=lax`;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === "ar" ? "rtl" : "ltr";
+    // The locale controls the server layout and MUI's direction/cache. A full
+    // reload prevents stale RTL styles from leaking into the LTR workspace.
+    window.location.reload();
   };
 
   return useMemo(

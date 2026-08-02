@@ -11,10 +11,12 @@ import { Unauthorized } from "@/components/unauthorized";
 import { PageShell } from "@/components/page-shell";
 import { AppPageHeader } from "@/shared/ui/app-page-header";
 import { ProductEditorMui } from "@/features/products/components/product-editor-mui";
+import { createPageMetadata } from "@/shared/config/metadata";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const t = await getTranslations("products");
-  return { title: t("edit"), description: t("editDescription") };
+  const { id } = await params;
+  return createPageMetadata(t("edit"), t("editDescription"), { pathname: `/products/${id}/edit` });
 }
 
 export default async function EditProductPage({

@@ -5,15 +5,16 @@ import {
   DataGrid,
   type DataGridProps,
   type GridColDef,
+  type GridValidRowModel,
   type GridPaginationModel,
   type GridSortModel,
 } from "@mui/x-data-grid";
 import { arSD } from "@mui/x-data-grid/locales";
 import { useLocale } from "@/shared/hooks/use-locale";
 
-type AppDataGridProps = {
-  rows: readonly any[];
-  columns: GridColDef[];
+type AppDataGridProps<R extends GridValidRowModel> = {
+  rows: readonly R[];
+  columns: GridColDef<R>[];
   rowCount: number;
   paginationModel: GridPaginationModel;
   onPaginationModelChange: (model: GridPaginationModel) => void;
@@ -23,7 +24,7 @@ type AppDataGridProps = {
   sortModel?: GridSortModel;
   onSortModelChange?: (model: GridSortModel) => void;
   sortingMode?: "client" | "server";
-  onRowClick?: DataGridProps["onRowClick"];
+  onRowClick?: DataGridProps<R>["onRowClick"];
 };
 
 /**
@@ -32,7 +33,7 @@ type AppDataGridProps = {
  * It intentionally keeps native DataGrid pagination, keyboard navigation,
  * column resizing, sorting and responsive horizontal scrolling intact.
  */
-export function AppDataGrid({
+export function AppDataGrid<R extends GridValidRowModel>({
   rows,
   columns,
   rowCount,
@@ -45,7 +46,7 @@ export function AppDataGrid({
   onSortModelChange,
   sortingMode = "client",
   onRowClick,
-}: AppDataGridProps) {
+}: AppDataGridProps<R>) {
   const { locale } = useLocale();
 
   return (
@@ -58,11 +59,11 @@ export function AppDataGrid({
         bgcolor: "background.paper",
       }}
     >
-      <DataGrid
+      <DataGrid<R>
         rows={rows}
         columns={columns}
         loading={loading}
-        rowCount={rowCount}
+        {...(paginationMode === "server" ? { rowCount } : {})}
         paginationMode={paginationMode}
         paginationModel={paginationModel}
         onPaginationModelChange={onPaginationModelChange}

@@ -1,7 +1,7 @@
-import ExcelJS from "exceljs";
 import type { BatchRow } from "../types";
 
 export async function exportBatchesToXlsx(rows: BatchRow[]) {
+  const { default: ExcelJS } = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Batches");
 

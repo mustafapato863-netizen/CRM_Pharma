@@ -9,9 +9,10 @@ import { getPartyProfile } from "@/features/parties/queries/get-party-profile";
 import { createPageMetadata } from "@/shared/config/metadata";
 import { getTranslations } from "next-intl/server";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const t = await getTranslations("parties");
-  return createPageMetadata(t("detailsTitle"), t("profileDescription"));
+  const { id } = await params;
+  return createPageMetadata(t("detailsTitle"), t("profileDescription"), { pathname: `/parties/${id}` });
 }
 
 export default async function PartyViewPage({ params }: { params: Promise<{ id: string }> }) {

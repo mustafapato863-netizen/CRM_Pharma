@@ -18,6 +18,7 @@ import {
   Card,
   Collapse,
   Fade,
+  FormControlLabel,
   IconButton,
   InputAdornment,
   Stack,
@@ -116,7 +117,7 @@ export default function LoginForm() {
   });
 
   return (
-    <Box sx={{ minHeight: "100vh", display: "flex" }}>
+      <Box component="main" sx={{ minHeight: "100vh", display: "flex" }}>
       {/* --------------------------------------------------------------- */}
       {/* Brand panel — the dark, gradient-lit cover treatment from the   */}
       {/* design system's title page, with the brand-flow gradient as an */}
@@ -300,12 +301,16 @@ export default function LoginForm() {
                       }}
                     />
 
-                    <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                      <Switch {...register("rememberMe")} defaultChecked />
-                      <Typography variant="body2" color="text.secondary">
-                        {messages.login.rememberMe}
-                      </Typography>
-                    </Stack>
+                    <FormControlLabel
+                      control={<Switch {...register("rememberMe")} defaultChecked />}
+                      label={messages.login.rememberMe}
+                      sx={{
+                        m: 0,
+                        width: "fit-content",
+                        color: "text.secondary",
+                        "& .MuiFormControlLabel-label": { fontSize: "0.875rem" },
+                      }}
+                    />
 
                     <Collapse in={Boolean(serverError)} unmountOnExit>
                       <Alert severity="error" role="alert">

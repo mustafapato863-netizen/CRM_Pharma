@@ -12,7 +12,7 @@ import { createPageMetadata } from "@/shared/config/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("parties");
-  return createPageMetadata(t("new"), t("newDescription"));
+  return createPageMetadata(t("new"), t("newDescription"), { pathname: "/parties/new" });
 }
 
 export default async function NewPartyPage() {

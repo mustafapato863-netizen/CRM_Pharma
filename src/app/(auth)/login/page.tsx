@@ -1,17 +1,30 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { translations } from "@/shared/config/translations";
+import { siteDescription, siteName } from "@/shared/config/metadata";
 import LoginForm from "./login-form";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const cookieStore = await cookies();
-  const locale = cookieStore.get("pharmacy-crm:locale")?.value === "ar" ? "ar" : "en";
-  const t = translations[locale].login;
-  return { title: t.login, description: t.subtitle };
-}
+// Keep public login metadata static so crawlers can read it from the initial head.
+export const metadata: Metadata = {
+  title: `Sign in | ${siteName}`,
+  description: siteDescription,
+  alternates: { canonical: "/login" },
+  openGraph: {
+    type: "website",
+    url: "/login",
+    siteName,
+    title: `Sign in | ${siteName}`,
+    description: siteDescription,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title: `Sign in | ${siteName}`,
+    description: siteDescription,
+  },
+  robots: { index: false, follow: false },
+};
 
 export default async function LoginPage() {
   const session = await auth();

@@ -11,6 +11,8 @@ import {
   DashboardOutlined,
   GroupOutlined,
   Inventory2Outlined,
+  KeyboardDoubleArrowLeftRounded,
+  KeyboardDoubleArrowRightRounded,
   LocalShippingOutlined,
   PaymentsOutlined,
   ReceiptLongOutlined,
@@ -34,7 +36,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import type { PermissionMap } from "@/lib/auth";
+import type { PermissionMap } from "@/lib/permissions";
 import { hasPermission } from "@/lib/permissions";
 import { useLocale } from "@/shared/hooks/use-locale";
 
@@ -196,6 +198,8 @@ type SidebarProps = {
   permissions: PermissionMap;
   mobileOpen: boolean;
   onMobileClose: () => void;
+  collapsed: boolean;
+  onToggle: () => void;
   width: number;
 };
 
@@ -208,11 +212,15 @@ export function Sidebar({
   permissions,
   mobileOpen,
   onMobileClose,
+  collapsed,
+  onToggle,
   width,
 }: SidebarProps) {
   const pathname = usePathname();
   const { locale, messages } = useLocale();
-  const anchor = locale === "ar" ? "right" : "left";
+  // The RTL Emotion cache mirrors the Drawer styles. Keep the semantic source
+  // anchor stable so LTR renders on the left and RTL renders on the right.
+  const anchor = "left" as const;
 
   const visibleSections = useMemo(
     () =>
@@ -236,7 +244,30 @@ export function Sidebar({
     [pathname, visibleSections],
   );
 
-  const content = (
+  const sectionLabels: Record<NavigationSection["id"], string> = {
+    main: messages.sidebar.overview,
+    masterData: messages.sidebar.inventory,
+    operations: locale === "ar" ? "التشغيل" : "Operations",
+    analysis: locale === "ar" ? "المتابعة والتحليل" : "Insights",
+    administration: messages.sidebar.admin,
+  };
+
+  const collapseLabel = collapsed
+    ? locale === "ar"
+      ? "توسيع القائمة الجانبية"
+      : "Expand sidebar"
+    : locale === "ar"
+      ? "طي القائمة الجانبية"
+      : "Collapse sidebar";
+  const CollapseIcon = collapsed
+    ? locale === "ar"
+      ? KeyboardDoubleArrowLeftRounded
+      : KeyboardDoubleArrowRightRounded
+    : locale === "ar"
+      ? KeyboardDoubleArrowRightRounded
+      : KeyboardDoubleArrowLeftRounded;
+
+  const renderContent = (isCollapsed: boolean, showCollapseControl: boolean) => (
     <Stack
       sx={{
         height: "100%",
@@ -249,10 +280,10 @@ export function Sidebar({
         sx={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
+          justifyContent: isCollapsed ? "center" : "space-between",
           minHeight: { xs: 56, md: 64 },
-          px: 2,
-          gap: 1,
+          px: isCollapsed ? 0.75 : 2,
+          gap: isCollapsed ? 0.5 : 1,
           borderBottom: "1px solid",
           borderColor: "divider",
           backgroundImage: `radial-gradient(
@@ -266,10 +297,12 @@ export function Sidebar({
           component={Link}
           href="/dashboard"
           onClick={onMobileClose}
+          aria-label={messages.common.appName}
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1.25,
+            justifyContent: isCollapsed ? "center" : "flex-start",
+            gap: isCollapsed ? 0 : 1.25,
             minWidth: 0,
             color: "text.primary",
             textDecoration: "none",
@@ -278,8 +311,8 @@ export function Sidebar({
           <Avatar
             variant="rounded"
             sx={{
-              width: 32,
-              height: 32,
+              width: isCollapsed ? 30 : 32,
+              height: isCollapsed ? 30 : 32,
               flexShrink: 0,
               borderRadius: 1.5,
               color: "primary.contrastText",
@@ -293,7 +326,7 @@ export function Sidebar({
           >
             P
           </Avatar>
-          <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ minWidth: 0, display: isCollapsed ? "none" : "block" }}>
             <Typography
               variant="subtitle2"
               noWrap
@@ -312,49 +345,82 @@ export function Sidebar({
           </Box>
         </Box>
 
-        <Tooltip title={messages.common.navigation}>
-          <IconButton
-            aria-label={messages.common.navigation}
-            onClick={onMobileClose}
-            size="small"
-            sx={{
-              display: { lg: "none" },
-              width: 34,
-              height: 34,
-              borderRadius: 1.5,
-              border: "1px solid",
-              borderColor: "divider",
-              "&:hover": { bgcolor: "action.hover" },
-            }}
-          >
-            <CloseRounded fontSize="small" />
-          </IconButton>
-        </Tooltip>
+        {showCollapseControl ? (
+          <Tooltip title={collapseLabel} placement={locale === "ar" ? "left" : "right"}>
+            <IconButton
+              aria-label={collapseLabel}
+              onClick={onToggle}
+              size="small"
+              sx={{
+                width: isCollapsed ? 30 : 34,
+                height: isCollapsed ? 30 : 34,
+                borderRadius: 1.5,
+                border: "1px solid",
+                borderColor: "divider",
+                color: "text.secondary",
+                bgcolor: "action.hover",
+                "&:hover": { bgcolor: "action.selected", color: "primary.main" },
+              }}
+            >
+              <CollapseIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        ) : (
+          <Tooltip title={messages.common.navigation}>
+            <IconButton
+              aria-label={messages.common.navigation}
+              onClick={onMobileClose}
+              size="small"
+              sx={{
+                display: { lg: "none" },
+                width: 34,
+                height: 34,
+                borderRadius: 1.5,
+                border: "1px solid",
+                borderColor: "divider",
+                "&:hover": { bgcolor: "action.hover" },
+              }}
+            >
+              <CloseRounded fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
       </Box>
 
       <Box
-        sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 1.25, py: 1.25 }}
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: "auto",
+          overflowX: "hidden",
+          px: isCollapsed ? 0.75 : 1.25,
+          py: 1.25,
+        }}
       >
         {visibleSections.map((section, sectionIndex) => (
           <Box key={section.id}>
             {sectionIndex > 0 ? <Divider sx={{ my: 1.1 }} /> : null}
 
-            {section.id === "administration" ? (
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ display: "block", px: 1.25, pb: 0.75, fontWeight: 700 }}
-              >
-                {messages.sidebar.admin}
-              </Typography>
-            ) : null}
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{
+                display: isCollapsed ? "none" : "block",
+                px: 1.25,
+                pb: 0.75,
+                fontWeight: 800,
+                letterSpacing: "0.04em",
+              }}
+            >
+              {sectionLabels[section.id]}
+            </Typography>
 
             <List disablePadding dense>
               {section.items.map((item) => {
                 const Icon = item.icon;
                 const active = activeHref === item.href;
 
-                return (
+                const itemButton = (
                   <ListItemButton
                     key={item.href}
                     component={Link}
@@ -365,7 +431,8 @@ export function Sidebar({
                     sx={(theme) => ({
                       minHeight: 38,
                       mb: 0.25,
-                      px: 1.25,
+                      justifyContent: isCollapsed ? "center" : "flex-start",
+                      px: isCollapsed ? 0.75 : 1.25,
                       borderRadius: 1.25,
                       color: active ? "primary.main" : "text.secondary",
                       transition: theme.transitions.create(
@@ -373,7 +440,8 @@ export function Sidebar({
                         { duration: theme.transitions.duration.shorter },
                       ),
                       "& .MuiListItemIcon-root": {
-                        minWidth: 34,
+                        minWidth: isCollapsed ? 0 : 34,
+                        marginInlineEnd: isCollapsed ? 0 : 0.5,
                         color: "inherit",
                       },
                       "&:hover": {
@@ -393,6 +461,7 @@ export function Sidebar({
                       <Icon sx={{ fontSize: 18 }} />
                     </ListItemIcon>
                     <ListItemText
+                      sx={{ display: isCollapsed ? "none" : "block" }}
                       primary={messages.sidebar[item.key]}
                       slotProps={{
                         primary: {
@@ -407,6 +476,18 @@ export function Sidebar({
                     />
                   </ListItemButton>
                 );
+
+                return isCollapsed ? (
+                  <Tooltip
+                    key={item.href}
+                    title={messages.sidebar[item.key]}
+                    placement={locale === "ar" ? "left" : "right"}
+                  >
+                    {itemButton}
+                  </Tooltip>
+                ) : (
+                  itemButton
+                );
               })}
             </List>
           </Box>
@@ -414,7 +495,13 @@ export function Sidebar({
       </Box>
 
       <Box
-        sx={{ px: 2, py: 1.25, borderTop: "1px solid", borderColor: "divider" }}
+        sx={{
+          px: 2,
+          py: 1.25,
+          borderTop: "1px solid",
+          borderColor: "divider",
+          display: isCollapsed ? "none" : "block",
+        }}
       >
         <Typography variant="caption" color="text.secondary">
           {messages.common.version}
@@ -442,7 +529,7 @@ export function Sidebar({
           },
         }}
       >
-        {content}
+        {renderContent(collapsed, true)}
       </Drawer>
 
       <Drawer
@@ -462,7 +549,7 @@ export function Sidebar({
           },
         }}
       >
-        {content}
+        {renderContent(false, false)}
       </Drawer>
     </>
   );

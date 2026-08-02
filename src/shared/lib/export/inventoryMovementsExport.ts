@@ -1,5 +1,3 @@
-import ExcelJS from "exceljs";
-
 export type InventoryMovementExportRow = {
   movementId: string;
   date: string;
@@ -16,6 +14,7 @@ export type InventoryMovementExportRow = {
 };
 
 export async function exportInventoryMovementsWorkbook(rows: InventoryMovementExportRow[]) {
+  const { default: ExcelJS } = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Inventory Movements");
 

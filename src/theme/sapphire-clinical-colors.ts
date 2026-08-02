@@ -18,21 +18,21 @@ export const sapphireClinicalColors = {
 
   light: {
     background: {
-      default: "#F5F7FC",
+      default: "#F3F6FA",
       paper: "#FFFFFF",
       subtle: "#F8FAFC",
     },
 
     text: {
-      primary: "#111827",
-      secondary: "#667085",
+      primary: "#182230",
+      secondary: "#5C6B7D",
     },
 
-    divider: "#E5EAF2",
+    divider: "#D8E1EB",
 
     action: {
-      hover: "#F0F4FF",
-      selected: "#E9EDFF",
+      hover: "#EDF3FA",
+      selected: "#E7EDFF",
     },
   },
 

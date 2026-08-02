@@ -1,7 +1,7 @@
-import ExcelJS from "exceljs";
 import type { StockInRow } from "../types";
 
 export async function exportStockInWorkbook(rows: StockInRow[]) {
+  const { default: ExcelJS } = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Stock IN");
 

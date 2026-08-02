@@ -1,104 +1,39 @@
 # Package Decisions
 
-## Chosen Stack
+## Current Decisions
 
-### Prisma over Drizzle
+### MUI for the operational UI
 
-Prisma fits this CRM well because the schema is explicit, the team already uses it, and the data model is relational with clear business entities.
+MUI remains the application UI foundation because it is used across the existing workspaces, supports the current RTL theme, and provides the DataGrid needed by inventory workflows. Replacing it is not part of the current optimization.
 
-### React Hook Form over Formik
+### MUI DataGrid behind a shared wrapper
 
-React Hook Form is smaller, faster, and already used across the codebase. It pairs cleanly with Zod and avoids extra rerenders.
+Display grids use `src/shared/ui/app-data-grid.tsx`. Advanced manufacturing requirements will be evaluated later against MUI X Pro/Premium and TanStack Table in [ADR-MUI-DATAGRID.md](docs/01_PROJECT/ADR-MUI-DATAGRID.md).
 
-### Zod for validation
+### NextAuth for the current session flow
 
-Zod gives shared schema validation for client forms and server actions without duplicating rules.
+NextAuth remains the only authentication runtime in the current application. A future Auth.js or SaaS membership migration must be planned separately from dependency cleanup.
 
-### Zustand over Redux
+### React Hook Form and Zod
 
-This project does not need Redux's ceremony. Zustand is enough for lightweight client state and keeps the stack lean.
+The current forms already use React Hook Form with Zod validation. This remains the default for new forms.
 
-### Tailwind CSS over Bootstrap
+### PostgreSQL and Prisma
 
-Tailwind matches the design system, supports the glassy premium look, and avoids opinionated ERP-style UI defaults.
+The data is relational and transaction-heavy, so PostgreSQL and Prisma remain the database foundation. Multi-tenancy changes require separate schema and migration planning.
 
-### shadcn/ui over Material UI
+### ExcelJS
 
-shadcn/ui gives composable, accessible primitives without heavyweight component opinions or bundle cost.
+ExcelJS remains for XLSX output, but every workbook function dynamically imports it so normal workspace navigation does not pay the export cost.
 
-### lucide-react for icons
+### No global client store by default
 
-Lucide is already a good fit for the visual style and keeps the icon set consistent.
+The current codebase does not need Zustand or React Query globally. Prefer local state, URL state, Server Components, and Server Actions. Add a client cache or global store only for a documented use case.
 
-### Framer Motion for subtle animation
+## Rejected for the Current Phase
 
-It is suitable for restrained fades, slides, and scale transitions in the login and future premium UI surfaces.
-
-### sonner for notifications
-
-Sonner is lightweight, modern, and a good fit for small SaaS-style toast feedback.
-
-### date-fns for date handling
-
-`date-fns` is a practical utility library for date formatting and comparison without the weight of older date stacks.
-
-### exceljs for exports
-
-`exceljs` is the single Excel library in the stack. It is better suited for workbook creation, formatting, and future report exports.
-
-### React Query for async cache
-
-React Query is reserved for future server-heavy screens where cache, retries, and background refresh are valuable.
-
-### cmdk for searchable command surfaces
-
-`cmdk` is a good fit for fast searchable pickers and command-style UX in the CRM.
-
-### react-error-boundary
-
-This gives a clean recovery path for client-side UI failures without hand-rolling error wrappers everywhere.
-
-### Shared infrastructure layer
-
-Common dependencies are now accessed through `src/shared/` so features do not import third-party libraries directly when a shared wrapper exists.
-
-## Rejected Alternatives
-
-### Redux
-
-Too much ceremony for the current state of the app.
-
-### Formik
-
-Heavier than necessary and less aligned with the current RHF-based pattern.
-
-### Axios
-
-Unnecessary because the app uses server actions and native `fetch` patterns where needed.
-
-### Moment
-
-Deprecated style and too heavy for new work.
-
-### Bootstrap
-
-Conflicts with the product's premium SaaS visual direction.
-
-### Material UI / Ant Design
-
-Too opinionated for this design system and too visually close to a generic admin panel.
-
-### jQuery
-
-Not relevant for a modern Next.js app.
-
-### React Router
-
-Next.js App Router already handles routing.
-
-## Notes
-
-- The current codebase now uses `exceljs` for all workbook exports.
-- `autoprefixer` was removed during the audit because Tailwind 4 no longer needs the old setup here.
-- `components.json` now anchors the shadcn/ui structure for future component generation.
-- `src/shared/` is the integration layer for shared providers, utilities, and reusable UI primitives.
+- A full MUI replacement with Tailwind, shadcn, or Ant Design.
+- Redux for current local UI state.
+- Axios when native fetch and Server Actions are sufficient.
+- A microservice split before the modular monolith has clear scaling evidence.
+- Bulk major-version upgrades without an isolated compatibility branch.

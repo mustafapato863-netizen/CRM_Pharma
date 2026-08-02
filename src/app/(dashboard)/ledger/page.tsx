@@ -11,13 +11,11 @@ import { LedgerPageClient } from "@/features/ledger/components/ledger-page-clien
 import type { LedgerPartyRow } from "@/features/ledger/types";
 import { getPartyFinancialSummaries } from "@/features/parties/services/party-financial.service";
 import { getLedgerWorkspace } from "@/features/ledger/queries/get-ledger-workspace";
+import { createPageMetadata } from "@/shared/config/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("ledger");
-  return {
-    title: t("title"),
-    description: t("description"),
-  };
+  return createPageMetadata(t("title"), t("description"), { pathname: "/ledger" });
 }
 
 type SearchParams = Record<string, string | string[] | undefined>;

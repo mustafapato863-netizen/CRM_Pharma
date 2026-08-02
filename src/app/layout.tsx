@@ -4,12 +4,12 @@ import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { Providers } from "@/shared/providers/Providers";
-import { browserThemeColor, siteDescription, siteKeywords, siteName } from "@/shared/config/metadata";
+import { browserThemeColor, siteDescription, siteKeywords, siteName, siteUrl } from "@/shared/config/metadata";
 import type { Locale } from "@/shared/config/translations";
 import { translations } from "@/shared/config/translations";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://pharmacy-crm.local"),
+  metadataBase: new URL(siteUrl),
   applicationName: siteName,
   title: {
     default: siteName,
@@ -18,6 +18,15 @@ export const metadata: Metadata = {
   description: siteDescription,
   keywords: siteKeywords,
   creator: "Pharmacy CRM",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName,
+    title: siteName,
+    description: siteDescription,
+  },
   robots: {
     index: false,
     follow: false,
@@ -65,6 +74,19 @@ export default async function RootLayout({
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <body>
         <InitColorSchemeScript attribute="data-mui-color-scheme" defaultMode="system" modeStorageKey="pharmacy-crm:theme" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              name: siteName,
+              applicationCategory: "BusinessApplication",
+              operatingSystem: "Web",
+              description: siteDescription,
+            }),
+          }}
+        />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>

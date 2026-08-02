@@ -48,7 +48,7 @@ import {
 
 import { EmptyState } from "@/components/empty-state";
 import { showError, showSuccess } from "@/shared/lib/toast";
-import type { PermissionMap } from "@/lib/auth";
+import type { PermissionMap } from "@/lib/permissions";
 import {
   createUserAction,
   deactivateUserAction,
@@ -742,6 +742,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                             size="small"
                             color="primary"
                             onClick={() => setSelected(user.id)}
+                            aria-label={`${t("userDrawer")}: ${user.name}`}
                           >
                             <EyeIcon fontSize="small" />
                           </IconButton>
@@ -749,6 +750,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                             size="small"
                             color="primary"
                             onClick={() => openEdit(user)}
+                            aria-label={`${t("editUser")}: ${user.name}`}
                           >
                             <EditIcon fontSize="small" />
                           </IconButton>
@@ -756,6 +758,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                             size="small"
                             color="primary"
                             onClick={() => openEdit(user, "reset-password")}
+                            aria-label={`${t("resetPassword")}: ${user.name}`}
                           >
                             <LockIcon fontSize="small" />
                           </IconButton>
@@ -763,6 +766,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                             size="small"
                             color="primary"
                             onClick={() => setActiveDialogUserId(user.id)}
+                            aria-label={`${t(user.isActive ? "deactivate" : "reactivate")}: ${user.name}`}
                           >
                             <BlockIcon fontSize="small" />
                           </IconButton>
@@ -826,7 +830,11 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                   {selectedUser.name}
                 </Typography>
               </Box>
-              <IconButton onClick={() => setSelectedUserId("")} size="small">
+              <IconButton
+                onClick={() => setSelectedUserId("")}
+                size="small"
+                aria-label="Close user details"
+              >
                 <CloseIcon />
               </IconButton>
             </Stack>

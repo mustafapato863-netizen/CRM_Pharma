@@ -402,10 +402,19 @@ export function AIAssistantWidget() {
             </Stack>
 
             <Stack direction="row" spacing={0.5}>
-              <IconButton size="small" onClick={() => setSettingsOpen(true)} title="AI Settings">
+              <IconButton
+                size="small"
+                onClick={() => setSettingsOpen(true)}
+                title="AI Settings"
+                aria-label="AI Settings"
+              >
                 <SettingsRounded fontSize="small" />
               </IconButton>
-              <IconButton size="small" onClick={() => setIsOpen(false)}>
+              <IconButton
+                size="small"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close AI assistant"
+              >
                 <CloseRounded fontSize="small" />
               </IconButton>
             </Stack>
@@ -525,7 +534,12 @@ export function AIAssistantWidget() {
                   input: {
                     endAdornment: (
                       <InputAdornment position="end">
-                        <IconButton size="small" onClick={handleSend} disabled={isLoading}>
+                        <IconButton
+                          size="small"
+                          onClick={handleSend}
+                          disabled={isLoading}
+                          aria-label="Send message"
+                        >
                           <SendRounded fontSize="small" color="primary" />
                         </IconButton>
                       </InputAdornment>

@@ -8,6 +8,7 @@ import { PageShell } from "@/components/page-shell";
 import { getInventoryMovements } from "@/features/inventory/queries/get-inventory-movements";
 import { InventoryMovementsMuiPage } from "@/features/inventory/components/inventory-movements-mui-page";
 import { translations } from "@/shared/config/translations";
+import { createPageMetadata } from "@/shared/config/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const cookieStore = await cookies();
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     cookieStore.get("pharmacy-crm:locale")?.value === "ar" ? "ar" : "en";
   const t = translations[locale].movements;
 
-  return { title: t.title, description: t.description };
+  return createPageMetadata(t.title, t.description, { pathname: "/inventory/movements", locale });
 }
 
 type SearchParams = Record<string, string | string[] | undefined>;

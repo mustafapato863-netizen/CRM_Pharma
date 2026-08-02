@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Box } from "@mui/material";
-import type { PermissionMap } from "@/lib/auth";
+import type { PermissionMap } from "@/lib/permissions";
 import { Navbar } from "./navbar";
 import { Sidebar } from "./sidebar";
 import { AIAssistantWidget } from "@/features/assistant/components/ai-assistant-widget";
+import { useLocale } from "@/shared/hooks/use-locale";
 
 const drawerWidth = 232;
+const collapsedDrawerWidth = 76;
 
 type ApplicationShellProps = {
   children: ReactNode;
@@ -21,6 +23,25 @@ export function ApplicationShell({
   userName,
 }: ApplicationShellProps) {
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const { locale, messages } = useLocale();
+
+  useEffect(() => {
+    setSidebarCollapsed(window.localStorage.getItem("pharmacy-crm:sidebar-collapsed") === "true");
+  }, []);
+
+  const handleSidebarToggle = () => {
+    setSidebarCollapsed((current) => {
+      const next = !current;
+      window.localStorage.setItem("pharmacy-crm:sidebar-collapsed", String(next));
+      return next;
+    });
+  };
+
+  const activeSidebarWidth = sidebarCollapsed ? collapsedDrawerWidth : drawerWidth;
+  const skipToContent =
+    messages.common.skipToContent ??
+    (locale === "ar" ? "تخطي إلى المحتوى الرئيسي" : "Skip to main content");
 
   return (
     <Box
@@ -31,18 +52,28 @@ export function ApplicationShell({
         color: "text.primary",
       }}
     >
+      <Box component="a" href="#main-content" className="skip-link">
+        {skipToContent}
+      </Box>
+
       <Sidebar
         permissions={permissions}
         mobileOpen={navigationOpen}
         onMobileClose={() => setNavigationOpen(false)}
-        width={drawerWidth}
+        collapsed={sidebarCollapsed}
+        onToggle={handleSidebarToggle}
+        width={activeSidebarWidth}
       />
 
       <Box
         sx={{
           minWidth: 0,
           minHeight: "100dvh",
-          marginInlineStart: { lg: `${drawerWidth}px` },
+          marginInlineStart: { lg: `${activeSidebarWidth}px` },
+          transition: (theme) => theme.transitions.create("margin-inline-start", {
+            duration: theme.transitions.duration.standard,
+            easing: theme.transitions.easing.easeInOut,
+          }),
           display: "flex",
           flexDirection: "column",
         }}
@@ -54,6 +85,8 @@ export function ApplicationShell({
 
         <Box
           component="main"
+          id="main-content"
+          tabIndex={-1}
           sx={{
             position: "relative",
             flex: 1,

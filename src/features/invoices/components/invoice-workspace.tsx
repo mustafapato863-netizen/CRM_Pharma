@@ -496,6 +496,7 @@ export function InvoiceWorkspace({
             <IconButton
               size="small"
               onClick={() => handleQuickAction("طباعة الفاتورة (Print)")}
+              aria-label={mode === "purchase" ? "Print purchase invoice" : "Print sales invoice"}
               sx={{ border: 1, borderColor: "divider", borderRadius: 1.5, px: 1.25, py: 0.75 }}
             >
               <PrintRounded fontSize="small" sx={{ mr: 0.5 }} />
@@ -513,7 +514,11 @@ export function InvoiceWorkspace({
                 Hold
               </Button>
             )}
-            <IconButton size="small" sx={{ border: 1, borderColor: "divider", borderRadius: 1.5 }}>
+            <IconButton
+              size="small"
+              aria-label="More invoice actions"
+              sx={{ border: 1, borderColor: "divider", borderRadius: 1.5 }}
+            >
               <MoreVertRounded fontSize="small" />
             </IconButton>
           </Stack>
@@ -1195,7 +1200,12 @@ export function InvoiceWorkspace({
                       </Typography>
                     </TableCell>
                     <TableCell align="center">
-                      <IconButton size="small" color="error" onClick={() => removeLineItem(index)}>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => removeLineItem(index)}
+                        aria-label={`Remove invoice line ${index + 1}`}
+                      >
                         <DeleteOutlineRounded fontSize="small" />
                       </IconButton>
                     </TableCell>
@@ -1275,7 +1285,12 @@ export function InvoiceWorkspace({
                       <Typography variant="caption" color="text.secondary">
                         {file.size}
                       </Typography>
-                      <IconButton size="small" color="error" onClick={() => removeAttachment(idx)}>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => removeAttachment(idx)}
+                        aria-label={`Remove attachment ${idx + 1}`}
+                      >
                         <DeleteOutlineRounded fontSize="small" />
                       </IconButton>
                     </Stack>

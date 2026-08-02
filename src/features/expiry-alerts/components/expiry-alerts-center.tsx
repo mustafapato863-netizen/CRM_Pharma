@@ -58,7 +58,6 @@ interface BatchAlertRow {
   purchaseRef: string;
   progress: number;
 }
-
 function StatCard({
   label,
   value,
@@ -238,6 +237,12 @@ export function ExpiryAlertsCenter({
     if (days === null) return t("noExpiryDate");
     if (days < 0) return t("daysExpired", { days: Math.abs(days) });
     return t("daysLeft", { days });
+  };
+
+  const getExpiryNote = (row: BatchAlertRow) => {
+    if (row.expiryDays === null) return t("noExpiryDate");
+    if (row.isExpired) return t("expired");
+    return t("daysLeft", { days: row.expiryDays });
   };
 
   const getStatusTone = (
@@ -515,7 +520,7 @@ export function ExpiryAlertsCenter({
         width={440}
       >
         {selected ? (
-          <Stack spacing={2.5} sx={{ py: 0.5 }}>
+          <Stack spacing={2.5} sx={{ py: 0.5, minHeight: "100%" }}>
             {/* Themed Gradient Header Banner based on Expiry Status Tone */}
             {(() => {
               const tone = getStatusTone(selected);
@@ -613,7 +618,7 @@ export function ExpiryAlertsCenter({
                         color={getStatusTone(selected) === "error" ? "error.main" : getStatusTone(selected) === "warning" ? "warning.main" : "success.main"}
                         sx={{ fontWeight: 800, display: "block", mt: 0.75 }}
                       >
-                        • {selected.isExpired ? "Batch has expired" : `Expires in ${selected.expiryDays} days`}
+                        • {getExpiryNote(selected)}
                       </Typography>
                     </Box>
                   </Stack>
@@ -625,7 +630,7 @@ export function ExpiryAlertsCenter({
             <Box
               sx={{
                 display: "grid",
-                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
                 gap: 1.5,
               }}
             >
@@ -656,7 +661,10 @@ export function ExpiryAlertsCenter({
                 <Box
                   key={field.label}
                   sx={{
-                    gridColumn: field.fullWidth ? "span 2" : "span 1",
+                    gridColumn: {
+                      xs: "span 1",
+                      sm: field.fullWidth ? "span 2" : "span 1",
+                    },
                   }}
                 >
                   <Card
@@ -686,7 +694,7 @@ export function ExpiryAlertsCenter({
             <Divider />
 
             {/* Actions Stack */}
-            <Stack spacing={1.25}>
+            <Stack spacing={1.25} sx={{ mt: "auto", pt: 0.5 }}>
               <Button
                 variant="contained"
                 startIcon={<LaunchIcon />}
@@ -698,7 +706,7 @@ export function ExpiryAlertsCenter({
               >
                 {t("linkToProduct")}
               </Button>
-              <Stack direction="row" spacing={1.5}>
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
                 <Button
                   variant="outlined"
                   startIcon={<LaunchIcon />}

@@ -1,7 +1,7 @@
-import ExcelJS from "exceljs";
 import type { LedgerTimelineRow } from "@/features/ledger/types";
 
 export async function exportLedgerWorkbook(rows: LedgerTimelineRow[]) {
+  const { default: ExcelJS } = await import("exceljs");
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Ledger");
 

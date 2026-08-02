@@ -10,9 +10,10 @@ import { Stack } from "@mui/material";
 import { createPageMetadata } from "@/shared/config/metadata";
 import { getTranslations } from "next-intl/server";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const t = await getTranslations("parties");
-  return createPageMetadata(t("edit"), t("editDescription"));
+  const { id } = await params;
+  return createPageMetadata(t("edit"), t("editDescription"), { pathname: `/parties/${id}/edit` });
 }
 
 export default async function EditPartyPage({

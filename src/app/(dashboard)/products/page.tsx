@@ -7,13 +7,11 @@ import { Unauthorized } from "@/components/unauthorized";
 import { PageShell } from "@/components/page-shell";
 import { getProducts } from "@/features/products/queries/get-products";
 import { ProductsWorkspace } from "@/features/products/components/products-workspace";
+import { createPageMetadata } from "@/shared/config/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("products");
-  return {
-    title: t("title"),
-    description: t("description"),
-  };
+  return createPageMetadata(t("title"), t("description"), { pathname: "/products" });
 }
 
 type SearchParams = Record<string, string | string[] | undefined>;
