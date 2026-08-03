@@ -84,6 +84,10 @@ test("valid admin login opens protected workspace routes", async ({ page }) => {
   await expect(generatedCode).toHaveAttribute("readonly", "");
   await expect(generatedCode).not.toBeEditable();
 
+  await page.goto("/assistant-insights", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "AI Insights", exact: true })).toBeVisible();
+  await expect(page.getByText("Tracked questions", { exact: true })).toBeVisible();
+
   const defaultProtectedRoutes: ProtectedRoute[] = [
     { path: "/dashboard" },
     { path: "/products" },
@@ -105,6 +109,7 @@ test("valid admin login opens protected workspace routes", async ({ page }) => {
     { path: "/users" },
     { path: "/settings" },
     { path: "/backup" },
+    { path: "/assistant-insights" },
   ];
   const configuredRoutes = process.env.E2E_ROUTES?.split(",").filter(Boolean);
   const protectedRoutes: ProtectedRoute[] = configuredRoutes

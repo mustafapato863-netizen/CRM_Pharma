@@ -55,115 +55,402 @@ enum InvoicePaymentStatus {
   UNPAID
 }
 
-model User {
-  id          String       @id @default(uuid()) @db.Uuid
-  name        String?
-  email       String       @unique @db.VarChar(255)
-  passwordHash String       @db.VarChar(255)
-  permissions Json
-  isActive    Boolean      @default(true)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+enum IndustryProfile {
+  PHARMACY
+  FOOD_MANUFACTURING
+  GENERAL_MANUFACTURING
+  WHOLESALE
+  RETAIL
+  RESTAURANT
+  GENERAL
+}
 
-  stockMovements StockMovement[]
-  ledgerEntries  LedgerEntry[]
-  invoicesCreated Invoice[] @relation("InvoiceCreatedBy")
-  backupLogs     BackupLog[]
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum TenantRole {
+  OWNER
+  ADMIN
+  MANAGER
+  OPERATOR
+  VIEWER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+}
+
+enum ItemKind {
+  RAW_MATERIAL
+  SEMI_FINISHED_GOOD
+  FINISHED_GOOD
+  CONSUMABLE
+  SPARE_PART
+  SERVICE
+  MEDICINE
+}
+
+enum TrackingMode {
+  NONE
+  LOT
+  SERIAL
+  EXPIRY
+}
+
+enum OperationalDocumentType {
+  RECEIPT
+  DELIVERY
+  TRANSFER
+  ADJUSTMENT
+  RETURN
+  PRODUCTION
+}
+
+enum OperationalDocumentStatus {
+  DRAFT
+  POSTED
+  CANCELLED
+}
+
+enum InventoryCountStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  CANCELLED
+}
+
+enum CommercialOrderType {
+  PURCHASE
+  SALES
+}
+
+enum CommercialOrderStatus {
+  DRAFT
+  CONFIRMED
+  PARTIALLY_FULFILLED
+  COMPLETED
+  CANCELLED
+}
+
+enum InventoryMovementDirection {
+  IN
+  OUT
+}
+
+enum InventoryReturnDirection {
+  FROM_CUSTOMER
+  TO_SUPPLIER
+}
+
+enum PaymentDirection {
+  IN
+  OUT
+}
+
+enum OperatingMode {
+  BASIC
+  ADVANCED
+}
+
+enum ProductionOrderStatus {
+  DRAFT
+  PLANNED
+  IN_PROGRESS
+  QUALITY_REVIEW
+  RELEASED
+  REJECTED
+  CANCELLED
+}
+
+enum QualityCheckStatus {
+  PENDING
+  PASS
+  FAIL
+  NOT_APPLICABLE
+}
+
+enum AssistantQuestionLanguage {
+  EN
+  AR
+}
+
+enum AssistantQuestionStatus {
+  NEW
+  REVIEWING
+  APPROVED
+  IGNORED
+}
+
+enum AssistantQuestionSource {
+  LOCAL
+  INTERNAL
+  EXTERNAL
+  UNANSWERED
+}
+
+enum SaaSPlan {
+  STARTER
+  GROWTH
+  ADVANCED
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  GRACE
+  PAST_DUE
+  SUSPENDED
+  CANCELLED
+}
+
+enum UsageMetric {
+  USERS
+  BRANCHES
+  WAREHOUSES
+  ITEMS
+  PRODUCTION_ORDERS
+  STORAGE_MB
+}
+
+model User {
+  id              String   @id @default(uuid()) @db.Uuid
+  name            String?
+  email           String   @unique @db.VarChar(255)
+  passwordHash    String   @db.VarChar(255)
+  permissions     Json
+  isActive        Boolean  @default(true)
+  isPlatformAdmin Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  stockMovements            StockMovement[]
+  ledgerEntries             LedgerEntry[]
+  invoicesCreated           Invoice[]                   @relation("InvoiceCreatedBy")
+  backupLogs                BackupLog[]
+  assistantArticlesReviewed AssistantKnowledgeArticle[] @relation("AssistantKnowledgeReviewer")
+  memberships               TenantMembership[]
+  operationalDocuments      InventoryDocument[]         @relation("InventoryDocumentCreatedBy")
+  inventoryMovements        InventoryMovement[]         @relation("InventoryMovementCreatedBy")
+  inventoryCountsCreated    InventoryCount[]            @relation("InventoryCountCreatedBy")
+  inventoryCountsApproved   InventoryCount[]            @relation("InventoryCountApprovedBy")
+  commercialOrdersCreated   CommercialOrder[]           @relation("CommercialOrderCreatedBy")
+  paymentsReceived          PaymentRecord[]             @relation("PaymentCreatedBy")
+  productionOrders          ProductionOrder[]           @relation("ProductionOrderCreatedBy")
+  productionReviews         ProductionOrder[]           @relation("ProductionQualityReviewer")
+  qualityReviews            ProductionQualityCheck[]    @relation("QualityCheckReviewedBy")
+  billOfMaterials           BillOfMaterial[]
+  auditEvents               TenantAuditEvent[]          @relation("TenantAuditActor")
 
   @@index([isActive])
   @@index([email])
 }
 
+model Tenant {
+  id               String          @id @default(uuid()) @db.Uuid
+  legalName        String          @db.VarChar(255)
+  displayName      String          @db.VarChar(255)
+  slug             String          @unique @db.VarChar(128)
+  industryProfile  IndustryProfile @default(GENERAL)
+  country          String          @default("EG") @db.VarChar(2)
+  currency         String          @default("EGP") @db.VarChar(3)
+  timezone         String          @default("Africa/Cairo") @db.VarChar(64)
+  defaultLocale    String          @default("en") @db.VarChar(8)
+  operatingMode    OperatingMode   @default(BASIC)
+  setupCompletedAt DateTime?
+  status           TenantStatus    @default(ACTIVE)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  branches                Branch[]
+  memberships             TenantMembership[]
+  products                Product[]
+  batches                 Batch[]
+  parties                 Party[]
+  stockMovements          StockMovement[]
+  ledgerEntries           LedgerEntry[]
+  backupLogs              BackupLog[]
+  invoices                Invoice[]
+  invoiceLines            InvoiceLine[]
+  assistantQuestions      AssistantQuestion[]
+  assistantArticles       AssistantKnowledgeArticle[]
+  assistantFeedback       AssistantFeedback[]
+  itemCategories          ItemCategory[]
+  unitsOfMeasure          UnitOfMeasure[]
+  items                   Item[]
+  warehouses              Warehouse[]
+  inventoryDocuments      InventoryDocument[]
+  inventoryMovements      InventoryMovement[]
+  inventoryDocumentLines  InventoryDocumentLine[]
+  inventoryCounts         InventoryCount[]
+  payments                PaymentRecord[]
+  billOfMaterials         BillOfMaterial[]
+  billOfMaterialLines     BillOfMaterialLine[]
+  productionOrders        ProductionOrder[]
+  productionConsumptions  ProductionConsumption[]
+  productionQualityChecks ProductionQualityCheck[]
+  tenantModules           TenantModule[]
+  setupProgress           TenantSetupProgress?
+  inventoryCountLines     InventoryCountLine[]
+  commercialOrders        CommercialOrder[]
+  commercialOrderLines    CommercialOrderLine[]
+  subscription            TenantSubscription?
+  usageEvents             TenantUsageEvent[]
+  auditEvents             TenantAuditEvent[]
+
+  @@index([status])
+  @@index([industryProfile])
+}
+
+model Branch {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  name      String   @db.VarChar(255)
+  code      String   @db.VarChar(64)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  memberships TenantMembership[]
+  warehouses  Warehouse[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, isActive])
+}
+
+model TenantMembership {
+  id        String           @id @default(uuid()) @db.Uuid
+  tenantId  String           @db.Uuid
+  userId    String           @db.Uuid
+  branchId  String?          @db.Uuid
+  role      TenantRole       @default(OPERATOR)
+  status    MembershipStatus @default(ACTIVE)
+  isDefault Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  tenant Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, userId])
+  @@index([userId, status])
+  @@index([tenantId, status])
+}
+
 model Product {
-  id          String          @id @default(uuid()) @db.Uuid
-  code        String          @unique @db.VarChar(64)
-  name        String          @db.VarChar(255)
-  searchName   String          @db.VarChar(255)
-  type        ProductType
-  unit        String          @db.VarChar(64)
-  isActive    Boolean         @default(true)
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  id         String      @id @default(uuid()) @db.Uuid
+  tenantId   String      @db.Uuid
+  code       String      @db.VarChar(64)
+  name       String      @db.VarChar(255)
+  searchName String      @db.VarChar(255)
+  type       ProductType
+  unit       String      @db.VarChar(64)
+  isActive   Boolean     @default(true)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
 
-  batches      Batch[]
+  batches        Batch[]
   stockMovements StockMovement[]
-  invoiceLines InvoiceLine[]
+  invoiceLines   InvoiceLine[]
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  item           Item?           @relation("ProductItem")
 
+  @@unique([tenantId, code])
+  @@index([tenantId, searchName])
+  @@index([tenantId, isActive])
   @@index([searchName])
   @@index([type])
   @@index([isActive])
 }
 
 model Batch {
-  id            String          @id @default(uuid()) @db.Uuid
-  productId     String          @db.Uuid
-  batchNumber   String          @db.VarChar(128)
-  expiryDate    DateTime?
-  purchaseCost  Decimal?        @db.Decimal(18, 2)
-  openingQty    Decimal         @default(0) @db.Decimal(18, 3)
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @db.Uuid
+  productId    String    @db.Uuid
+  batchNumber  String    @db.VarChar(128)
+  expiryDate   DateTime?
+  purchaseCost Decimal?  @db.Decimal(18, 2)
+  openingQty   Decimal   @default(0) @db.Decimal(18, 3)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  product        Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   stockMovements StockMovement[]
   invoiceLines   InvoiceLine[]
 
-  @@unique([productId, batchNumber])
+  @@unique([tenantId, productId, batchNumber])
+  @@index([tenantId, expiryDate])
   @@index([productId])
   @@index([expiryDate])
 }
 
 model Party {
-  id                 String          @id @default(uuid()) @db.Uuid
-  code               String          @unique @db.VarChar(32)
-  name               String          @db.VarChar(255)
-  nameEn             String?         @map("name_en") @db.VarChar(255)
-  searchName         String          @db.VarChar(255)
+  id                 String    @id @default(uuid()) @db.Uuid
+  tenantId           String    @db.Uuid
+  code               String    @db.VarChar(32)
+  name               String    @db.VarChar(255)
+  nameEn             String?   @map("name_en") @db.VarChar(255)
+  searchName         String    @db.VarChar(255)
   type               PartyType
-  mobile             String?         @db.VarChar(32)
-  phone              String?         @db.VarChar(32)
-  email              String?         @db.VarChar(255)
+  mobile             String?   @db.VarChar(32)
+  phone              String?   @db.VarChar(32)
+  email              String?   @db.VarChar(255)
   address            String?
-  city               String?         @db.VarChar(128)
-  taxNumber          String?         @map("tax_number") @db.VarChar(128)
-  commercialRegister  String?         @map("commercial_register") @db.VarChar(128)
-  isActive           Boolean         @map("is_active") @default(true)
+  city               String?   @db.VarChar(128)
+  taxNumber          String?   @map("tax_number") @db.VarChar(128)
+  commercialRegister String?   @map("commercial_register") @db.VarChar(128)
+  isActive           Boolean   @default(true) @map("is_active")
   notes              String?
-  openingBalance     Decimal         @default(0) @db.Decimal(18, 2)
-  createdAt          DateTime        @default(now()) @map("created_at")
-  updatedAt          DateTime        @updatedAt @map("updated_at")
+  openingBalance     Decimal   @default(0) @db.Decimal(18, 2)
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
 
-  stockMovements StockMovement[]
-  ledgerEntries   LedgerEntry[]
-  invoices        Invoice[]
+  stockMovements     StockMovement[]
+  ledgerEntries      LedgerEntry[]
+  invoices           Invoice[]
+  inventoryDocuments InventoryDocument[]
+  payments           PaymentRecord[]
+  commercialOrders   CommercialOrder[]
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
-  @@map("parties")
-  @@unique([type, searchName])
+  @@unique([tenantId, type, searchName])
+  @@index([tenantId, searchName])
   @@index([searchName])
   @@index([code])
   @@index([type])
   @@index([isActive])
+  @@map("parties")
 }
 
 model StockMovement {
-  id          String             @id @default(uuid()) @db.Uuid
-  productId   String             @db.Uuid
-  batchId     String?            @db.Uuid
-  partyId     String?            @db.Uuid
-  userId      String             @db.Uuid
-  type        StockMovementType
-  quantity    Decimal            @db.Decimal(18, 3)
-  reason      String?
-  reference   String?
-  movementAt  DateTime           @default(now())
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
+  id         String            @id @default(uuid()) @db.Uuid
+  tenantId   String            @db.Uuid
+  productId  String            @db.Uuid
+  batchId    String?           @db.Uuid
+  partyId    String?           @db.Uuid
+  userId     String            @db.Uuid
+  type       StockMovementType
+  quantity   Decimal           @db.Decimal(18, 3)
+  reason     String?
+  reference  String?
+  movementAt DateTime          @default(now())
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
 
   product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   batch   Batch?  @relation(fields: [batchId], references: [id], onDelete: SetNull)
   party   Party?  @relation(fields: [partyId], references: [id], onDelete: SetNull)
   user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
+  @@index([tenantId, movementAt])
   @@index([productId])
   @@index([batchId])
   @@index([partyId])
@@ -173,21 +460,24 @@ model StockMovement {
 }
 
 model LedgerEntry {
-  id          String         @id @default(uuid()) @db.Uuid
-  partyId     String         @db.Uuid
-  userId      String         @db.Uuid
-  type        LedgerEntryType
-  status      LedgerStatus   @default(PENDING)
-  amount      Decimal        @db.Decimal(18, 2)
-  dueDate     DateTime?
-  paidAt      DateTime?
-  notes       String?
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id        String          @id @default(uuid()) @db.Uuid
+  tenantId  String          @db.Uuid
+  partyId   String          @db.Uuid
+  userId    String          @db.Uuid
+  type      LedgerEntryType
+  status    LedgerStatus    @default(PENDING)
+  amount    Decimal         @db.Decimal(18, 2)
+  dueDate   DateTime?
+  paidAt    DateTime?
+  notes     String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
 
-  party Party @relation(fields: [partyId], references: [id], onDelete: Restrict)
-  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  party  Party  @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
+  @@index([tenantId, status])
   @@index([partyId])
   @@index([userId])
   @@index([type])
@@ -196,46 +486,54 @@ model LedgerEntry {
 }
 
 model BackupLog {
-  id          String        @id @default(uuid()) @db.Uuid
-  userId      String?       @db.Uuid
-  status      BackupStatus  @default(PENDING)
-  fileName    String        @db.VarChar(255)
-  fileSize    BigInt?
-  checksum    String?       @db.VarChar(128)
-  notes       String?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id        String       @id @default(uuid()) @db.Uuid
+  tenantId  String       @db.Uuid
+  userId    String?      @db.Uuid
+  status    BackupStatus @default(PENDING)
+  fileName  String       @db.VarChar(255)
+  fileSize  BigInt?
+  checksum  String?      @db.VarChar(128)
+  notes     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
-  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
+  @@index([tenantId, createdAt])
   @@index([userId])
   @@index([status])
   @@index([createdAt])
 }
 
 model Invoice {
-  id              String                @id @default(uuid()) @db.Uuid
-  invoiceNumber   String                @unique @db.VarChar(32)
+  id              String               @id @default(uuid()) @db.Uuid
+  tenantId        String               @db.Uuid
+  invoiceNumber   String               @db.VarChar(32)
   type            InvoiceType
-  partyId         String                @db.Uuid
-  createdById     String                @db.Uuid
-  paymentStatus   InvoicePaymentStatus  @default(UNPAID)
-  invoiceDate     DateTime              @default(now())
+  partyId         String               @db.Uuid
+  createdById     String               @db.Uuid
+  paymentStatus   InvoicePaymentStatus @default(UNPAID)
+  invoiceDate     DateTime             @default(now())
   reference       String?
   notes           String?
-  subtotal        Decimal               @default(0) @db.Decimal(18, 2)
-  discountTotal   Decimal               @default(0) @db.Decimal(18, 2)
-  taxTotal        Decimal               @default(0) @db.Decimal(18, 2)
-  grandTotal      Decimal               @default(0) @db.Decimal(18, 2)
-  paidAmount      Decimal               @default(0) @db.Decimal(18, 2)
-  remainingAmount Decimal               @default(0) @db.Decimal(18, 2)
-  createdAt       DateTime              @default(now())
-  updatedAt       DateTime              @updatedAt
+  subtotal        Decimal              @default(0) @db.Decimal(18, 2)
+  discountTotal   Decimal              @default(0) @db.Decimal(18, 2)
+  taxTotal        Decimal              @default(0) @db.Decimal(18, 2)
+  grandTotal      Decimal              @default(0) @db.Decimal(18, 2)
+  paidAmount      Decimal              @default(0) @db.Decimal(18, 2)
+  remainingAmount Decimal              @default(0) @db.Decimal(18, 2)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
 
-  party       Party   @relation(fields: [partyId], references: [id], onDelete: Restrict)
-  createdBy   User    @relation("InvoiceCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
-  lines       InvoiceLine[]
+  party     Party           @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  createdBy User            @relation("InvoiceCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  lines     InvoiceLine[]
+  payments  PaymentRecord[]
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
+  @@unique([tenantId, invoiceNumber])
+  @@index([tenantId, invoiceDate])
   @@index([partyId])
   @@index([createdById])
   @@index([type])
@@ -244,25 +542,648 @@ model Invoice {
 }
 
 model InvoiceLine {
-  id             String   @id @default(uuid()) @db.Uuid
-  invoiceId      String   @db.Uuid
-  productId      String   @db.Uuid
-  batchId        String?  @db.Uuid
-  expiryDate     DateTime?
-  unit           String   @db.VarChar(64)
-  quantity       Decimal  @db.Decimal(18, 3)
-  unitPrice      Decimal  @db.Decimal(18, 2)
-  discount       Decimal  @default(0) @db.Decimal(18, 2)
-  tax            Decimal  @default(0) @db.Decimal(18, 2)
-  lineTotal      Decimal  @db.Decimal(18, 2)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id         String    @id @default(uuid()) @db.Uuid
+  tenantId   String    @db.Uuid
+  invoiceId  String    @db.Uuid
+  productId  String    @db.Uuid
+  batchId    String?   @db.Uuid
+  expiryDate DateTime?
+  unit       String    @db.VarChar(64)
+  quantity   Decimal   @db.Decimal(18, 3)
+  unitPrice  Decimal   @db.Decimal(18, 2)
+  discount   Decimal   @default(0) @db.Decimal(18, 2)
+  tax        Decimal   @default(0) @db.Decimal(18, 2)
+  lineTotal  Decimal   @db.Decimal(18, 2)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
-  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
-  batch     Batch?  @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  batch   Batch?  @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
+  @@index([tenantId, invoiceId])
   @@index([invoiceId])
   @@index([productId])
   @@index([batchId])
+}
+
+model AssistantQuestion {
+  id                 String                    @id @default(uuid()) @db.Uuid
+  tenantId           String                    @db.Uuid
+  sampleText         String                    @db.VarChar(500)
+  normalizedText     String                    @db.VarChar(500)
+  language           AssistantQuestionLanguage
+  pagePath           String?                   @db.VarChar(255)
+  occurrenceCount    Int                       @default(1)
+  localCount         Int                       @default(0)
+  internalCount      Int                       @default(0)
+  externalCount      Int                       @default(0)
+  unansweredCount    Int                       @default(0)
+  source             AssistantQuestionSource   @default(UNANSWERED)
+  status             AssistantQuestionStatus   @default(NEW)
+  firstSeenAt        DateTime                  @default(now())
+  lastSeenAt         DateTime                  @default(now())
+  knowledgeArticleId String?                   @db.Uuid
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+
+  knowledgeArticle AssistantKnowledgeArticle? @relation(fields: [knowledgeArticleId], references: [id], onDelete: SetNull)
+  variants         AssistantQuestionVariant[]
+  feedback         AssistantFeedback[]
+  tenant           Tenant                     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, normalizedText, language])
+  @@index([tenantId, status, lastSeenAt])
+  @@index([status, lastSeenAt])
+  @@index([occurrenceCount])
+  @@index([language])
+  @@index([pagePath])
+}
+
+model AssistantQuestionVariant {
+  id              String   @id @default(uuid()) @db.Uuid
+  questionId      String   @db.Uuid
+  text            String   @db.VarChar(500)
+  normalizedText  String   @db.VarChar(500)
+  occurrenceCount Int      @default(1)
+  lastSeenAt      DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  question AssistantQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, normalizedText])
+  @@index([questionId, occurrenceCount])
+}
+
+model AssistantKnowledgeArticle {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @db.Uuid
+  slug           String    @db.VarChar(128)
+  category       String    @default("general") @db.VarChar(80)
+  questionAr     String    @db.VarChar(500)
+  questionEn     String    @db.VarChar(500)
+  answerAr       String    @db.Text
+  answerEn       String    @db.Text
+  keywordsAr     Json
+  keywordsEn     Json
+  actionHref     String?   @db.VarChar(255)
+  guideImagePath String?   @db.VarChar(512)
+  isActive       Boolean   @default(true)
+  version        Int       @default(1)
+  reviewedById   String?   @db.Uuid
+  reviewedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  reviewedBy User?               @relation("AssistantKnowledgeReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  questions  AssistantQuestion[]
+  tenant     Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, category, isActive])
+  @@index([isActive, updatedAt])
+}
+
+model AssistantFeedback {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @db.Uuid
+  questionId String   @db.Uuid
+  isHelpful  Boolean
+  comment    String?  @db.VarChar(500)
+  createdAt  DateTime @default(now())
+
+  question AssistantQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  tenant   Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([questionId, createdAt])
+  @@index([isHelpful])
+}
+
+model ItemCategory {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  name      String   @db.VarChar(128)
+  slug      String   @db.VarChar(128)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items  Item[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, isActive])
+}
+
+model UnitOfMeasure {
+  id               String   @id @default(uuid()) @db.Uuid
+  tenantId         String   @db.Uuid
+  code             String   @db.VarChar(32)
+  name             String   @db.VarChar(128)
+  symbol           String?  @db.VarChar(32)
+  conversionToBase Decimal  @default(1) @db.Decimal(18, 6)
+  isBase           Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items  Item[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, name])
+}
+
+model Item {
+  id               String       @id @default(uuid()) @db.Uuid
+  tenantId         String       @db.Uuid
+  legacyProductId  String?      @unique @db.Uuid
+  code             String       @db.VarChar(64)
+  name             String       @db.VarChar(255)
+  searchName       String       @db.VarChar(255)
+  kind             ItemKind     @default(FINISHED_GOOD)
+  trackingMode     TrackingMode @default(NONE)
+  unit             String?      @db.VarChar(64)
+  categoryId       String?      @db.Uuid
+  unitOfMeasureId  String?      @db.Uuid
+  isPurchasable    Boolean      @default(true)
+  isSellable       Boolean      @default(true)
+  isManufacturable Boolean      @default(false)
+  isActive         Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  tenant               Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  legacyProduct        Product?                @relation("ProductItem", fields: [legacyProductId], references: [id], onDelete: SetNull)
+  category             ItemCategory?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  unitOfMeasure        UnitOfMeasure?          @relation(fields: [unitOfMeasureId], references: [id], onDelete: SetNull)
+  documentLines        InventoryDocumentLine[]
+  movements            InventoryMovement[]
+  bomOutputs           BillOfMaterial[]        @relation("BomOutputItem")
+  bomLines             BillOfMaterialLine[]
+  productionOutputs    ProductionOrder[]       @relation("ProductionOutputItem")
+  productionInputs     ProductionConsumption[]
+  inventoryCountLines  InventoryCountLine[]
+  commercialOrderLines CommercialOrderLine[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, kind, isActive])
+  @@index([tenantId, searchName])
+}
+
+model Warehouse {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  branchId  String?  @db.Uuid
+  code      String   @db.VarChar(64)
+  name      String   @db.VarChar(255)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant           Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch           Branch?             @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  documents        InventoryDocument[]
+  targetDocuments  InventoryDocument[] @relation("InventoryDocumentTargetWarehouse")
+  movements        InventoryMovement[]
+  productionOrders ProductionOrder[]
+  inventoryCounts  InventoryCount[]
+  commercialOrders CommercialOrder[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, isActive])
+  @@index([branchId])
+}
+
+model InventoryDocument {
+  id                String                    @id @default(uuid()) @db.Uuid
+  tenantId          String                    @db.Uuid
+  documentNo        String                    @db.VarChar(64)
+  type              OperationalDocumentType
+  status            OperationalDocumentStatus @default(POSTED)
+  warehouseId       String                    @db.Uuid
+  partyId           String?                   @db.Uuid
+  targetWarehouseId String?                   @db.Uuid
+  sourceDocumentId  String?                   @db.Uuid
+  productionOrderId String?                   @db.Uuid
+  inventoryCountId  String?                   @unique @db.Uuid
+  commercialOrderId String?                   @db.Uuid
+  returnDirection   InventoryReturnDirection?
+  createdById       String                    @db.Uuid
+  documentDate      DateTime                  @default(now())
+  reference         String?                   @db.VarChar(255)
+  notes             String?
+  postedAt          DateTime?
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  tenant           Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warehouse        Warehouse               @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  targetWarehouse  Warehouse?              @relation("InventoryDocumentTargetWarehouse", fields: [targetWarehouseId], references: [id], onDelete: Restrict)
+  party            Party?                  @relation(fields: [partyId], references: [id], onDelete: SetNull)
+  sourceDocument   InventoryDocument?      @relation("InventoryDocumentSource", fields: [sourceDocumentId], references: [id], onDelete: SetNull)
+  derivedDocuments InventoryDocument[]     @relation("InventoryDocumentSource")
+  createdBy        User                    @relation("InventoryDocumentCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  productionOrder  ProductionOrder?        @relation("ProductionOrderDocuments", fields: [productionOrderId], references: [id], onDelete: SetNull)
+  inventoryCount   InventoryCount?         @relation("InventoryCountAdjustment", fields: [inventoryCountId], references: [id], onDelete: SetNull)
+  commercialOrder  CommercialOrder?        @relation("CommercialOrderFulfillments", fields: [commercialOrderId], references: [id], onDelete: SetNull)
+  lines            InventoryDocumentLine[]
+  movements        InventoryMovement[]
+
+  @@unique([tenantId, documentNo])
+  @@index([tenantId, type, documentDate])
+  @@index([tenantId, status])
+  @@index([warehouseId, documentDate])
+  @@index([targetWarehouseId])
+  @@index([sourceDocumentId])
+  @@index([productionOrderId])
+  @@index([partyId])
+  @@index([commercialOrderId])
+}
+
+model CommercialOrder {
+  id           String                @id @default(uuid()) @db.Uuid
+  tenantId     String                @db.Uuid
+  orderNo      String                @db.VarChar(64)
+  type         CommercialOrderType
+  status       CommercialOrderStatus @default(DRAFT)
+  warehouseId  String                @db.Uuid
+  partyId      String                @db.Uuid
+  orderDate    DateTime              @default(now())
+  expectedDate DateTime?
+  reference    String?               @db.VarChar(255)
+  notes        String?
+  createdById  String                @db.Uuid
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  tenant       Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warehouse    Warehouse             @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  party        Party                 @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  createdBy    User                  @relation("CommercialOrderCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  lines        CommercialOrderLine[]
+  fulfillments InventoryDocument[]   @relation("CommercialOrderFulfillments")
+
+  @@unique([tenantId, orderNo])
+  @@index([tenantId, type, status, orderDate])
+  @@index([partyId, orderDate])
+  @@index([warehouseId, orderDate])
+}
+
+model CommercialOrderLine {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  orderId      String   @db.Uuid
+  itemId       String   @db.Uuid
+  orderedQty   Decimal  @db.Decimal(18, 3)
+  fulfilledQty Decimal  @default(0) @db.Decimal(18, 3)
+  unit         String?  @db.VarChar(64)
+  unitPrice    Decimal? @db.Decimal(18, 2)
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order  CommercialOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  item   Item            @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, orderId])
+  @@index([tenantId, itemId])
+}
+
+model InventoryCount {
+  id           String               @id @default(uuid()) @db.Uuid
+  tenantId     String               @db.Uuid
+  warehouseId  String               @db.Uuid
+  countNo      String               @db.VarChar(64)
+  status       InventoryCountStatus @default(DRAFT)
+  countDate    DateTime             @default(now())
+  notes        String?
+  createdById  String               @db.Uuid
+  approvedById String?              @db.Uuid
+  approvedAt   DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warehouse          Warehouse            @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  createdBy          User                 @relation("InventoryCountCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy         User?                @relation("InventoryCountApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  lines              InventoryCountLine[]
+  adjustmentDocument InventoryDocument?   @relation("InventoryCountAdjustment")
+
+  @@unique([tenantId, countNo])
+  @@index([tenantId, status, countDate])
+  @@index([warehouseId, countDate])
+}
+
+model InventoryCountLine {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @db.Uuid
+  countId     String    @db.Uuid
+  itemId      String    @db.Uuid
+  lotNumber   String?   @db.VarChar(128)
+  expiryDate  DateTime?
+  unit        String?   @db.VarChar(64)
+  expectedQty Decimal   @db.Decimal(18, 3)
+  countedQty  Decimal   @db.Decimal(18, 3)
+  varianceQty Decimal   @db.Decimal(18, 3)
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  tenant Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  count  InventoryCount @relation(fields: [countId], references: [id], onDelete: Cascade)
+  item   Item           @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, countId])
+  @@index([tenantId, itemId])
+  @@index([itemId, lotNumber])
+}
+
+model InventoryDocumentLine {
+  id         String    @id @default(uuid()) @db.Uuid
+  tenantId   String    @db.Uuid
+  documentId String    @db.Uuid
+  itemId     String    @db.Uuid
+  quantity   Decimal   @db.Decimal(18, 3)
+  unit       String?   @db.VarChar(64)
+  unitCost   Decimal?  @db.Decimal(18, 2)
+  lotNumber  String?   @db.VarChar(128)
+  expiryDate DateTime?
+  notes      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  tenant    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  document  InventoryDocument   @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  item      Item                @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  movements InventoryMovement[]
+
+  @@index([tenantId, documentId])
+  @@index([tenantId, itemId])
+  @@index([itemId, lotNumber])
+}
+
+model InventoryMovement {
+  id                String                     @id @default(uuid()) @db.Uuid
+  tenantId          String                     @db.Uuid
+  documentId        String                     @db.Uuid
+  lineId            String                     @db.Uuid
+  itemId            String                     @db.Uuid
+  warehouseId       String                     @db.Uuid
+  direction         InventoryMovementDirection
+  quantity          Decimal                    @db.Decimal(18, 3)
+  unitCost          Decimal?                   @db.Decimal(18, 2)
+  lotNumber         String?                    @db.VarChar(128)
+  expiryDate        DateTime?
+  reason            String?
+  occurredAt        DateTime                   @default(now())
+  createdById       String                     @db.Uuid
+  productionOrderId String?                    @db.Uuid
+  createdAt         DateTime                   @default(now())
+
+  tenant          Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  document        InventoryDocument     @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  line            InventoryDocumentLine @relation(fields: [lineId], references: [id], onDelete: Restrict)
+  item            Item                  @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  warehouse       Warehouse             @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  createdBy       User                  @relation("InventoryMovementCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  productionOrder ProductionOrder?      @relation(fields: [productionOrderId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, itemId, warehouseId, occurredAt])
+  @@index([tenantId, direction, occurredAt])
+  @@index([documentId])
+  @@index([lineId])
+  @@index([itemId, lotNumber])
+  @@index([productionOrderId])
+}
+
+model PaymentRecord {
+  id          String           @id @default(uuid()) @db.Uuid
+  tenantId    String           @db.Uuid
+  invoiceId   String?          @db.Uuid
+  partyId     String?          @db.Uuid
+  direction   PaymentDirection
+  amount      Decimal          @db.Decimal(18, 2)
+  method      String           @db.VarChar(64)
+  reference   String?          @db.VarChar(255)
+  notes       String?
+  paidAt      DateTime         @default(now())
+  createdById String           @db.Uuid
+  createdAt   DateTime         @default(now())
+
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  party     Party?   @relation(fields: [partyId], references: [id], onDelete: SetNull)
+  createdBy User     @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, paidAt])
+  @@index([tenantId, direction])
+  @@index([invoiceId])
+  @@index([partyId])
+}
+
+model BillOfMaterial {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  code         String   @db.VarChar(64)
+  name         String   @db.VarChar(255)
+  outputItemId String   @db.Uuid
+  version      Int      @default(1)
+  isActive     Boolean  @default(true)
+  notes        String?
+  createdById  String   @db.Uuid
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant     Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  outputItem Item                 @relation("BomOutputItem", fields: [outputItemId], references: [id], onDelete: Restrict)
+  createdBy  User                 @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  lines      BillOfMaterialLine[]
+  orders     ProductionOrder[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, outputItemId, isActive])
+}
+
+model BillOfMaterialLine {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @db.Uuid
+  bomId        String   @db.Uuid
+  inputItemId  String   @db.Uuid
+  quantity     Decimal  @db.Decimal(18, 6)
+  unit         String?  @db.VarChar(64)
+  scrapPercent Decimal  @default(0) @db.Decimal(8, 3)
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bom       BillOfMaterial @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  inputItem Item           @relation(fields: [inputItemId], references: [id], onDelete: Restrict)
+
+  @@unique([bomId, inputItemId])
+  @@index([tenantId, inputItemId])
+}
+
+model ProductionOrder {
+  id                  String                @id @default(uuid()) @db.Uuid
+  tenantId            String                @db.Uuid
+  orderNo             String                @db.VarChar(64)
+  bomId               String                @db.Uuid
+  outputItemId        String                @db.Uuid
+  warehouseId         String                @db.Uuid
+  status              ProductionOrderStatus @default(DRAFT)
+  plannedQuantity     Decimal               @db.Decimal(18, 3)
+  actualOutputQty     Decimal               @default(0) @db.Decimal(18, 3)
+  wasteQuantity       Decimal               @default(0) @db.Decimal(18, 3)
+  outputLotNumber     String?               @db.VarChar(128)
+  notes               String?
+  createdById         String                @db.Uuid
+  qualityReviewedById String?               @db.Uuid
+  startedAt           DateTime?
+  completedAt         DateTime?
+  qualityReviewedAt   DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  tenant            Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bom               BillOfMaterial           @relation(fields: [bomId], references: [id], onDelete: Restrict)
+  outputItem        Item                     @relation("ProductionOutputItem", fields: [outputItemId], references: [id], onDelete: Restrict)
+  warehouse         Warehouse                @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  createdBy         User                     @relation("ProductionOrderCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  qualityReviewedBy User?                    @relation("ProductionQualityReviewer", fields: [qualityReviewedById], references: [id], onDelete: SetNull)
+  documents         InventoryDocument[]      @relation("ProductionOrderDocuments")
+  consumptions      ProductionConsumption[]
+  qualityChecks     ProductionQualityCheck[]
+  movements         InventoryMovement[]
+
+  @@unique([tenantId, orderNo])
+  @@index([tenantId, status, createdAt])
+  @@index([tenantId, outputItemId])
+}
+
+model ProductionConsumption {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  orderId   String   @db.Uuid
+  itemId    String   @db.Uuid
+  quantity  Decimal  @db.Decimal(18, 3)
+  unit      String?  @db.VarChar(64)
+  lotNumber String?  @db.VarChar(128)
+  createdAt DateTime @default(now())
+
+  tenant Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order  ProductionOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  item   Item            @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, orderId])
+  @@index([tenantId, itemId, lotNumber])
+}
+
+model ProductionQualityCheck {
+  id                String             @id @default(uuid()) @db.Uuid
+  tenantId          String             @db.Uuid
+  productionOrderId String             @db.Uuid
+  name              String             @db.VarChar(255)
+  status            QualityCheckStatus @default(PENDING)
+  reading           String?            @db.VarChar(255)
+  notes             String?
+  reviewedById      String?            @db.Uuid
+  reviewedAt        DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order      ProductionOrder @relation(fields: [productionOrderId], references: [id], onDelete: Cascade)
+  reviewedBy User?           @relation("QualityCheckReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, productionOrderId])
+  @@index([tenantId, status])
+}
+
+model TenantModule {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @db.Uuid
+  moduleKey String   @db.VarChar(80)
+  enabled   Boolean  @default(true)
+  config    Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, moduleKey])
+  @@index([tenantId, enabled])
+}
+
+model TenantSetupProgress {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @unique @db.Uuid
+  companySize String?   @db.VarChar(32)
+  currentStep Int       @default(1)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model TenantSubscription {
+  id                     String             @id @default(uuid()) @db.Uuid
+  tenantId               String             @unique @db.Uuid
+  plan                   SaaSPlan           @default(STARTER)
+  status                 SubscriptionStatus @default(TRIALING)
+  trialEndsAt            DateTime?
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  provider               String?            @db.VarChar(32)
+  providerCustomerId     String?            @db.VarChar(255)
+  providerSubscriptionId String?            @db.VarChar(255)
+  suspendedAt            DateTime?
+  suspensionReason       String?            @db.VarChar(500)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([status, trialEndsAt])
+  @@index([plan])
+}
+
+model TenantUsageEvent {
+  id         String      @id @default(uuid()) @db.Uuid
+  tenantId   String      @db.Uuid
+  metric     UsageMetric
+  quantity   Decimal     @db.Decimal(18, 3)
+  eventType  String      @db.VarChar(80)
+  metadata   Json        @default("{}")
+  occurredAt DateTime    @default(now())
+  createdAt  DateTime    @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, metric, occurredAt])
+  @@index([tenantId, eventType, occurredAt])
+}
+
+model TenantAuditEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String?  @db.Uuid
+  actorUserId  String?  @db.Uuid
+  action       String   @db.VarChar(100)
+  resourceType String   @db.VarChar(80)
+  resourceId   String?  @db.VarChar(255)
+  metadata     Json     @default("{}")
+  createdAt    DateTime @default(now())
+
+  tenant    Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actorUser User?   @relation("TenantAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([action, createdAt])
 }

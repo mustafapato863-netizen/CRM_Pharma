@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { requireTenantContext } from "@/lib/tenant-context";
 import { Unauthorized } from "@/components/unauthorized";
 import { PageShell } from "@/components/page-shell";
 import { createPageMetadata } from "@/shared/config/metadata";
@@ -31,8 +32,10 @@ export default async function UsersPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "users")) return <Unauthorized />;
+  const { tenantId } = await requireTenantContext();
 
   const users = await prisma.user.findMany({
+    where: { memberships: { some: { tenantId } } },
     include: {
       stockMovements: { select: { id: true } },
       ledgerEntries: { select: { id: true } },

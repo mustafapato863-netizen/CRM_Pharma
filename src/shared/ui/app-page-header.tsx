@@ -9,6 +9,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { componentTokens, designGradients } from "@/shared/theme/tokens";
 
 export function AppPageHeader({
   title,
@@ -27,16 +28,30 @@ export function AppPageHeader({
       variant="outlined"
       sx={{
         p: { xs: 1.75, sm: 2, md: 2.25 },
+        borderRadius: componentTokens.card.radius,
         borderColor:
           "color-mix(in srgb, var(--mui-palette-primary-main) 16%, var(--mui-palette-divider))",
         bgcolor:
-          "color-mix(in srgb, var(--mui-palette-background-paper) 88%, transparent)",
-        backgroundImage:
-          "linear-gradient(135deg, color-mix(in srgb, var(--mui-palette-primary-main) 5%, transparent), color-mix(in srgb, var(--mui-palette-secondary-main) 3%, transparent))",
-        backdropFilter: "blur(14px) saturate(126%)",
-        WebkitBackdropFilter: "blur(14px) saturate(126%)",
-        boxShadow:
-          "0 10px 28px color-mix(in srgb, var(--mui-palette-primary-main) 8%, transparent)",
+          "color-mix(in srgb, var(--mui-palette-background-paper) 82%, transparent)",
+        backgroundImage: designGradients.panelCssVariable,
+        backdropFilter: "blur(16px) saturate(126%)",
+        WebkitBackdropFilter: "blur(16px) saturate(126%)",
+        boxShadow: "var(--ds-elevation-raised)",
+        position: "relative",
+        overflow: "hidden",
+        "&::before": {
+          content: '""',
+          position: "absolute",
+          insetInlineEnd: -80,
+          insetBlockStart: -110,
+          width: 260,
+          height: 220,
+          borderRadius: "50%",
+          background: "color-mix(in srgb, var(--mui-palette-primary-main) 15%, transparent)",
+          filter: "blur(26px)",
+          pointerEvents: "none",
+        },
+        "& > *": { position: "relative", zIndex: 1 },
       }}
     >
       <Stack spacing={1.25}>
@@ -67,12 +82,13 @@ export function AppPageHeader({
         <Stack
           direction={{ xs: "column", md: "row" }}
           spacing={1.25}
-          sx={{
-            justifyContent: "space-between",
-            alignItems: { xs: "stretch", md: "center" },
-          }}
-        >
-          <Box>
+            sx={{
+              justifyContent: "space-between",
+              alignItems: { xs: "stretch", md: "center" },
+              minWidth: 0,
+            }}
+          >
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               variant="h5"
               sx={{ fontWeight: 850, letterSpacing: "-0.03em" }}
@@ -89,7 +105,7 @@ export function AppPageHeader({
               </Typography>
             ) : null}
           </Box>
-          {action ? <Box>{action}</Box> : null}
+          {action ? <Box sx={{ minWidth: 0, maxWidth: "100%" }}>{action}</Box> : null}
         </Stack>
       </Stack>
     </Paper>

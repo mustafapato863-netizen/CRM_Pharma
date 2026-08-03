@@ -35,6 +35,7 @@ export default async function LedgerPage({
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "ledger"))
     return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
   const initialFilters = {
     partyId: getParam(resolvedSearchParams, "partyId"),
@@ -59,6 +60,7 @@ export default async function LedgerPage({
 
   const [parties, workspaceData] = await Promise.all([
     prisma.party.findMany({
+      where: { tenantId },
       select: {
         id: true,
         name: true,

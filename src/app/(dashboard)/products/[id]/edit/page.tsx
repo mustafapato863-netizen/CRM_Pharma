@@ -29,11 +29,12 @@ export default async function EditProductPage({
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "productsEdit"))
     return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
   const [t, actions, product] = await Promise.all([
     getTranslations("products"),
     getTranslations("actions"),
-    prisma.product.findUnique({ where: { id } }),
+    prisma.product.findUnique({ where: { id, tenantId } }),
   ]);
   if (!product) return notFound();
 

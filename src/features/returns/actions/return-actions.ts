@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { requirePermission } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { requireTenantPermission } from "@/lib/tenant-context";
 import { calculateBatchQuantity } from "@/features/batches/utils/quantity";
 
 type ReturnType = "SALES_RETURN" | "PURCHASE_RETURN";
@@ -17,11 +18,12 @@ function parseDate(value: string) {
 async function ensureAccess() {
   const session = await auth();
   await requirePermission(session, "ledger");
-  return session;
+  const tenant = await requireTenantPermission("ledger");
+  return { session, tenantId: tenant.tenantId };
 }
 
 export async function createReturnAction(type: ReturnType, _: unknown, formData: FormData) {
-  const session = await ensureAccess();
+  const { session, tenantId } = await ensureAccess();
   const invoiceId = String(formData.get("invoiceId") ?? "");
   const date = parseDate(String(formData.get("date") ?? ""));
   const reference = String(formData.get("reference") ?? "");
@@ -33,8 +35,8 @@ export async function createReturnAction(type: ReturnType, _: unknown, formData:
   if (date > new Date()) return { error: "Date cannot be in the future." };
   if (!linePayload.length) return { error: "At least one line is required." };
 
-  const invoice = await prisma.invoice.findUnique({
-    where: { id: invoiceId },
+  const invoice = await prisma.invoice.findFirst({
+    where: { id: invoiceId, tenantId },
     include: {
       party: { select: { id: true, type: true, isActive: true, name: true, code: true } },
       lines: {
@@ -74,8 +76,8 @@ export async function createReturnAction(type: ReturnType, _: unknown, formData:
       if (!sourceLine.batchId) return { error: "Original invoice line is missing batch information." };
 
       if (type === "SALES_RETURN") {
-        const batch = await tx.batch.findUnique({
-          where: { id: sourceLine.batchId },
+        const batch = await tx.batch.findFirst({
+          where: { id: sourceLine.batchId, tenantId },
           select: { id: true, openingQty: true, stockMovements: { select: { type: true, quantity: true } } },
         });
         if (!batch) return { error: "Batch not found." };
@@ -84,6 +86,7 @@ export async function createReturnAction(type: ReturnType, _: unknown, formData:
 
         await tx.stockMovement.create({
           data: {
+            tenantId,
             productId: sourceLine.productId,
             batchId: batch.id,
             userId,
@@ -96,8 +99,8 @@ export async function createReturnAction(type: ReturnType, _: unknown, formData:
           },
         });
       } else {
-        const batch = await tx.batch.findUnique({
-          where: { id: sourceLine.batchId },
+        const batch = await tx.batch.findFirst({
+          where: { id: sourceLine.batchId, tenantId },
           select: { id: true, openingQty: true, stockMovements: { select: { type: true, quantity: true } } },
         });
         if (!batch) return { error: "Batch not found." };
@@ -106,6 +109,7 @@ export async function createReturnAction(type: ReturnType, _: unknown, formData:
 
         await tx.stockMovement.create({
           data: {
+            tenantId,
             productId: sourceLine.productId,
             batchId: batch.id,
             userId,
@@ -128,6 +132,7 @@ export async function createReturnAction(type: ReturnType, _: unknown, formData:
 
     await tx.ledgerEntry.create({
       data: {
+        tenantId,
         partyId: invoice.partyId,
         userId,
         type: LedgerEntryType.DUE_PAYMENT,

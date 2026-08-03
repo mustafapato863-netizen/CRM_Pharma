@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { requirePermission } from "@/lib/permissions";
+import { requireTenantPermission } from "@/lib/tenant-context";
 import { partySchema } from "../schemas/party.schema";
 
 async function ensurePartiesAccess(
@@ -12,7 +13,8 @@ async function ensurePartiesAccess(
 ) {
   const session = await auth();
   await requirePermission(session, permission);
-  return session;
+  const tenant = await requireTenantPermission(permission);
+  return { session, tenantId: tenant.tenantId };
 }
 
 function normalize(text: string) {
@@ -27,8 +29,9 @@ function formatPartyCode(value: number) {
   return `PAR-${String(value).padStart(6, "0")}`;
 }
 
-async function nextPartyCode() {
+async function nextPartyCode(tenantId: string) {
   const latest = await prisma.party.findFirst({
+    where: { tenantId },
     orderBy: [{ code: "desc" }],
     select: { code: true },
   });
@@ -38,9 +41,10 @@ async function nextPartyCode() {
   return formatPartyCode(nextValue);
 }
 
-async function ensureUniquePartyName(name: string, type: PartyType, id?: string) {
+async function ensureUniquePartyName(name: string, type: PartyType, tenantId: string, id?: string) {
   const existing = await prisma.party.findFirst({
     where: {
+      tenantId,
       type,
       searchName: buildSearchName(name),
       ...(id ? { NOT: { id } } : {}),
@@ -62,9 +66,11 @@ async function findPossibleDuplicate(
     mobile?: string;
     taxNumber?: string;
   },
+  tenantId: string,
   id?: string
 ) {
   const where = {
+    tenantId,
     ...(id ? { NOT: { id } } : {}),
     OR: [
       { searchName: buildSearchName(data.name) },
@@ -83,7 +89,7 @@ async function findPossibleDuplicate(
 }
 
 export async function createPartyAction(_: unknown, formData: FormData) {
-  await ensurePartiesAccess("partiesCreate");
+  const { tenantId } = await ensurePartiesAccess("partiesCreate");
   const parsed = partySchema.safeParse({
     code: String(formData.get("code") ?? ""),
     name: String(formData.get("name") ?? ""),
@@ -102,11 +108,11 @@ export async function createPartyAction(_: unknown, formData: FormData) {
   });
 
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid party data." };
-  const duplicateError = await ensureUniquePartyName(parsed.data.name, parsed.data.type);
+  const duplicateError = await ensureUniquePartyName(parsed.data.name, parsed.data.type, tenantId);
   if (duplicateError) return { error: duplicateError };
 
   const allowPotentialDuplicate = formData.get("allowPotentialDuplicate") === "on";
-  const possibleDuplicate = await findPossibleDuplicate(parsed.data);
+  const possibleDuplicate = await findPossibleDuplicate(parsed.data, tenantId);
   if (possibleDuplicate && !allowPotentialDuplicate) {
     return {
       warning: "This party may already exist.",
@@ -114,10 +120,11 @@ export async function createPartyAction(_: unknown, formData: FormData) {
     };
   }
 
-  const code = await nextPartyCode();
+  const code = await nextPartyCode(tenantId);
 
   const created = await prisma.party.create({
     data: {
+      tenantId,
       code,
       name: parsed.data.name.trim(),
       nameEn: parsed.data.nameEn.trim() || null,
@@ -141,7 +148,7 @@ export async function createPartyAction(_: unknown, formData: FormData) {
 }
 
 export async function updatePartyAction(_: unknown, formData: FormData) {
-  await ensurePartiesAccess("partiesEdit");
+  const { tenantId } = await ensurePartiesAccess("partiesEdit");
   const id = String(formData.get("id") ?? "");
   const parsed = partySchema.safeParse({
     code: String(formData.get("code") ?? ""),
@@ -162,11 +169,11 @@ export async function updatePartyAction(_: unknown, formData: FormData) {
 
   if (!id) return { error: "Party id is required." };
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid party data." };
-  const duplicateError = await ensureUniquePartyName(parsed.data.name, parsed.data.type, id);
+  const duplicateError = await ensureUniquePartyName(parsed.data.name, parsed.data.type, tenantId, id);
   if (duplicateError) return { error: duplicateError };
 
   const allowPotentialDuplicate = formData.get("allowPotentialDuplicate") === "on";
-  const possibleDuplicate = await findPossibleDuplicate(parsed.data, id);
+  const possibleDuplicate = await findPossibleDuplicate(parsed.data, tenantId, id);
   if (possibleDuplicate && !allowPotentialDuplicate) {
     return {
       warning: "This party may already exist.",
@@ -174,8 +181,8 @@ export async function updatePartyAction(_: unknown, formData: FormData) {
     };
   }
 
-  await prisma.party.update({
-    where: { id },
+  const updated = await prisma.party.updateMany({
+    where: { id, tenantId },
     data: {
       name: parsed.data.name.trim(),
       nameEn: parsed.data.nameEn.trim() || null,
@@ -193,6 +200,7 @@ export async function updatePartyAction(_: unknown, formData: FormData) {
       isActive: parsed.data.isActive,
     },
   });
+  if (updated.count !== 1) return { error: "Party not found." };
 
   revalidatePath("/parties");
   revalidatePath(`/parties/${id}/edit`);
@@ -200,39 +208,41 @@ export async function updatePartyAction(_: unknown, formData: FormData) {
 }
 
 export async function deletePartyAction(formData: FormData) {
-  await ensurePartiesAccess("partiesDelete");
+  const { tenantId } = await ensurePartiesAccess("partiesDelete");
   const id = String(formData.get("id") ?? "");
   if (!id) return { error: "Party id is required." };
 
   const [stockMovementCount, ledgerEntryCount] = await Promise.all([
-    prisma.stockMovement.count({ where: { partyId: id } }),
-    prisma.ledgerEntry.count({ where: { partyId: id } }),
+    prisma.stockMovement.count({ where: { tenantId, partyId: id } }),
+    prisma.ledgerEntry.count({ where: { tenantId, partyId: id } }),
   ]);
 
   if (stockMovementCount + ledgerEntryCount > 0) {
     return { error: "This party has linked transactions and cannot be deleted. Deactivate it instead." };
   }
 
-  await prisma.party.update({
-    where: { id },
+  const updated = await prisma.party.updateMany({
+    where: { id, tenantId },
     data: { isActive: false },
   });
+  if (updated.count !== 1) return { error: "Party not found." };
 
   revalidatePath("/parties");
   return { success: true };
 }
 
 export async function setPartyStatusAction(_: unknown, formData: FormData) {
-  await ensurePartiesAccess("partiesEdit");
+  const { tenantId } = await ensurePartiesAccess("partiesEdit");
   const id = String(formData.get("id") ?? "");
   const isActive = formData.get("isActive") === "on";
 
   if (!id) return { error: "Party id is required." };
 
-  await prisma.party.update({
-    where: { id },
+  const updated = await prisma.party.updateMany({
+    where: { id, tenantId },
     data: { isActive },
   });
+  if (updated.count !== 1) return { error: "Party not found." };
 
   revalidatePath("/parties");
   revalidatePath(`/parties/${id}`);

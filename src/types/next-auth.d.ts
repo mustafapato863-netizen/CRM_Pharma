@@ -6,6 +6,10 @@ declare module "next-auth" {
       id: string;
       permissions: Record<string, boolean>;
       isActive: boolean;
+      tenantId: string;
+      tenantRole: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
+      branchId?: string | null;
+      isPlatformAdmin: boolean;
     };
   }
 
@@ -13,6 +17,10 @@ declare module "next-auth" {
     id: string;
     permissions: Record<string, boolean>;
     isActive: boolean;
+    tenantId: string;
+    tenantRole: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
+    branchId?: string | null;
+    isPlatformAdmin: boolean;
   }
 }
 
@@ -21,5 +29,9 @@ declare module "next-auth/jwt" {
     id?: string;
     permissions?: Record<string, boolean>;
     isActive?: boolean;
+    tenantId?: string;
+    tenantRole?: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
+    branchId?: string | null;
+    isPlatformAdmin?: boolean;
   }
 }

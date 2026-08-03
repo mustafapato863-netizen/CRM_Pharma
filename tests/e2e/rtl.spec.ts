@@ -42,6 +42,13 @@ test("Arabic mode keeps the workspace and DataGrid in RTL", async ({ page }) => 
   });
   expect(widgetLayers.assistant).toBeGreaterThan(widgetLayers.drawer);
 
+  await assistantFab.click();
+  await expect(page.getByLabel("AI Settings")).toBeVisible();
+  await expect(page.getByText("كيف يمكنني إضافة منتج جديد؟", { exact: true })).toBeVisible();
+  await page.getByText("لماذا لا أستطيع تعديل كود المنتج؟", { exact: true }).click();
+  await expect(page.getByText(/يتم توليد كود المنتج تلقائياً/)).toBeVisible();
+  await assistantFab.click();
+
   await page.goto("/purchases", { waitUntil: "domcontentloaded", timeout: 30_000 });
     await expect(page.getByRole("heading", { name: "فواتير الشراء", exact: true })).toBeVisible();
     await expect(page.getByText("إجمالي الفاتورة", { exact: true }).last()).toBeVisible();

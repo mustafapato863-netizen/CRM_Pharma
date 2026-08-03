@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { calculateBatchQuantity } from "@/features/batches/utils/quantity";
+import { requireTenantContext } from "@/lib/tenant-context";
 
 export interface ExpiryAlertsFilters {
   search?: string;
@@ -18,6 +19,7 @@ function daysUntil(date: Date) {
 }
 
 export async function getExpiryAlerts(filters: ExpiryAlertsFilters) {
+  const { tenantId } = await requireTenantContext();
   const search = filters.search?.trim().toLowerCase() ?? "";
   const windowFilter = filters.window ?? "at-risk";
   const stock = filters.stock ?? "all";
@@ -33,7 +35,7 @@ export async function getExpiryAlerts(filters: ExpiryAlertsFilters) {
   const day30 = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   // Construct database-level filters
-  const where: Prisma.BatchWhereInput = {};
+  const where: Prisma.BatchWhereInput = { tenantId };
 
   if (productId) {
     where.productId = productId;

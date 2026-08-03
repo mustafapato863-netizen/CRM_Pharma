@@ -6,7 +6,7 @@ import "./globals.css";
 import { Providers } from "@/shared/providers/Providers";
 import { browserThemeColor, siteDescription, siteKeywords, siteName, siteUrl } from "@/shared/config/metadata";
 import type { Locale } from "@/shared/config/translations";
-import { translations } from "@/shared/config/translations";
+import { getAppMessages } from "@/shared/config/messages";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -69,7 +69,7 @@ export default async function RootLayout({
   const cookieStore = await cookies();
   const storedLocale = cookieStore.get("pharmacy-crm:locale")?.value as Locale | undefined;
   const locale = storedLocale === "ar" ? "ar" : "en";
-  const messages = translations[locale];
+  const messages = getAppMessages(locale);
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <body>

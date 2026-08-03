@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 import type { Locale } from "@/shared/config/translations";
-import { translations } from "@/shared/config/translations";
+import { getAppMessages } from "@/shared/config/messages";
 
 const SUPPORTED_LOCALES: Locale[] = ["en", "ar"];
 
@@ -17,6 +17,6 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   return {
     locale: resolvedLocale,
-    messages: translations[resolvedLocale],
+    messages: getAppMessages(resolvedLocale),
   };
 });

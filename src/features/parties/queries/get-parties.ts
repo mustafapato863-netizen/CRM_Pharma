@@ -1,6 +1,7 @@
 import { PartyType, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getPartyFinancialSummaries } from "../services/party-financial.service";
+import { requireTenantContext } from "@/lib/tenant-context";
 
 export type PartyListFilters = {
   q?: string;
@@ -13,12 +14,14 @@ export type PartyListFilters = {
 };
 
 export async function getParties(filters: PartyListFilters = {}) {
+  const { tenantId } = await requireTenantContext();
   const pageSize = Math.min(Math.max(filters.pageSize ?? 10, 1), 100);
   const page = Math.max(filters.page ?? 1, 1);
   const skip = (page - 1) * pageSize;
   const q = filters.q?.trim();
 
   const where: Prisma.PartyWhereInput = {
+    tenantId,
     ...(filters.type && filters.type !== "all" ? { type: filters.type as PartyType } : {}),
     ...(filters.status && filters.status !== "all" ? { isActive: filters.status === "active" } : {}),
     ...(q
@@ -48,7 +51,7 @@ export async function getParties(filters: PartyListFilters = {}) {
 
   const [totalCount, activeCount, parties] = await Promise.all([
     prisma.party.count({ where }),
-    prisma.party.count({ where: { ...where, isActive: true } }),
+    prisma.party.count({ where: { ...where, tenantId, isActive: true } }),
     prisma.party.findMany({
       where,
       orderBy,
@@ -66,6 +69,7 @@ export async function getParties(filters: PartyListFilters = {}) {
 
   const rows = parties.map((party) => ({
     id: party.id,
+    tenantId: party.tenantId,
     code: party.code,
     name: party.name,
     nameEn: party.nameEn,

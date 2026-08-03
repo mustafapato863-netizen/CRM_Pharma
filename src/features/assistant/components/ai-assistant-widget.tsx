@@ -32,10 +32,14 @@ import {
   SmartToyRounded,
   HelpOutlineRounded,
 } from "@mui/icons-material";
-import { SYSTEM_FAQ, FAQItem } from "../faq/system-faq";
-import { SYSTEM_SUMMARY } from "../faq/system-summary";
+import { SYSTEM_FAQ, type FAQItem } from "../faq/system-faq";
+import { ASSISTANT_SYSTEM_PROMPT } from "../faq/system-summary";
+import { findFAQItem } from "../faq/faq-matcher";
 import { askAssistantAction } from "../actions/assistant-actions";
+import { trackAssistantQuestionAction } from "../actions/assistant-tracking-actions";
 import { useLocale } from "next-intl";
+import { usePathname } from "next/navigation";
+import { componentTokens, designGradients, zIndexTokens } from "@/shared/theme/tokens";
 
 type Message = {
   id: string;
@@ -44,79 +48,13 @@ type Message = {
   timestamp: Date;
 };
 
-function findOfflineAnswer(prompt: string, isAr: boolean): string | null {
-  const cleanPrompt = prompt.toLowerCase().trim();
-  
-  // Clean arabic text from accents (tashkeel/diacritics) and simplify some letters
-  const cleanArabic = (text: string) => {
-    return text
-      .replace(/[أإآ]/g, "ا")
-      .replace(/ة/g, "ه")
-      .replace(/ى/g, "ي")
-      .replace(/[\u064B-\u065F]/g, "") // remove tashkeel
-      .toLowerCase()
-      .trim();
-  };
+type AIAssistantWidgetProps = {
+  isAdmin: boolean;
+};
 
-  const cleanUserPrompt = isAr ? cleanArabic(cleanPrompt) : cleanPrompt;
-
-  for (const item of SYSTEM_FAQ) {
-    const q = isAr ? cleanArabic(item.questionAr) : item.question.toLowerCase().trim();
-    // 1. Exact match
-    if (cleanUserPrompt === q) {
-      return isAr ? item.answerAr : item.answer;
-    }
-    
-    // 2. Fuzzy keywords containment (e.g., if prompt contains "اضافة" and "منتج" or "add" and "product")
-    const keywords = q.split(/\s+/).filter(w => w.length > 2);
-    if (keywords.length > 0) {
-      const matched = keywords.every(kw => cleanUserPrompt.includes(kw));
-      if (matched) {
-        return isAr ? item.answerAr : item.answer;
-      }
-    }
-  }
-  
-  // Specific fallbacks
-  if (isAr) {
-    if (cleanUserPrompt.includes("اضاف") && (cleanUserPrompt.includes("منتج") || cleanUserPrompt.includes("دواء") || cleanUserPrompt.includes("صنف"))) {
-      return SYSTEM_FAQ[0].answerAr;
-    }
-    if (cleanUserPrompt.includes("فاتور") && (cleanUserPrompt.includes("مبيعات") || cleanUserPrompt.includes("بيع") || cleanUserPrompt.includes("عميل"))) {
-      return SYSTEM_FAQ[1].answerAr;
-    }
-    if (cleanUserPrompt.includes("ارباح") || cleanUserPrompt.includes("ربح") || cleanUserPrompt.includes("مكسب")) {
-      return SYSTEM_FAQ[2].answerAr;
-    }
-    if (cleanUserPrompt.includes("صلاحي") || cleanUserPrompt.includes("منتهي") || cleanUserPrompt.includes("اكسباير")) {
-      return SYSTEM_FAQ[3].answerAr;
-    }
-    if (cleanUserPrompt.includes("رصيد") || cleanUserPrompt.includes("حساب") || cleanUserPrompt.includes("ديون") || cleanUserPrompt.includes("مديون")) {
-      return SYSTEM_FAQ[4].answerAr;
-    }
-  } else {
-    if (cleanUserPrompt.includes("add") && (cleanUserPrompt.includes("product") || cleanUserPrompt.includes("medicine") || cleanUserPrompt.includes("item"))) {
-      return SYSTEM_FAQ[0].answer;
-    }
-    if (cleanUserPrompt.includes("sale") || cleanUserPrompt.includes("invoice")) {
-      return SYSTEM_FAQ[1].answer;
-    }
-    if (cleanUserPrompt.includes("profit") || cleanUserPrompt.includes("margin") || cleanUserPrompt.includes("earn")) {
-      return SYSTEM_FAQ[2].answer;
-    }
-    if (cleanUserPrompt.includes("expiry") || cleanUserPrompt.includes("expire")) {
-      return SYSTEM_FAQ[3].answer;
-    }
-    if (cleanUserPrompt.includes("balance") || cleanUserPrompt.includes("owe") || cleanUserPrompt.includes("supplier") || cleanUserPrompt.includes("customer")) {
-      return SYSTEM_FAQ[4].answer;
-    }
-  }
-
-  return null;
-}
-
-export function AIAssistantWidget() {
+export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
   const locale = useLocale();
+  const pathname = usePathname();
   const isAr = locale === "ar";
   
   // Drawer/Chat Window visibility
@@ -143,6 +81,8 @@ export function AIAssistantWidget() {
 
   // Load API Keys from localStorage on mount
   useEffect(() => {
+    if (!isAdmin) return;
+
     const savedProvider = localStorage.getItem("pharmacy_ai_provider");
     const savedKey = localStorage.getItem("pharmacy_ai_key");
     if (savedProvider === "openai" || savedProvider === "gemini") {
@@ -151,10 +91,12 @@ export function AIAssistantWidget() {
     if (savedKey) {
       setApiKey(savedKey);
     }
-  }, []);
+  }, [isAdmin]);
 
   // Save Settings Helper
   const saveSettings = () => {
+    if (!isAdmin) return;
+
     localStorage.setItem("pharmacy_ai_provider", apiProvider);
     localStorage.setItem("pharmacy_ai_key", apiKey);
     setSettingsOpen(false);
@@ -169,6 +111,13 @@ export function AIAssistantWidget() {
 
   // Handle FAQ Quick Button Click (Zero latency answer)
   const handleFAQClick = (item: FAQItem) => {
+    void trackAssistantQuestionAction({
+      text: isAr ? item.questionAr : item.question,
+      locale: isAr ? "ar" : "en",
+      pagePath: pathname,
+      source: "LOCAL",
+    });
+
     const userQ: Message = {
       id: `q-${Date.now()}`,
       sender: "user",
@@ -190,19 +139,28 @@ export function AIAssistantWidget() {
   const callAI = async (prompt: string, history: Message[]) => {
     // 1. Try server-side action first (reading .env key)
     const formattedHistory = history.map((m) => ({ sender: m.sender, text: m.text }));
-    const serverResult = await askAssistantAction(prompt, formattedHistory);
+    const serverResult = await askAssistantAction(prompt, formattedHistory, {
+      locale: isAr ? "ar" : "en",
+      pagePath: pathname,
+    });
     
     if (serverResult.success && serverResult.text) {
       return serverResult.text;
     }
 
     // 2. If server-side key is not set, fallback to user's client key if saved in settings
-    const systemKeyMissing = !serverResult.success && (
+    const systemKeyMissing = !serverResult.success && (serverResult.source === "UNANSWERED" ||
       serverResult.error?.includes("غير متاح") || 
       serverResult.error?.includes("env")
     );
 
     if (systemKeyMissing) {
+      if (!isAdmin) {
+        return isAr
+          ? "إعدادات مزود الذكاء الاصطناعي متاحة للمدير فقط. يمكنك استخدام الأسئلة الجاهزة أو مطالبة المدير بإعداد مفتاح الخدمة على الخادم."
+          : "AI provider settings are available to administrators only. You can use the verified FAQ or ask an administrator to configure the server key.";
+      }
+
       if (!apiKey) {
         return isAr
           ? "عذراً! لم تقم بتكوين مفتاح API الخاص بالذكاء الاصطناعي بعد. يرجى النقر على أيقونة الإعدادات في الأعلى لإضافة مفتاحك (Gemini أو OpenAI). في غضون ذلك، يمكنك النقر على الأسئلة الشائعة بالأسفل للتعلم!"
@@ -219,7 +177,7 @@ export function AIAssistantWidget() {
               contents: [
                 {
                   parts: [
-                    { text: SYSTEM_SUMMARY },
+                    { text: ASSISTANT_SYSTEM_PROMPT },
                     { text: `Previous conversation history:\n${history.map((m) => `${m.sender}: ${m.text}`).join("\n")}` },
                     { text: `User Question: ${prompt}` },
                   ],
@@ -248,7 +206,7 @@ export function AIAssistantWidget() {
             body: JSON.stringify({
               model: "gpt-4o-mini",
               messages: [
-                { role: "system", content: SYSTEM_SUMMARY },
+                { role: "system", content: ASSISTANT_SYSTEM_PROMPT },
                 ...history.map((m) => ({
                   role: m.sender === "user" ? "user" : "assistant",
                   content: m.text,
@@ -291,8 +249,9 @@ export function AIAssistantWidget() {
     setMessages((prev) => [...prev, userMsg]);
     setInputText("");
 
-    // Check for offline FAQ match to save tokens
-    const offlineAnswer = findOfflineAnswer(text, isAr);
+    // Use verified FAQ content before spending an API request.
+    const matchedFAQ = findFAQItem(text, isAr ? "ar" : "en");
+    const offlineAnswer = matchedFAQ ? (isAr ? matchedFAQ.answerAr : matchedFAQ.answer) : null;
     if (offlineAnswer) {
       setIsLoading(true);
       setTimeout(() => {
@@ -343,12 +302,9 @@ export function AIAssistantWidget() {
           position: "fixed",
           bottom: { xs: 16, sm: 24 },
           insetInlineEnd: { xs: 16, sm: 24 },
-          zIndex: (muiTheme) => ({
-            xs: muiTheme.zIndex.fab,
-            lg: muiTheme.zIndex.drawer + 2,
-          }),
-          backgroundImage: "linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-secondary-main))",
-          boxShadow: "0 6px 20px rgba(0,0,0,0.15), 0 0 10px rgba(var(--mui-palette-primary-main-channel), 0.3)",
+          zIndex: zIndexTokens.assistant,
+          backgroundImage: designGradients.heroPrimary,
+          boxShadow: "var(--ds-elevation-hero)",
           transition: "transform 200ms ease, box-shadow 200ms ease",
           "&:hover": {
             transform: "scale(1.05) rotate(5deg)",
@@ -369,13 +325,10 @@ export function AIAssistantWidget() {
             width: { xs: "calc(100vw - 32px)", sm: 380, md: 420 },
             height: { xs: "calc(80dvh - 90px)", sm: 540, md: 600 },
             maxHeight: 700,
-            zIndex: (muiTheme) => ({
-              xs: muiTheme.zIndex.fab,
-              lg: muiTheme.zIndex.drawer + 2,
-            }),
-            borderRadius: 3.5,
+            zIndex: zIndexTokens.assistant,
+            borderRadius: componentTokens.hero.radius,
             overflow: "hidden",
-            boxShadow: "0 12px 40px rgba(0, 0, 0, 0.16)",
+            boxShadow: "var(--ds-elevation-overlay)",
             border: "1px solid",
             borderColor: "divider",
             display: "flex",
@@ -392,8 +345,7 @@ export function AIAssistantWidget() {
           <Box
             sx={{
               p: 2,
-              backgroundImage:
-                "linear-gradient(135deg, color-mix(in srgb, var(--mui-palette-primary-main) 12%, transparent), color-mix(in srgb, var(--mui-palette-secondary-main) 6%, transparent))",
+              backgroundImage: designGradients.panelCssVariable,
               borderBottom: 1,
               borderColor: "divider",
               display: "flex",
@@ -416,14 +368,16 @@ export function AIAssistantWidget() {
             </Stack>
 
             <Stack direction="row" spacing={0.5}>
-              <IconButton
-                size="small"
-                onClick={() => setSettingsOpen(true)}
-                title="AI Settings"
-                aria-label="AI Settings"
-              >
-                <SettingsRounded fontSize="small" />
-              </IconButton>
+              {isAdmin && (
+                <IconButton
+                  size="small"
+                  onClick={() => setSettingsOpen(true)}
+                  title="AI Settings"
+                  aria-label="AI Settings"
+                >
+                  <SettingsRounded fontSize="small" />
+                </IconButton>
+              )}
               <IconButton
                 size="small"
                 onClick={() => setIsOpen(false)}
@@ -568,7 +522,7 @@ export function AIAssistantWidget() {
 
       {/* 3. API Key Settings Dialog */}
       <Dialog
-        open={settingsOpen}
+        open={isAdmin && settingsOpen}
         onClose={() => setSettingsOpen(false)}
         fullWidth
         maxWidth="xs"

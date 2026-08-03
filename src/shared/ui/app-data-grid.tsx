@@ -54,9 +54,10 @@ export function AppDataGrid<R extends GridValidRowModel>({
       dir={locale === "ar" ? "rtl" : "ltr"}
       sx={{
         width: "100%",
-        minHeight: 420,
-        overflow: "hidden",
-        bgcolor: "background.paper",
+        minHeight: { xs: 360, md: 420 },
+        overflow: "visible",
+        bgcolor: "transparent",
+        borderRadius: 0,
       }}
     >
       <DataGrid<R>
@@ -84,6 +85,7 @@ export function AppDataGrid<R extends GridValidRowModel>({
         sx={(theme) => ({
           border: 0,
           borderRadius: 0,
+          minWidth: 0,
           color: "text.primary",
           "& .MuiDataGrid-main": {
             minWidth: 0,
@@ -103,7 +105,7 @@ export function AppDataGrid<R extends GridValidRowModel>({
             fontSize: "0.72rem",
             fontWeight: 800,
             letterSpacing: "0.035em",
-            textTransform: "uppercase",
+            textTransform: "none",
             color: theme.palette.text.secondary,
           },
           "& .MuiDataGrid-cell": {
@@ -113,11 +115,18 @@ export function AppDataGrid<R extends GridValidRowModel>({
             alignItems: "center",
             fontSize: "0.82rem",
           },
+          "& .MuiDataGrid-row": {
+            transition: "var(--ds-motion-interactive)",
+          },
           "& .MuiDataGrid-row:hover": {
             bgcolor: "action.hover",
+            transform: "translateY(-1px)",
+            boxShadow: `0 4px 14px color-mix(in srgb, ${theme.palette.primary.main} 8%, transparent)`,
           },
           "& .MuiDataGrid-row.Mui-hovered": {
             bgcolor: "action.hover",
+            transform: "translateY(-1px)",
+            boxShadow: `0 4px 14px color-mix(in srgb, ${theme.palette.primary.main} 8%, transparent)`,
           },
           "& .MuiDataGrid-footerContainer": {
             minHeight: 46,

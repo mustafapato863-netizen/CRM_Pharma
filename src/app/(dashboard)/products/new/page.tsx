@@ -25,12 +25,13 @@ export default async function NewProductPage() {
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "productsCreate"))
     return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
   const [t, actions, latest] = await Promise.all([
     getTranslations("products"),
     getTranslations("actions"),
     prisma.product.findFirst({
-      where: { code: { startsWith: "PRD-" } },
+      where: { tenantId, code: { startsWith: "PRD-" } },
       orderBy: { code: "desc" },
       select: { code: true },
     }),

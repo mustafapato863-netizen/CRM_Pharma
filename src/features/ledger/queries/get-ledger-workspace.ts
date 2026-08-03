@@ -1,6 +1,7 @@
 import { Prisma, LedgerEntryType, PartyType, StockMovementType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { LedgerTimelineRow } from "../types";
+import { requireTenantContext } from "@/lib/tenant-context";
 
 export interface LedgerWorkspaceFilters {
   partyId?: string;
@@ -31,11 +32,12 @@ function formatAmount(value: number) {
 }
 
 export async function getLedgerWorkspace(filters: LedgerWorkspaceFilters) {
+  const { tenantId } = await requireTenantContext();
   const page = filters.page ?? 1;
   const pageSize = filters.pageSize ?? 50;
   const skip = (page - 1) * pageSize;
 
-  const ledgerWhere: Prisma.LedgerEntryWhereInput = {};
+  const ledgerWhere: Prisma.LedgerEntryWhereInput = { tenantId };
   if (filters.partyId) {
     ledgerWhere.partyId = filters.partyId;
   }
@@ -79,7 +81,7 @@ export async function getLedgerWorkspace(filters: LedgerWorkspaceFilters) {
     ];
   }
 
-  const stockWhere: Prisma.StockMovementWhereInput = {};
+  const stockWhere: Prisma.StockMovementWhereInput = { tenantId };
   if (filters.partyId) {
     stockWhere.partyId = filters.partyId;
   }
@@ -196,7 +198,7 @@ export async function getLedgerWorkspace(filters: LedgerWorkspaceFilters) {
   const [fullLedgers, fullStocks] = await Promise.all([
     ledgerIds.length
       ? prisma.ledgerEntry.findMany({
-          where: { id: { in: ledgerIds } },
+          where: { tenantId, id: { in: ledgerIds } },
           include: {
             party: { select: { id: true, name: true, searchName: true, type: true } },
             user: { select: { id: true, name: true, email: true } },
@@ -205,7 +207,7 @@ export async function getLedgerWorkspace(filters: LedgerWorkspaceFilters) {
       : [],
     stockIds.length
       ? prisma.stockMovement.findMany({
-          where: { id: { in: stockIds } },
+          where: { tenantId, id: { in: stockIds } },
           include: {
             product: { select: { id: true, code: true, name: true, searchName: true } },
             batch: { select: { id: true, batchNumber: true, expiryDate: true, purchaseCost: true } },

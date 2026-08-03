@@ -42,6 +42,7 @@ import { signOut } from "next-auth/react";
 import { LanguageSwitcher } from "./language-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { useLocale } from "@/shared/hooks/use-locale";
+import { componentTokens, designGradients } from "@/shared/theme/tokens";
 
 type NavbarProps = {
   userName?: string | null;
@@ -167,20 +168,14 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
         top: 0,
         zIndex: (muiTheme) => muiTheme.zIndex.drawer + 1,
         color: "text.primary",
-        bgcolor: "background.paper",
-        backgroundImage: `linear-gradient(
-          100deg,
-          color-mix(in srgb, var(--mui-palette-primary-main) 5%, transparent) 0%,
-          transparent 36%,
-          color-mix(in srgb, var(--mui-palette-secondary-main) 4%, transparent) 100%
-        )`,
+        bgcolor: "color-mix(in srgb, var(--mui-palette-background-paper) 86%, transparent)",
+        backgroundImage: designGradients.panelCssVariable,
         backdropFilter: "blur(14px) saturate(125%)",
         WebkitBackdropFilter: "blur(14px) saturate(125%)",
         borderRadius: 0,
         borderBottom: "1px solid",
         borderColor: "divider",
-        boxShadow:
-          "0 8px 24px color-mix(in srgb, var(--mui-palette-text-primary) 5%, transparent)",
+        boxShadow: "var(--ds-elevation-sticky)",
       }}
     >
       <Toolbar
@@ -203,7 +198,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
               display: { lg: "none" },
               width: 36,
               height: 36,
-              borderRadius: 1.5,
+              borderRadius: componentTokens.button.radius,
               color: "text.primary",
               border: "1px solid",
               borderColor: "divider",
@@ -227,7 +222,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
             cursor: "pointer",
             "& .MuiOutlinedInput-root": {
               height: 36,
-              borderRadius: 1.5,
+              borderRadius: componentTokens.button.radius,
               bgcolor: "background.default",
               cursor: "pointer",
               transition:
@@ -264,7 +259,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
                       px: 0.5,
                       border: "1px solid",
                       borderColor: "divider",
-                      borderRadius: 0.75,
+                      borderRadius: componentTokens.navigation.radius,
                       bgcolor: "background.paper",
                       color: "text.secondary",
                       fontSize: 9,
@@ -335,7 +330,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
               minHeight: 40,
               px: 0.5,
               gap: 0.875,
-              borderRadius: 1.5,
+              borderRadius: componentTokens.navigation.radius,
               color: "text.primary",
               textAlign: "inherit",
               "&:hover": { bgcolor: "action.hover" },
@@ -348,10 +343,8 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
                 fontSize: 13,
                 fontWeight: 800,
                 color: "primary.contrastText",
-                background:
-                  "linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-secondary-main))",
-                boxShadow:
-                  "0 6px 14px color-mix(in srgb, var(--mui-palette-primary-main) 28%, transparent)",
+                background: designGradients.heroPrimary,
+                boxShadow: "var(--ds-elevation-raised)",
               }}
             >
               {initial}
@@ -420,15 +413,10 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
               overflow: "hidden",
               border: "1px solid",
               borderColor: "divider",
-              borderRadius: 2,
+              borderRadius: componentTokens.card.radius,
               bgcolor: "background.paper",
-              backgroundImage: `linear-gradient(
-                135deg,
-                color-mix(in srgb, var(--mui-palette-primary-main) 7%, transparent),
-                transparent 48%
-              )`,
-              boxShadow:
-                "0 16px 38px color-mix(in srgb, var(--mui-palette-text-primary) 13%, transparent)",
+              backgroundImage: designGradients.panelCssVariable,
+              boxShadow: "var(--ds-elevation-overlay)",
             },
           },
         }}
@@ -437,7 +425,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
           component={Link}
           href="/settings"
           onClick={handleCloseMenu}
-          sx={{ borderRadius: 1.5 }}
+          sx={{ borderRadius: componentTokens.navigation.radius }}
         >
           <ListItemIcon>
             <SettingsOutlined fontSize="small" />
@@ -448,7 +436,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
           component={Link}
           href="/users"
           onClick={handleCloseMenu}
-          sx={{ borderRadius: 1.5 }}
+          sx={{ borderRadius: componentTokens.navigation.radius }}
         >
           <ListItemIcon>
             <AccountCircleOutlined fontSize="small" />
@@ -459,7 +447,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
         <MenuItem
           onClick={() => signOut({ callbackUrl: "/login" })}
           sx={{
-            borderRadius: 1.5,
+            borderRadius: componentTokens.navigation.radius,
             color: "error.main",
             "& .MuiListItemIcon-root": { color: "error.main" },
           }}
@@ -483,9 +471,9 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
         scroll="paper"
         sx={{
           "& .MuiDialog-paper": {
-            borderRadius: 3.5,
+            borderRadius: componentTokens.hero.radius,
             bgcolor: "background.paper",
-            backgroundImage: "linear-gradient(135deg, color-mix(in srgb, var(--mui-palette-primary-main) 4%, transparent), transparent 60%)",
+            backgroundImage: designGradients.panelCssVariable,
             backdropFilter: "blur(12px)",
             border: "1px solid",
             borderColor: "divider",

@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission } from "@/lib/permissions";
+import { requireTenantPermission } from "@/lib/tenant-context";
 import {
   InvoiceType,
   InvoicePaymentStatus,
@@ -56,6 +57,7 @@ export async function createInvoiceAction(input: CreateInvoiceInput) {
   if (!hasPermission(session.user.permissions, requiredPermission)) {
     return { success: false, error: "Permission Denied" };
   }
+  const { tenantId } = await requireTenantPermission(requiredPermission);
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -67,6 +69,7 @@ export async function createInvoiceAction(input: CreateInvoiceInput) {
         const year = new Date(input.invoiceDate).getFullYear();
         const count = await tx.invoice.count({
           where: {
+            tenantId,
             type: input.type as InvoiceType,
             invoiceNumber: { startsWith: `${prefix}-${year}-` },
           },
@@ -75,8 +78,8 @@ export async function createInvoiceAction(input: CreateInvoiceInput) {
       }
 
       // Verify invoice number uniqueness
-      const existing = await tx.invoice.findUnique({
-        where: { invoiceNumber },
+      const existing = await tx.invoice.findFirst({
+        where: { tenantId, invoiceNumber },
       });
       if (existing) {
         if (input.type === "PURCHASE") {
@@ -97,6 +100,7 @@ export async function createInvoiceAction(input: CreateInvoiceInput) {
           // Find or create batch
           let batch = await tx.batch.findFirst({
             where: {
+              tenantId,
               productId: line.productId,
               batchNumber: line.batchNumber,
             },
@@ -105,6 +109,7 @@ export async function createInvoiceAction(input: CreateInvoiceInput) {
           if (!batch) {
             batch = await tx.batch.create({
               data: {
+                tenantId,
                 productId: line.productId,
                 batchNumber: line.batchNumber,
                 expiryDate: line.expiryDate ? new Date(line.expiryDate) : null,
@@ -125,6 +130,7 @@ export async function createInvoiceAction(input: CreateInvoiceInput) {
       // 3. Create the Invoice record
       const invoice = await tx.invoice.create({
         data: {
+          tenantId,
           invoiceNumber,
           type: input.type as InvoiceType,
           partyId: input.partyId,
@@ -146,6 +152,7 @@ export async function createInvoiceAction(input: CreateInvoiceInput) {
       for (const line of linesWithResolvedBatches) {
         await tx.invoiceLine.create({
           data: {
+            tenantId,
             invoiceId: invoice.id,
             productId: line.productId,
             batchId: line.batchId || null,
@@ -162,6 +169,7 @@ export async function createInvoiceAction(input: CreateInvoiceInput) {
         // 5. Create the corresponding StockMovement record
         await tx.stockMovement.create({
           data: {
+            tenantId,
             productId: line.productId,
             batchId: line.batchId || null,
             partyId: input.partyId,
@@ -185,6 +193,7 @@ export async function createInvoiceAction(input: CreateInvoiceInput) {
       if (input.remainingAmount > 0) {
         await tx.ledgerEntry.create({
           data: {
+            tenantId,
             partyId: input.partyId,
             userId: session.user.id,
             type:

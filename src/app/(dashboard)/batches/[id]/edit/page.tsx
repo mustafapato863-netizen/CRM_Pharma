@@ -30,19 +30,20 @@ export default async function EditBatchPage({
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "batchEdit"))
     return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
   const [t, actions, batch, products] = await Promise.all([
     getTranslations("batches"),
     getTranslations("actions"),
     prisma.batch.findUnique({
-      where: { id },
+      where: { id, tenantId },
       include: {
         product: { select: { id: true, code: true, name: true } },
         stockMovements: { select: { type: true, quantity: true } },
       },
     }),
     prisma.product.findMany({
-      where: { isActive: true },
+      where: { tenantId, isActive: true },
       select: { id: true, code: true, name: true },
       orderBy: [{ code: "asc" }],
     }),

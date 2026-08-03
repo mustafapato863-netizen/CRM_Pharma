@@ -2255,6 +2255,7 @@ translations.en.backup = {
     "This will replace the current app snapshot with the uploaded backup file.",
   restoreBtn: "Restore",
   restoring: "Restoring...",
+  restoreValidated: "Backup file validated successfully: {file}",
   restoreSuccess: "Backup restored successfully from {file}",
   fileLabel: "Backup file",
   progress: "Progress",

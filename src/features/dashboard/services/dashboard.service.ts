@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { DashboardStats } from "../types";
+import { requireTenantContext } from "@/lib/tenant-context";
 
 /**
  * Fetches all dashboard KPI aggregates in a single parallel call.
@@ -9,6 +10,7 @@ import type { DashboardStats } from "../types";
  *  - LedgerEntry (type, status, dueDate, amount)
  */
 export async function getDashboardStats(): Promise<DashboardStats> {
+  const { tenantId } = await requireTenantContext();
   const now = new Date();
   const thirtyDaysFromNow = new Date();
   thirtyDaysFromNow.setDate(now.getDate() + 30);
@@ -26,14 +28,15 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     expiringSoonItems,
   ] = await Promise.all([
     // Total active products
-    prisma.product.count({ where: { isActive: true } }),
+    prisma.product.count({ where: { tenantId, isActive: true } }),
 
     // Total batches
-    prisma.batch.count(),
+    prisma.batch.count({ where: { tenantId } }),
 
     // Batches expiring within 30 days (not yet expired)
     prisma.batch.count({
       where: {
+        tenantId,
         expiryDate: {
           gte: now,
           lte: thirtyDaysFromNow,
@@ -44,6 +47,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     // Already expired batches
     prisma.batch.count({
       where: {
+        tenantId,
         expiryDate: {
           lt: now,
         },
@@ -53,6 +57,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     // Customers owe us — sum of CUSTOMER_BALANCE entries that are PENDING or PARTIAL
     prisma.ledgerEntry.aggregate({
       where: {
+        tenantId,
         type: "CUSTOMER_BALANCE",
         status: { in: ["PENDING", "PARTIAL"] },
       },
@@ -62,6 +67,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     // Suppliers we owe — sum of SUPPLIER_BALANCE entries that are PENDING or PARTIAL
     prisma.ledgerEntry.aggregate({
       where: {
+        tenantId,
         type: "SUPPLIER_BALANCE",
         status: { in: ["PENDING", "PARTIAL"] },
       },
@@ -71,6 +77,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     // Due payments (due within next 7 days)
     prisma.ledgerEntry.count({
       where: {
+        tenantId,
         status: { in: ["PENDING", "PARTIAL"] },
         dueDate: {
           gte: now,
@@ -82,11 +89,13 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     // Overdue entries
     prisma.ledgerEntry.count({
       where: {
+        tenantId,
         status: "OVERDUE",
       },
     }),
 
     prisma.stockMovement.findMany({
+      where: { tenantId },
       take: 5,
       orderBy: [{ movementAt: "desc" }, { id: "desc" }],
       include: {
@@ -100,6 +109,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
       take: 3,
       orderBy: [{ expiryDate: "asc" }, { batchNumber: "asc" }],
       where: {
+        tenantId,
         expiryDate: {
           gte: now,
           lte: thirtyDaysFromNow,

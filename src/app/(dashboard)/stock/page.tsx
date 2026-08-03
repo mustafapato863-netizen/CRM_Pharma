@@ -23,6 +23,7 @@ export default async function StockPage({
   const session = await auth();
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "stockInView") && !hasPermission(session.user.permissions, "stockOutView")) return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
   const params = await searchParams;
   const mode = params?.mode === "out" ? "out" : "in";
@@ -30,10 +31,11 @@ export default async function StockPage({
   const canCreateOut = hasPermission(session.user.permissions, "stockOutCreate");
 
   const [products, parties, batches, movements] = await Promise.all([
-    prisma.product.findMany({ select: { id: true, code: true, name: true, searchName: true, unit: true }, orderBy: [{ code: "asc" }] }),
-    prisma.party.findMany({ select: { id: true, code: true, name: true, nameEn: true, mobile: true, phone: true, type: true, isActive: true, openingBalance: true }, orderBy: [{ name: "asc" }] }),
-    prisma.batch.findMany({ include: { stockMovements: { select: { type: true, quantity: true } } }, orderBy: [{ expiryDate: "asc" }, { createdAt: "asc" }] }),
+    prisma.product.findMany({ where: { tenantId }, select: { id: true, code: true, name: true, searchName: true, unit: true }, orderBy: [{ code: "asc" }] }),
+    prisma.party.findMany({ where: { tenantId }, select: { id: true, code: true, name: true, nameEn: true, mobile: true, phone: true, type: true, isActive: true, openingBalance: true }, orderBy: [{ name: "asc" }] }),
+    prisma.batch.findMany({ where: { tenantId }, include: { stockMovements: { select: { type: true, quantity: true } } }, orderBy: [{ expiryDate: "asc" }, { createdAt: "asc" }] }),
     prisma.stockMovement.findMany({
+      where: { tenantId },
       include: {
         product: { select: { id: true, code: true, name: true, searchName: true, unit: true } },
         batch: { select: { id: true, batchNumber: true, expiryDate: true, openingQty: true, purchaseCost: true } },

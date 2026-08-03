@@ -9,6 +9,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { componentTokens, designGradients } from "@/shared/theme/tokens";
 
 type MetricTone = "info" | "success" | "warning" | "error";
 
@@ -18,12 +19,14 @@ export function MetricCard({
   detail,
   icon,
   tone = "info",
+  emphasis = "standard",
 }: {
   label: string;
   value: string;
   detail?: string;
   icon?: ReactNode;
   tone?: MetricTone;
+  emphasis?: "standard" | "featured";
 }) {
   const toneVar = `--mui-palette-${tone}-main`;
 
@@ -33,13 +36,14 @@ export function MetricCard({
       sx={{
         minWidth: 0,
         height: "100%",
-        minHeight: 160,
-        transition:
-          "transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
+        minHeight: emphasis === "featured" ? 184 : 152,
+        borderRadius: emphasis === "featured" ? componentTokens.hero.radius : componentTokens.card.radius,
+        backgroundImage: emphasis === "featured" ? designGradients.heroMint : "var(--ds-gradient-panel)",
+        transition: componentTokens.transition,
         "&:hover": {
-          transform: "translateY(-3px)",
+          transform: emphasis === "featured" ? "translateY(-5px)" : "translateY(-3px)",
           borderColor: `color-mix(in srgb, var(${toneVar}) 38%, var(--mui-palette-divider))`,
-          boxShadow: `0 18px 36px color-mix(in srgb, var(${toneVar}) 14%, transparent)`,
+          boxShadow: "var(--ds-elevation-raised)",
         },
       }}
     >
@@ -47,8 +51,8 @@ export function MetricCard({
         sx={{
           position: "relative",
           zIndex: 1,
-          p: 2.25,
-          "&:last-child": { pb: 2.25 },
+          p: emphasis === "featured" ? 2.75 : 2.25,
+          "&:last-child": { pb: emphasis === "featured" ? 2.75 : 2.25 },
         }}
       >
         <Stack
@@ -70,8 +74,8 @@ export function MetricCard({
                 sx={{
                   display: "block",
                   fontWeight: 800,
-                  letterSpacing: "0.075em",
-                  textTransform: "uppercase",
+                  letterSpacing: "0.035em",
+                  fontSize: emphasis === "featured" ? "0.8rem" : undefined,
                 }}
               >
                 {label}
@@ -80,7 +84,7 @@ export function MetricCard({
                 variant="h4"
                 sx={{
                   mt: 0.875,
-                  fontWeight: 800,
+                  fontWeight: 850,
                   lineHeight: 1,
                   letterSpacing: "-0.04em",
                 }}

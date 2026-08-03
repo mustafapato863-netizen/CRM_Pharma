@@ -21,10 +21,11 @@ export default async function ReturnsPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "ledger")) return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
   const [salesInvoices, purchaseInvoices] = await Promise.all([
     prisma.invoice.findMany({
-      where: { type: InvoiceType.SALES },
+      where: { tenantId, type: InvoiceType.SALES },
       include: {
         party: { select: { id: true, name: true, type: true } },
         lines: {
@@ -37,7 +38,7 @@ export default async function ReturnsPage() {
       orderBy: [{ invoiceDate: "desc" }],
     }),
     prisma.invoice.findMany({
-      where: { type: InvoiceType.PURCHASE },
+      where: { tenantId, type: InvoiceType.PURCHASE },
       include: {
         party: { select: { id: true, name: true, type: true } },
         lines: {

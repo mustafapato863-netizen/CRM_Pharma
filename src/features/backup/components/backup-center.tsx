@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Grid,
@@ -24,32 +24,16 @@ import {
 } from "@mui/icons-material";
 
 import { showError, showSuccess } from "@/shared/lib/toast";
-
-type BackupPayload = {
-  exportedAt: string;
-  appName: string;
-  version: string;
-  source: "settings-center";
-};
+import { exportTenantBackupAction, validateTenantBackupAction } from "../actions/backup-actions";
 
 export function BackupCenter({ version }: { version: string }) {
   const t = useTranslations("backup");
   const common = useTranslations("common");
-  const [restoreFileName, setRestoreFileName] = useState<string | null>(null);
+  const [restoreFile, setRestoreFile] = useState<File | null>(null);
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState<"export" | "restore" | null>(null);
   const [exportConfirmOpen, setExportConfirmOpen] = useState(false);
   const [restoreConfirmOpen, setRestoreConfirmOpen] = useState(false);
-
-  const payload = useMemo<BackupPayload>(
-    () => ({
-      exportedAt: new Date().toISOString(),
-      appName: common("appName"),
-      version,
-      source: "settings-center",
-    }),
-    [common, version],
-  );
 
   const startProgress = async (
     type: "export" | "restore",
@@ -71,13 +55,18 @@ export function BackupCenter({ version }: { version: string }) {
 
   const exportBackup = async () => {
     setExportConfirmOpen(false);
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    const result = await exportTenantBackupAction({ appName: common("appName"), version });
+    if (!result.success) {
+      showError(result.error);
+      return;
+    }
+    const blob = new Blob([result.data.payload], {
       type: "application/json",
     });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${common("appName").toLowerCase().replace(/\s+/g, "-")}-backup-${Date.now()}.json`;
+    link.download = result.data.fileName;
     link.click();
     URL.revokeObjectURL(url);
     await startProgress("export", t("exportSuccess"));
@@ -85,15 +74,16 @@ export function BackupCenter({ version }: { version: string }) {
 
   const restoreBackup = async () => {
     setRestoreConfirmOpen(false);
-    if (!restoreFileName) {
+    if (!restoreFile) {
       showError(t("selectFileError"));
       return;
     }
-
-    await startProgress(
-      "restore",
-      t("restoreSuccess", { file: restoreFileName }),
-    );
+    const validation = await validateTenantBackupAction({ payload: await restoreFile.text() });
+    if (!validation.success) {
+      showError(validation.error);
+      return;
+    }
+    await startProgress("restore", t("restoreValidated", { file: restoreFile.name }));
   };
 
   return (
@@ -233,7 +223,7 @@ export function BackupCenter({ version }: { version: string }) {
                       hidden
                       onChange={(event) => {
                         const file = event.target.files?.[0];
-                        setRestoreFileName(file?.name ?? null);
+                        setRestoreFile(file ?? null);
                       }}
                     />
                   </Button>
@@ -251,18 +241,18 @@ export function BackupCenter({ version }: { version: string }) {
                 >
                   <CheckCircleIcon
                     sx={{
-                      color: restoreFileName
+                      color: restoreFile
                         ? "success.main"
                         : "text.secondary",
                     }}
                   />
                   <Typography
                     variant="body2"
-                    color={restoreFileName ? "success.main" : "text.secondary"}
+                    color={restoreFile ? "success.main" : "text.secondary"}
                     sx={{ fontWeight: 500 }}
                   >
-                    {restoreFileName
-                      ? `${t("selectedFile")}: ${restoreFileName}`
+                    {restoreFile
+                      ? `${t("selectedFile")}: ${restoreFile.name}`
                       : t("noFile")}
                   </Typography>
                 </Box>
@@ -270,7 +260,7 @@ export function BackupCenter({ version }: { version: string }) {
                 <Button
                   variant="outlined"
                   onClick={() => setRestoreConfirmOpen(true)}
-                  disabled={!restoreFileName || busy !== null}
+                  disabled={!restoreFile || busy !== null}
                   startIcon={<RefreshIcon />}
                   fullWidth
                 >
@@ -327,7 +317,7 @@ export function BackupCenter({ version }: { version: string }) {
               {t("selectedFile")}
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 600, mt: 0.5 }}>
-              {restoreFileName ?? t("noFile")}
+              {restoreFile?.name ?? t("noFile")}
             </Typography>
           </Box>
         </DialogContent>

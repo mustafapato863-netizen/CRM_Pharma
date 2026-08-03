@@ -22,21 +22,23 @@ export default async function SalesInvoicesPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "stockOutView")) return <Unauthorized />;
+  const tenantId = session.user.tenantId;
   const canCreate = hasPermission(session.user.permissions, "stockOutCreate");
   const t = await getTranslations("invoices");
 
   const [parties, products, batches] = await Promise.all([
     prisma.party.findMany({
-      where: { isActive: true, type: { in: [PartyType.CUSTOMER, PartyType.BOTH] } },
+      where: { tenantId, isActive: true, type: { in: [PartyType.CUSTOMER, PartyType.BOTH] } },
       select: { id: true, code: true, name: true, nameEn: true, type: true, isActive: true, openingBalance: true },
       orderBy: [{ name: "asc" }],
     }),
     prisma.product.findMany({
-      where: { isActive: true },
+      where: { tenantId, isActive: true },
       select: { id: true, code: true, name: true, searchName: true, unit: true, isActive: true },
       orderBy: [{ name: "asc" }],
     }),
     prisma.batch.findMany({
+      where: { tenantId },
       include: { stockMovements: { select: { type: true, quantity: true } } },
       orderBy: [{ expiryDate: "asc" }, { createdAt: "asc" }],
     }),

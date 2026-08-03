@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { requirePermission } from "@/lib/permissions";
+import { requireTenantPermission } from "@/lib/tenant-context";
 import { batchSchema } from "../schemas/batch.schema";
 
 async function ensureBatchAccess(
@@ -12,7 +13,8 @@ async function ensureBatchAccess(
 ) {
   const session = await auth();
   await requirePermission(session, permission);
-  return session;
+  const tenant = await requireTenantPermission(permission);
+  return { session, tenantId: tenant.tenantId };
 }
 
 function toDecimal(value: string) {
@@ -21,7 +23,7 @@ function toDecimal(value: string) {
 }
 
 export async function createBatchAction(_: unknown, formData: FormData) {
-  await ensureBatchAccess("batchCreate");
+  const { tenantId } = await ensureBatchAccess("batchCreate");
   const parsed = batchSchema.safeParse({
     productId: String(formData.get("productId") ?? ""),
     batchNumber: String(formData.get("batchNumber") ?? ""),
@@ -33,7 +35,7 @@ export async function createBatchAction(_: unknown, formData: FormData) {
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid batch data." };
 
   const product = await prisma.product.findUnique({
-    where: { id: parsed.data.productId },
+    where: { id: parsed.data.productId, tenantId },
     select: { id: true },
   });
 
@@ -42,6 +44,7 @@ export async function createBatchAction(_: unknown, formData: FormData) {
   try {
     await prisma.batch.create({
       data: {
+        tenantId,
         productId: parsed.data.productId,
         batchNumber: parsed.data.batchNumber.trim(),
         expiryDate: parsed.data.expiryDate ? new Date(parsed.data.expiryDate) : null,
@@ -61,7 +64,7 @@ export async function createBatchAction(_: unknown, formData: FormData) {
 }
 
 export async function updateBatchAction(_: unknown, formData: FormData) {
-  await ensureBatchAccess("batchEdit");
+  const { tenantId } = await ensureBatchAccess("batchEdit");
   const id = String(formData.get("id") ?? "");
   const parsed = batchSchema.safeParse({
     productId: String(formData.get("productId") ?? ""),
@@ -75,8 +78,8 @@ export async function updateBatchAction(_: unknown, formData: FormData) {
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid batch data." };
 
   try {
-    await prisma.batch.update({
-      where: { id },
+    const updated = await prisma.batch.updateMany({
+      where: { id, tenantId },
       data: {
         productId: parsed.data.productId,
         batchNumber: parsed.data.batchNumber.trim(),
@@ -85,6 +88,7 @@ export async function updateBatchAction(_: unknown, formData: FormData) {
         openingQty: toDecimal(parsed.data.openingQty),
       },
     });
+    if (updated.count !== 1) return { error: "Batch not found." };
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { error: "Batch number must be unique per product." };
@@ -98,16 +102,16 @@ export async function updateBatchAction(_: unknown, formData: FormData) {
 }
 
 export async function deactivateBatchAction(formData: FormData) {
-  await ensureBatchAccess("batchDelete");
+  const { tenantId } = await ensureBatchAccess("batchDelete");
   const id = String(formData.get("id") ?? "");
   if (!id) return { error: "Batch id is required." };
 
-  await prisma.batch.update({
-    where: { id },
+  const updated = await prisma.batch.updateMany({
+    where: { id, tenantId },
     data: { openingQty: new Prisma.Decimal(0) },
   });
+  if (updated.count !== 1) return { error: "Batch not found." };
 
   revalidatePath("/batches");
   return { success: true };
 }
-

@@ -11,6 +11,7 @@ import {
 } from "@/features/batches/utils/quantity";
 import type { ReportRow } from "../types";
 import { getPartyFinancialSummaries } from "@/features/parties/services/party-financial.service";
+import { requireTenantContext } from "@/lib/tenant-context";
 
 export interface ReportCategoryFilters {
   category: string;
@@ -60,6 +61,7 @@ function buildRow(row: Omit<ReportRow, "searchText">): ReportRow {
 }
 
 export async function getReportCategory(filters: ReportCategoryFilters) {
+  const { tenantId } = await requireTenantContext();
   const category = filters.category ?? "stock";
   const search = filters.search?.trim().toLowerCase() ?? "";
   const from = filters.from ?? "";
@@ -72,7 +74,7 @@ export async function getReportCategory(filters: ReportCategoryFilters) {
   let totalCount = 0;
 
   if (category === "stock" || category === "movements") {
-    const where: Prisma.StockMovementWhereInput = {};
+    const where: Prisma.StockMovementWhereInput = { tenantId };
     if (category === "stock") {
       where.type = {
         in: [StockMovementType.STOCK_IN, StockMovementType.STOCK_OUT],
@@ -147,7 +149,7 @@ export async function getReportCategory(filters: ReportCategoryFilters) {
     category === "near-expiry" ||
     category === "expired"
   ) {
-    const where: Prisma.BatchWhereInput = {};
+    const where: Prisma.BatchWhereInput = { tenantId };
     if (search) {
       where.OR = [
         { batchNumber: { contains: search, mode: "insensitive" } },
@@ -260,7 +262,7 @@ export async function getReportCategory(filters: ReportCategoryFilters) {
       });
     });
   } else if (category === "parties") {
-    const where: Prisma.PartyWhereInput = {};
+    const where: Prisma.PartyWhereInput = { tenantId };
     if (from) {
       where.createdAt = {
         gte: new Date(`${from}T00:00:00.000Z`),
@@ -383,18 +385,20 @@ export async function getReportCategory(filters: ReportCategoryFilters) {
 }
 
 export async function getReportsSummary() {
+  const { tenantId } = await requireTenantContext();
   const [salesTotal, purchasesTotal, totalProducts, batches] =
     await Promise.all([
       prisma.invoice.aggregate({
-        where: { type: InvoiceType.SALES },
+        where: { tenantId, type: InvoiceType.SALES },
         _sum: { grandTotal: true },
       }),
       prisma.invoice.aggregate({
-        where: { type: InvoiceType.PURCHASE },
+        where: { tenantId, type: InvoiceType.PURCHASE },
         _sum: { grandTotal: true },
       }),
-      prisma.product.count({ where: { isActive: true } }),
+      prisma.product.count({ where: { tenantId, isActive: true } }),
       prisma.batch.findMany({
+        where: { tenantId },
         select: {
           openingQty: true,
           purchaseCost: true,

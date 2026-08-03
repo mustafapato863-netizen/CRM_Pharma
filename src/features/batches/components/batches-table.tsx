@@ -31,6 +31,7 @@ import { AppDataGrid } from "@/shared/ui/app-data-grid";
 import { AppDrawer } from "@/shared/ui/app-drawer";
 import { FilterToolbar } from "@/shared/ui/filter-toolbar";
 import { MetricCard } from "@/shared/ui/metric-card";
+import { WorkspaceSurface } from "@/shared/ui/workspace-surface";
 import { SearchField } from "@/shared/ui/search-field";
 import { StatusChip } from "@/shared/ui/status-chip";
 
@@ -366,7 +367,7 @@ export function BatchesTable({
         </Box>
       </FilterToolbar>
 
-      <Card variant="outlined" sx={{ overflow: "hidden" }}>
+      <WorkspaceSurface>
         <Box
           sx={{
             px: { xs: 2, sm: 2.5 },
@@ -401,7 +402,7 @@ export function BatchesTable({
             onPaginationModelChange={setPaginationModel}
           />
         </Box>
-      </Card>
+      </WorkspaceSurface>
 
       <AppDrawer
         open={Boolean(selected)}

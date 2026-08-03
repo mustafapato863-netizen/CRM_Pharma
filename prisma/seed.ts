@@ -8,6 +8,8 @@ import {
   LedgerStatus,
   InvoiceType,
   InvoicePaymentStatus,
+  ItemKind,
+  TrackingMode,
 } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
 
@@ -30,7 +32,10 @@ const permissions = [
   "expiryAlerts",
   "users",
   "settings",
+  "backupExport",
 ] as const;
+
+const DEFAULT_TENANT_ID = "00000000-0000-0000-0000-000000000001";
 
 async function hashPassword(password: string) {
   return bcrypt.hash(password, 10);
@@ -49,11 +54,24 @@ async function main() {
   console.log("Cleaning existing database records...");
   
   // Clean tables in correct order
+  await prisma.productionQualityCheck.deleteMany({});
+  await prisma.productionConsumption.deleteMany({});
+  await prisma.productionOrder.deleteMany({});
+  await prisma.billOfMaterialLine.deleteMany({});
+  await prisma.billOfMaterial.deleteMany({});
+  await prisma.inventoryMovement.deleteMany({});
+  await prisma.inventoryDocumentLine.deleteMany({});
+  await prisma.inventoryDocument.deleteMany({});
+  await prisma.paymentRecord.deleteMany({});
+  await prisma.tenantModule.deleteMany({});
+  await prisma.tenantSetupProgress.deleteMany({});
+  await prisma.warehouse.deleteMany({});
   await prisma.invoiceLine.deleteMany({});
   await prisma.invoice.deleteMany({});
   await prisma.stockMovement.deleteMany({});
   await prisma.ledgerEntry.deleteMany({});
   await prisma.batch.deleteMany({});
+  await prisma.item.deleteMany({});
   await prisma.party.deleteMany({});
   await prisma.product.deleteMany({});
   await prisma.user.deleteMany({});
@@ -65,6 +83,29 @@ async function main() {
       email: adminEmail,
       passwordHash: adminPasswordHash,
       permissions: permissions as unknown as Prisma.InputJsonValue,
+      isActive: true,
+      isPlatformAdmin: true,
+    },
+  });
+
+  await prisma.tenantMembership.create({
+    data: {
+      tenantId: DEFAULT_TENANT_ID,
+      userId: admin.id,
+      branchId: "00000000-0000-0000-0000-000000000002",
+      role: "OWNER",
+      status: "ACTIVE",
+      isDefault: true,
+    },
+  });
+
+  await prisma.warehouse.create({
+    data: {
+      id: "00000000-0000-0000-0000-000000000003",
+      tenantId: DEFAULT_TENANT_ID,
+      branchId: "00000000-0000-0000-0000-000000000002",
+      code: "MAIN",
+      name: "Main Warehouse",
       isActive: true,
     },
   });
@@ -131,6 +172,7 @@ async function main() {
   for (const item of productData) {
     const p = await prisma.product.create({
       data: {
+        tenantId: DEFAULT_TENANT_ID,
         code: item.code,
         name: item.name,
         searchName: normalizeName(item.name),
@@ -140,6 +182,19 @@ async function main() {
       },
     });
     products[item.code] = p;
+    await prisma.item.create({
+      data: {
+        tenantId: DEFAULT_TENANT_ID,
+        legacyProductId: p.id,
+        code: p.code,
+        name: p.name,
+        searchName: p.searchName,
+        kind: item.type === ProductType.MEDICINE ? ItemKind.MEDICINE : ItemKind.FINISHED_GOOD,
+        trackingMode: item.type === ProductType.MEDICINE ? TrackingMode.EXPIRY : TrackingMode.LOT,
+        unit: p.unit,
+        isManufacturable: false,
+      },
+    });
   }
 
   console.log("Seeding realistic Parties (Suppliers & Customers)...");
@@ -195,6 +250,7 @@ async function main() {
   for (const item of partyData) {
     const p = await prisma.party.create({
       data: {
+        tenantId: DEFAULT_TENANT_ID,
         code: item.code,
         name: item.name,
         nameEn: item.nameEn,
@@ -320,6 +376,7 @@ async function main() {
   for (const b of batchData) {
     const batch = await prisma.batch.create({
       data: {
+        tenantId: DEFAULT_TENANT_ID,
         productId: b.productId,
         batchNumber: b.batchNumber,
         expiryDate: b.expiryDate,
@@ -334,6 +391,7 @@ async function main() {
   // 1. Sales Invoice to Al-Yasmin Modern Pharmacy
   const salesInvoice1 = await prisma.invoice.create({
     data: {
+      tenantId: DEFAULT_TENANT_ID,
       invoiceNumber: "SAL-2026-0001",
       type: InvoiceType.SALES,
       partyId: parties["PAR-000002"].id,
@@ -353,6 +411,7 @@ async function main() {
   await prisma.invoiceLine.createMany({
     data: [
       {
+        tenantId: DEFAULT_TENANT_ID,
         invoiceId: salesInvoice1.id,
         productId: products["MED-001"].id,
         batchId: batches["B-PAN-OK03"].id,
@@ -363,6 +422,7 @@ async function main() {
         lineTotal: new Prisma.Decimal(525.0),
       },
       {
+        tenantId: DEFAULT_TENANT_ID,
         invoiceId: salesInvoice1.id,
         productId: products["MED-002"].id,
         batchId: batches["B-AUG-OK02"].id,
@@ -379,6 +439,7 @@ async function main() {
   await prisma.stockMovement.createMany({
     data: [
       {
+        tenantId: DEFAULT_TENANT_ID,
         productId: products["MED-001"].id,
         batchId: batches["B-PAN-OK03"].id,
         partyId: parties["PAR-000002"].id,
@@ -390,6 +451,7 @@ async function main() {
         movementAt: salesInvoice1.invoiceDate,
       },
       {
+        tenantId: DEFAULT_TENANT_ID,
         productId: products["MED-002"].id,
         batchId: batches["B-AUG-OK02"].id,
         partyId: parties["PAR-000002"].id,
@@ -406,6 +468,7 @@ async function main() {
   // 2. Sales Invoice (Unpaid) to East Pharma (BOTH)
   const salesInvoice2 = await prisma.invoice.create({
     data: {
+      tenantId: DEFAULT_TENANT_ID,
       invoiceNumber: "SAL-2026-0002",
       type: InvoiceType.SALES,
       partyId: parties["PAR-000003"].id,
@@ -425,6 +488,7 @@ async function main() {
   await prisma.invoiceLine.createMany({
     data: [
       {
+        tenantId: DEFAULT_TENANT_ID,
         invoiceId: salesInvoice2.id,
         productId: products["MED-003"].id,
         batchId: batches["B-LIP-OK01"].id,
@@ -435,6 +499,7 @@ async function main() {
         lineTotal: new Prisma.Decimal(950.0),
       },
       {
+        tenantId: DEFAULT_TENANT_ID,
         invoiceId: salesInvoice2.id,
         productId: products["MED-004"].id,
         batchId: batches["B-VOL-OK01"].id,
@@ -451,6 +516,7 @@ async function main() {
   await prisma.stockMovement.createMany({
     data: [
       {
+        tenantId: DEFAULT_TENANT_ID,
         productId: products["MED-003"].id,
         batchId: batches["B-LIP-OK01"].id,
         partyId: parties["PAR-000003"].id,
@@ -462,6 +528,7 @@ async function main() {
         movementAt: salesInvoice2.invoiceDate,
       },
       {
+        tenantId: DEFAULT_TENANT_ID,
         productId: products["MED-004"].id,
         batchId: batches["B-VOL-OK01"].id,
         partyId: parties["PAR-000003"].id,
@@ -478,6 +545,7 @@ async function main() {
   // 3. Purchase Invoice (Partial) from Al-Amal Store (SUPPLIER)
   const purchaseInvoice1 = await prisma.invoice.create({
     data: {
+      tenantId: DEFAULT_TENANT_ID,
       invoiceNumber: "PUR-2026-0001",
       type: InvoiceType.PURCHASE,
       partyId: parties["PAR-000001"].id,
@@ -497,6 +565,7 @@ async function main() {
   await prisma.invoiceLine.createMany({
     data: [
       {
+        tenantId: DEFAULT_TENANT_ID,
         invoiceId: purchaseInvoice1.id,
         productId: products["MED-001"].id,
         batchId: batches["B-PAN-OK03"].id,
@@ -507,6 +576,7 @@ async function main() {
         lineTotal: new Prisma.Decimal(1300.0),
       },
       {
+        tenantId: DEFAULT_TENANT_ID,
         invoiceId: purchaseInvoice1.id,
         productId: products["MED-002"].id,
         batchId: batches["B-AUG-OK02"].id,
@@ -517,6 +587,7 @@ async function main() {
         lineTotal: new Prisma.Decimal(1140.0),
       },
       {
+        tenantId: DEFAULT_TENANT_ID,
         invoiceId: purchaseInvoice1.id,
         productId: products["MED-005"].id,
         batchId: batches["B-OTR-LOW01"].id,
@@ -533,6 +604,7 @@ async function main() {
   await prisma.stockMovement.createMany({
     data: [
       {
+        tenantId: DEFAULT_TENANT_ID,
         productId: products["MED-001"].id,
         batchId: batches["B-PAN-OK03"].id,
         partyId: parties["PAR-000001"].id,
@@ -544,6 +616,7 @@ async function main() {
         movementAt: purchaseInvoice1.invoiceDate,
       },
       {
+        tenantId: DEFAULT_TENANT_ID,
         productId: products["MED-002"].id,
         batchId: batches["B-AUG-OK02"].id,
         partyId: parties["PAR-000001"].id,
@@ -555,6 +628,7 @@ async function main() {
         movementAt: purchaseInvoice1.invoiceDate,
       },
       {
+        tenantId: DEFAULT_TENANT_ID,
         productId: products["MED-005"].id,
         batchId: batches["B-OTR-LOW01"].id,
         partyId: parties["PAR-000001"].id,
@@ -572,6 +646,7 @@ async function main() {
   await prisma.ledgerEntry.createMany({
     data: [
       {
+        tenantId: DEFAULT_TENANT_ID,
         partyId: parties["PAR-000001"].id,
         userId: admin.id,
         type: LedgerEntryType.SUPPLIER_BALANCE,
@@ -581,6 +656,7 @@ async function main() {
         notes: "فاتورة مشتريات رقم PUR-2026-0001",
       },
       {
+        tenantId: DEFAULT_TENANT_ID,
         partyId: parties["PAR-000003"].id,
         userId: admin.id,
         type: LedgerEntryType.CUSTOMER_BALANCE,
@@ -596,6 +672,7 @@ async function main() {
   // Seeding 1 damaged movement
   await prisma.stockMovement.create({
     data: {
+      tenantId: DEFAULT_TENANT_ID,
       productId: products["MED-001"].id,
       batchId: batches["B-PAN-EXP01"].id,
       userId: admin.id,

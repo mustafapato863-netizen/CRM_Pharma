@@ -29,10 +29,12 @@ export default async function BatchesPage({ searchParams }: { searchParams?: Pro
   const session = await auth();
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "batchView")) return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
   const [t, batches, resolvedSearchParams] = await Promise.all([
     getTranslations("batches"),
     prisma.batch.findMany({
+      where: { tenantId },
       include: {
         product: { select: { id: true, code: true, name: true, searchName: true } },
         stockMovements: { select: { type: true, quantity: true } },

@@ -17,6 +17,8 @@ This repository contains a small internal Pharmacy CRM focused on stock, parties
 - [System Status](./SYSTEM_STATUS.md)
 - [Changelog](./CHANGELOG.md)
 - [Architecture Decisions](./ARCHITECTURE_DECISIONS.md)
+- [Multi-Industry SaaS Master Plan](./docs/multi-industry-saas-master-plan.md)
+- [Implementation Phases](./docs/implementation-phases.md)
 
 ## Current State
 

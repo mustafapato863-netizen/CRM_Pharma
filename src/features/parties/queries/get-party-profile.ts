@@ -1,6 +1,7 @@
 import { LedgerEntryType, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getPartyFinancialSummaries } from "../services/party-financial.service";
+import { requireTenantContext } from "@/lib/tenant-context";
 
 function toNumber(value: Prisma.Decimal | string | number) {
   return Number(value);
@@ -16,9 +17,10 @@ function ledgerSignedAmount(type: LedgerEntryType, amount: number) {
 }
 
 export async function getPartyProfile(partyId: string) {
+  const { tenantId } = await requireTenantContext();
   const [party, recentInvoices, recentLedgerEntries] = await Promise.all([
     prisma.party.findUnique({
-      where: { id: partyId },
+      where: { id: partyId, tenantId },
       select: {
         id: true,
         code: true,
@@ -41,13 +43,13 @@ export async function getPartyProfile(partyId: string) {
       },
     }),
     prisma.invoice.findMany({
-      where: { partyId },
+      where: { tenantId, partyId },
       include: { createdBy: { select: { id: true, name: true, email: true } } },
       orderBy: [{ invoiceDate: "desc" }],
       take: 5,
     }),
     prisma.ledgerEntry.findMany({
-      where: { partyId },
+      where: { tenantId, partyId },
       include: {
         user: { select: { id: true, name: true, email: true } },
       },

@@ -8,19 +8,28 @@ import { Sidebar } from "./sidebar";
 import { AIAssistantWidget } from "@/features/assistant/components/ai-assistant-widget";
 import { useLocale } from "@/shared/hooks/use-locale";
 
-const drawerWidth = 232;
+import { AnimatedContainer } from "@/shared/ui/animated-container";
+import { surfaceRecipes } from "@/shared/theme/tokens";
+
+const drawerWidth = 228;
 const collapsedDrawerWidth = 76;
 
 type ApplicationShellProps = {
   children: ReactNode;
   permissions: PermissionMap;
   userName?: string | null;
+  isAdmin: boolean;
+  isPlatformAdmin: boolean;
+  enabledModules: string[];
 };
 
 export function ApplicationShell({
   children,
   permissions,
   userName,
+  isAdmin,
+  isPlatformAdmin,
+  enabledModules,
 }: ApplicationShellProps) {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -48,8 +57,10 @@ export function ApplicationShell({
       sx={{
         minHeight: "100dvh",
         overflowX: "clip",
-        bgcolor: "background.default",
+        ...surfaceRecipes.canvas,
         color: "text.primary",
+        position: "relative",
+        isolation: "isolate",
       }}
     >
       <Box component="a" href="#main-content" className="skip-link">
@@ -63,6 +74,8 @@ export function ApplicationShell({
         collapsed={sidebarCollapsed}
         onToggle={handleSidebarToggle}
         width={activeSidebarWidth}
+        isPlatformAdmin={isPlatformAdmin}
+        enabledModules={enabledModules}
       />
 
       <Box
@@ -89,6 +102,7 @@ export function ApplicationShell({
           tabIndex={-1}
           sx={{
             position: "relative",
+            zIndex: 1,
             flex: 1,
             minWidth: 0,
             minHeight: {
@@ -97,8 +111,10 @@ export function ApplicationShell({
             },
           }}
         >
-          {children}
-          <AIAssistantWidget />
+          <AnimatedContainer style={{ minHeight: "100%", width: "100%" }}>
+            {children}
+          </AnimatedContainer>
+          <AIAssistantWidget isAdmin={isAdmin} />
         </Box>
       </Box>
     </Box>

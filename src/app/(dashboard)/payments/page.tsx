@@ -22,15 +22,16 @@ export default async function PaymentsPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "ledger")) return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
   const [parties, invoices] = await Promise.all([
     prisma.party.findMany({
-      where: { isActive: true },
+      where: { tenantId, isActive: true },
       select: { id: true, code: true, name: true, nameEn: true, type: true, isActive: true, openingBalance: true },
       orderBy: [{ name: "asc" }],
     }),
     prisma.invoice.findMany({
-      where: { type: { in: [InvoiceType.PURCHASE, InvoiceType.SALES] } },
+      where: { tenantId, type: { in: [InvoiceType.PURCHASE, InvoiceType.SALES] } },
       include: {
         party: { select: { id: true, name: true, type: true } },
       },

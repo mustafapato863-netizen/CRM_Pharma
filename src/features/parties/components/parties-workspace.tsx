@@ -32,6 +32,7 @@ import { AppDrawer } from "@/shared/ui/app-drawer";
 import { AppPageHeader } from "@/shared/ui/app-page-header";
 import { FilterToolbar } from "@/shared/ui/filter-toolbar";
 import { MetricCard } from "@/shared/ui/metric-card";
+import { WorkspaceSurface } from "@/shared/ui/workspace-surface";
 import { SearchField } from "@/shared/ui/search-field";
 import { StatusChip } from "@/shared/ui/status-chip";
 import { ToolbarActionGroup } from "@/shared/ui/toolbar-action-group";
@@ -304,7 +305,7 @@ export function PartiesWorkspace({
         </Stack>
       </FilterToolbar>
 
-      <Card variant="outlined" sx={{ overflow: "hidden" }}>
+      <WorkspaceSurface>
         <Box sx={{ height: 680 }}>
           <AppDataGrid
             rows={rows}
@@ -319,7 +320,7 @@ export function PartiesWorkspace({
             }}
           />
         </Box>
-      </Card>
+      </WorkspaceSurface>
 
       <AppDrawer
         open={Boolean(selected)}

@@ -27,8 +27,9 @@ export default async function EditPartyPage({
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "partiesEdit"))
     return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
-  const party = await prisma.party.findUnique({ where: { id } });
+  const party = await prisma.party.findUnique({ where: { id, tenantId } });
   if (!party) return notFound();
 
   return (

@@ -15,6 +15,15 @@ export type PermissionKey =
   | "stockInCreate"
   | "stockOutView"
   | "stockOutCreate"
+  | "stockTransferCreate"
+  | "stockAdjustCreate"
+  | "stockAdjustApprove"
+  | "returnsCreate"
+  | "paymentsCreate"
+  | "manufacturing"
+  | "manufacturingCreate"
+  | "manufacturingApprove"
+  | "setup"
   | "ledger"
   | "reports"
   | "expiryAlerts"
@@ -45,7 +54,16 @@ type PermissionCheckKey =
   | "stockInView"
   | "stockInCreate"
   | "stockOutView"
-  | "stockOutCreate";
+  | "stockOutCreate"
+  | "stockTransferCreate"
+  | "stockAdjustCreate"
+  | "stockAdjustApprove"
+  | "returnsCreate"
+  | "paymentsCreate"
+  | "manufacturing"
+  | "manufacturingCreate"
+  | "manufacturingApprove"
+  | "setup";
 
 const aliases: Record<string, PermissionKey[]> = {
   productsView: ["products"],
@@ -68,6 +86,15 @@ const aliases: Record<string, PermissionKey[]> = {
   stockInCreate: ["stock", "stockInCreate"],
   stockOutView: ["stock", "stockOutView"],
   stockOutCreate: ["stock", "stockOutCreate"],
+  stockTransferCreate: ["stock", "stockInCreate", "stockOutCreate"],
+  stockAdjustCreate: ["stock", "stockInCreate"],
+  stockAdjustApprove: ["stock", "stockInCreate"],
+  returnsCreate: ["stock", "ledger"],
+  paymentsCreate: ["ledger"],
+  manufacturing: ["stock", "products"],
+  manufacturingCreate: ["stock", "products"],
+  manufacturingApprove: ["stock", "products"],
+  setup: ["settings"],
   backupExport: ["backupExport"],
 };
 
@@ -81,6 +108,15 @@ export function hasPermission(
   const candidateKeys = aliases[key] ?? [key as PermissionKey];
 
   return candidateKeys.some((candidate) => Boolean(map[candidate]));
+}
+
+export function isAdminPermissions(permissions: unknown): boolean {
+  // User management plus system settings identifies an administrator.
+  // Backup access remains a separate capability and is not required for AI settings.
+  return (
+    hasPermission(permissions, "users") &&
+    hasPermission(permissions, "settings")
+  );
 }
 
 export async function requirePermission(

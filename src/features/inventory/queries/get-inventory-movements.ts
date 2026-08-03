@@ -1,5 +1,6 @@
 import { Prisma, StockMovementType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { requireTenantContext } from "@/lib/tenant-context";
 
 export type InventoryMovementFilters = {
   search?: string;
@@ -17,12 +18,14 @@ export type InventoryMovementFilters = {
 };
 
 export async function getInventoryMovements(filters: InventoryMovementFilters = {}) {
+  const { tenantId } = await requireTenantContext();
   const pageSize = Math.min(Math.max(filters.pageSize ?? 10, 1), 100);
   const page = Math.max(filters.page ?? 1, 1);
   const skip = (page - 1) * pageSize;
   const search = filters.search?.trim();
 
   const where: Prisma.StockMovementWhereInput = {
+    tenantId,
     ...(filters.type ? { type: filters.type as StockMovementType } : {}),
     ...(filters.productId ? { productId: filters.productId } : {}),
     ...(filters.batchId ? { batchId: filters.batchId } : {}),

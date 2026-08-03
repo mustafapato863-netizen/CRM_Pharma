@@ -1,6 +1,7 @@
 import { Prisma, ProductType, StockMovementType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { ProductStockState } from "../types";
+import { requireTenantContext } from "@/lib/tenant-context";
 
 export type ProductListFilters = {
   q?: string;
@@ -27,12 +28,14 @@ function movementDelta(type: StockMovementType, quantity: number) {
 }
 
 export async function getProducts(filters: ProductListFilters = {}) {
+  const { tenantId } = await requireTenantContext();
   const pageSize = Math.min(Math.max(filters.pageSize ?? 10, 1), 100);
   const page = Math.max(filters.page ?? 1, 1);
   const skip = (page - 1) * pageSize;
   const q = filters.q?.trim();
 
   const where: Prisma.ProductWhereInput = {
+    tenantId,
     ...(filters.type && filters.type !== "all" ? { type: filters.type as ProductType } : {}),
     ...(filters.status && filters.status !== "all" ? { isActive: filters.status === "active" } : {}),
     ...(q
@@ -79,15 +82,17 @@ export async function getProducts(filters: ProductListFilters = {}) {
     }),
     prisma.batch.groupBy({
       by: ["productId"],
+      where: { tenantId },
       _count: { _all: true },
     }),
     prisma.stockMovement.groupBy({
       by: ["productId"],
+      where: { tenantId },
       _count: { _all: true },
     }),
-    prisma.product.count(),
-    prisma.product.count({ where: { isActive: true } }),
-    prisma.product.count({ where: { batches: { none: {} } } }),
+    prisma.product.count({ where: { tenantId } }),
+    prisma.product.count({ where: { tenantId, isActive: true } }),
+    prisma.product.count({ where: { tenantId, batches: { none: {} } } }),
   ]);
 
   const batchCountMap = new Map(batchCounts.map((item) => [item.productId, item._count._all]));

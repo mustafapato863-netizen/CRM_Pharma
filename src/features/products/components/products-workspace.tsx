@@ -43,6 +43,7 @@ import { MetricCard } from "@/shared/ui/metric-card";
 import { SearchField } from "@/shared/ui/search-field";
 import { StatusChip } from "@/shared/ui/status-chip";
 import { ToolbarActionGroup } from "@/shared/ui/toolbar-action-group";
+import { WorkspaceSurface } from "@/shared/ui/workspace-surface";
 import { exportProductsExcel } from "../utils/export";
 import type { ProductRow, ProductStockState } from "../types";
 import { useLocale, useTranslations } from "next-intl";
@@ -381,7 +382,7 @@ export function ProductsWorkspace({
         </Stack>
       </FilterToolbar>
 
-      <Card variant="outlined" sx={{ overflow: "hidden" }}>
+      <WorkspaceSurface>
         <Box
           sx={{
             px: { xs: 2, sm: 2.5 },
@@ -425,7 +426,7 @@ export function ProductsWorkspace({
             onSortModelChange={handleSort}
           />
         </Box>
-      </Card>
+      </WorkspaceSurface>
 
       <AppDrawer
         open={Boolean(selected)}

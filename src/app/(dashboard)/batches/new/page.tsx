@@ -34,12 +34,13 @@ export default async function NewBatchPage({
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "batchCreate"))
     return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
   const [t, actions, products, resolvedSearchParams] = await Promise.all([
     getTranslations("batches"),
     getTranslations("actions"),
     prisma.product.findMany({
-      where: { isActive: true },
+      where: { tenantId, isActive: true },
       select: { id: true, code: true, name: true },
       orderBy: [{ code: "asc" }],
     }),

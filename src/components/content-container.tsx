@@ -4,9 +4,15 @@ import { Container } from "@mui/material";
 export function ContentContainer({ children }: { children: ReactNode }) {
   return (
     <Container
-      maxWidth="xl"
+      maxWidth={false}
       disableGutters
-      sx={{ px: { xs: 1.75, sm: 2.5, lg: 3 }, py: { xs: 2, lg: 2.5 } }}
+      sx={{
+        width: "100%",
+        maxWidth: 1680,
+        mx: "auto",
+        px: { xs: 1.5, sm: 2.5, lg: 3, xl: 4 },
+        py: { xs: 1.75, lg: 3 },
+      }}
     >
       {children}
     </Container>

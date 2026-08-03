@@ -5,16 +5,23 @@ import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import {
   AssessmentOutlined,
+  AdminPanelSettingsOutlined,
+  AccountBalanceOutlined,
+  AddShoppingCartOutlined,
   ArchiveOutlined,
   BackupOutlined,
+  CategoryOutlined,
   CloseRounded,
   DashboardOutlined,
+  FactoryOutlined,
+  FactCheckOutlined,
   GroupOutlined,
   Inventory2Outlined,
   KeyboardDoubleArrowLeftRounded,
   KeyboardDoubleArrowRightRounded,
   LocalShippingOutlined,
   PaymentsOutlined,
+  PsychologyAltOutlined,
   ReceiptLongOutlined,
   SettingsOutlined,
   ShoppingCartOutlined,
@@ -37,32 +44,44 @@ import {
   Typography,
 } from "@mui/material";
 import type { PermissionMap } from "@/lib/permissions";
-import { hasPermission } from "@/lib/permissions";
+import { hasPermission, isAdminPermissions } from "@/lib/permissions";
 import { useLocale } from "@/shared/hooks/use-locale";
+import { componentTokens } from "@/shared/theme/tokens";
 
 type SidebarItemKey =
   | "dashboard"
   | "products"
+  | "catalog"
   | "batches"
   | "parties"
   | "stock"
+  | "counts"
+  | "operations"
+  | "orders"
+  | "manufacturing"
   | "movements"
   | "purchases"
   | "sales"
   | "payments"
+  | "paymentReconciliation"
   | "returns"
   | "ledger"
   | "expiryAlerts"
   | "reports"
   | "users"
   | "settings"
-  | "backup";
+  | "setup"
+  | "backup"
+  | "assistantInsights"
+  | "subscription"
+  | "platformTenants";
 
 type NavigationItem = {
   href: string;
   key: SidebarItemKey;
   permission: string;
   icon: typeof DashboardOutlined;
+  module?: string;
 };
 
 type NavigationSection = {
@@ -92,6 +111,13 @@ const navigationSections: NavigationSection[] = [
         icon: Inventory2Outlined,
       },
       {
+        href: "/catalog",
+        key: "catalog",
+        permission: "products",
+        icon: CategoryOutlined,
+        module: "catalog",
+      },
+      {
         href: "/batches",
         key: "batches",
         permission: "batchView",
@@ -113,30 +139,68 @@ const navigationSections: NavigationSection[] = [
         key: "stock",
         permission: "stock",
         icon: WarehouseOutlined,
+        module: "stock",
+      },
+      {
+        href: "/inventory/counts",
+        key: "counts",
+        permission: "stock",
+        icon: FactCheckOutlined,
+        module: "stock",
+      },
+      {
+        href: "/operations",
+        key: "operations",
+        permission: "stock",
+        icon: LocalShippingOutlined,
+        module: "operations",
+      },
+      {
+        href: "/orders",
+        key: "orders",
+        permission: "stock",
+        icon: AddShoppingCartOutlined,
+      },
+      {
+        href: "/manufacturing",
+        key: "manufacturing",
+        permission: "manufacturing",
+        icon: FactoryOutlined,
+        module: "manufacturing",
       },
       {
         href: "/purchases",
         key: "purchases",
         permission: "stockInView",
         icon: LocalShippingOutlined,
+        module: "purchases",
       },
       {
         href: "/sales",
         key: "sales",
         permission: "stockOutView",
         icon: ShoppingCartOutlined,
+        module: "sales",
       },
       {
         href: "/payments",
         key: "payments",
         permission: "ledger",
         icon: PaymentsOutlined,
+        module: "payments",
+      },
+      {
+        href: "/payments/reconciliation",
+        key: "paymentReconciliation",
+        permission: "ledger",
+        icon: AccountBalanceOutlined,
       },
       {
         href: "/returns",
         key: "returns",
         permission: "ledger",
         icon: SwapHorizOutlined,
+        module: "sales",
       },
     ],
   },
@@ -185,10 +249,34 @@ const navigationSections: NavigationSection[] = [
         icon: SettingsOutlined,
       },
       {
+        href: "/setup",
+        key: "setup",
+        permission: "setup",
+        icon: SettingsOutlined,
+      },
+      {
         href: "/backup",
         key: "backup",
         permission: "backupExport",
         icon: BackupOutlined,
+      },
+      {
+        href: "/assistant-insights",
+        key: "assistantInsights",
+        permission: "admin",
+        icon: PsychologyAltOutlined,
+      },
+      {
+        href: "/subscription",
+        key: "subscription",
+        permission: "settings",
+        icon: AccountBalanceOutlined,
+      },
+      {
+        href: "/platform/tenants",
+        key: "platformTenants",
+        permission: "platformAdmin",
+        icon: AdminPanelSettingsOutlined,
       },
     ],
   },
@@ -201,6 +289,8 @@ type SidebarProps = {
   collapsed: boolean;
   onToggle: () => void;
   width: number;
+  isPlatformAdmin: boolean;
+  enabledModules: string[];
 };
 
 function matchesRoute(pathname: string, href: string) {
@@ -215,6 +305,8 @@ export function Sidebar({
   collapsed,
   onToggle,
   width,
+  isPlatformAdmin,
+  enabledModules,
 }: SidebarProps) {
   const pathname = usePathname();
   const { locale, messages } = useLocale();
@@ -227,12 +319,18 @@ export function Sidebar({
       navigationSections
         .map((section) => ({
           ...section,
-          items: section.items.filter((item) =>
-            hasPermission(permissions, item.permission as never),
-          ),
+          items: section.items.filter((item) => {
+            const permissionAllowed = item.key === "assistantInsights"
+              ? isAdminPermissions(permissions)
+              : item.key === "platformTenants"
+                ? isPlatformAdmin
+                : hasPermission(permissions, item.permission as never);
+            const moduleAllowed = !enabledModules.length || !item.module || enabledModules.includes(item.module);
+            return permissionAllowed && moduleAllowed;
+          }),
         }))
         .filter((section) => section.items.length > 0),
-    [permissions],
+    [enabledModules, isPlatformAdmin, permissions],
   );
 
   const activeHref = useMemo(
@@ -252,13 +350,23 @@ export function Sidebar({
     administration: messages.sidebar.admin,
   };
 
-  const collapseLabel = collapsed
+  sectionLabels.operations = messages.sidebar.operations;
+  sectionLabels.analysis = locale === "ar" ? "المتابعة والتحليل" : "Insights";
+
+  const legacyCollapseLabel = collapsed
     ? locale === "ar"
       ? "توسيع القائمة الجانبية"
       : "Expand sidebar"
     : locale === "ar"
       ? "طي القائمة الجانبية"
       : "Collapse sidebar";
+  const collapseLabel =
+    locale === "ar"
+      ? collapsed
+        ? "توسيع القائمة الجانبية"
+        : "طي القائمة الجانبية"
+      : legacyCollapseLabel;
+
   const CollapseIcon = collapsed
     ? locale === "ar"
       ? KeyboardDoubleArrowLeftRounded
@@ -273,7 +381,7 @@ export function Sidebar({
         height: "100%",
         minHeight: 0,
         bgcolor: "background.paper",
-        backgroundImage: "none",
+        backgroundImage: "var(--ds-gradient-panel)",
       }}
     >
       <Box
@@ -286,11 +394,7 @@ export function Sidebar({
           gap: isCollapsed ? 0.5 : 1,
           borderBottom: "1px solid",
           borderColor: "divider",
-          backgroundImage: `radial-gradient(
-            circle at 8% 0%,
-            color-mix(in srgb, var(--mui-palette-primary-main) 16%, transparent) 0%,
-            transparent 60%
-          )`,
+          backgroundImage: "var(--ds-gradient-panel)",
         }}
       >
         <Box
@@ -314,7 +418,7 @@ export function Sidebar({
               width: isCollapsed ? 30 : 32,
               height: isCollapsed ? 30 : 32,
               flexShrink: 0,
-              borderRadius: 1.5,
+              borderRadius: componentTokens.navigation.radius,
               color: "primary.contrastText",
               fontSize: 14,
               fontWeight: 900,
@@ -354,7 +458,7 @@ export function Sidebar({
               sx={{
                 width: isCollapsed ? 30 : 34,
                 height: isCollapsed ? 30 : 34,
-                borderRadius: 1.5,
+                borderRadius: componentTokens.navigation.radius,
                 border: "1px solid",
                 borderColor: "divider",
                 color: "text.secondary",
@@ -375,7 +479,7 @@ export function Sidebar({
                 display: { lg: "none" },
                 width: 34,
                 height: 34,
-                borderRadius: 1.5,
+                borderRadius: componentTokens.navigation.radius,
                 border: "1px solid",
                 borderColor: "divider",
                 "&:hover": { bgcolor: "action.hover" },
@@ -433,7 +537,7 @@ export function Sidebar({
                       mb: 0.25,
                       justifyContent: isCollapsed ? "center" : "flex-start",
                       px: isCollapsed ? 0.75 : 1.25,
-                      borderRadius: 1.25,
+                      borderRadius: componentTokens.navigation.radius,
                       color: active ? "primary.main" : "text.secondary",
                       transition: theme.transitions.create(
                         ["background-color", "color"],
@@ -525,7 +629,7 @@ export function Sidebar({
             borderInlineEnd: "1px solid",
             borderColor: "divider",
             bgcolor: "background.paper",
-            backgroundImage: "none",
+            backgroundImage: "var(--ds-gradient-panel)",
           },
         }}
       >
@@ -545,7 +649,7 @@ export function Sidebar({
             boxSizing: "border-box",
             borderRadius: 0,
             bgcolor: "background.paper",
-            backgroundImage: "none",
+            backgroundImage: "var(--ds-gradient-panel)",
           },
         }}
       >

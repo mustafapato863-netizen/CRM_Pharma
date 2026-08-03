@@ -33,6 +33,7 @@ export default async function ExpiryAlertsPage({
   if (!session?.user) redirect("/login");
   if (!hasPermission(session.user.permissions, "reports"))
     return <Unauthorized />;
+  const tenantId = session.user.tenantId;
 
   const search = getParam(resolvedSearchParams, "search");
   const windowParam = getParam(resolvedSearchParams, "window") as any;
@@ -62,6 +63,7 @@ export default async function ExpiryAlertsPage({
 
   const [products, expiryData, t] = await Promise.all([
     prisma.product.findMany({
+      where: { tenantId },
       select: { id: true, name: true, code: true },
       orderBy: [{ name: "asc" }],
     }),

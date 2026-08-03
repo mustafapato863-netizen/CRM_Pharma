@@ -1,78 +1,47 @@
-# Progress
+# سجل التنفيذ
 
-## 2026-08-01
+## 2026-08-02
+- تم اختيار مهارات التخطيط والتنفيذ والمراجعة.
+- تم فحص حالة Git واكتشاف تغييرات محلية سابقة يجب الحفاظ عليها.
+- تم إنشاء ملفات الخطة والنتائج والتقدم.
+- المرحلة الحالية: تدقيق نقاط الدمج.
+- تمت إضافة schema وmigration `20260802190607_assistant_knowledge` وتطبيقها على قاعدة البيانات المحلية.
+- تمت إضافة تسجيل الأسئلة، البحث الداخلي، إجراءات الأدمن، صفحة `/assistant-insights`، وترجمات الواجهة.
+- `npm run typecheck` و`npm run lint` نجحا.
+- محاولة build الأولى تجاوزت مهلة 180 ثانية بدون رسالة خطأ واضحة؛ تحتاج محاولة أطول للتحقق.
+- build نجح بعد مهلة 360 ثانية، وظهر route `/assistant-insights` ضمن routes المنتجة.
+- `npm run test:unit`: 3 files, 11 tests passed.
+- E2E باستخدام Microsoft Edge: smoke `5/5` وRTL `1/1` passed مع worker واحد.
+- `npx prisma validate` و`git diff --check` نجحا.
+- بعد تقييد client tracking على `LOCAL` فقط: `npm run typecheck` نجح، وESLint على الملفات الجديدة والمتأثرة نجح، وunit tests `11/11` نجحت.
+- full lint الأخير تجاوز المهلة بسبب بطء/ضغط البيئة، بينما كان قد نجح قبل التعديل الأمني الأخير؛ تم تشغيل lint المستهدف بعده بنجاح.
+- المرحلة الحالية: التنفيذ مكتمل، مع إبقاء ملف ZIP الموجود من المستخدم دون لمس.
+- تمت إضافة المرجع الإنجليزي الشامل `docs/multi-industry-saas-master-plan.md` وربطه من `README.md` ليكون مصدر الحقيقة للتحول متعدد الصناعات وSaaS.
+- تمت إضافة `docs/implementation-phases.md` كخطة تنفيذ مستقلة من Phase 0 إلى Phase 8، مع dependencies وdeliverables وtests وexit criteria وrelease gates.
 
-- Selected planning, architecture, and review skills.
-- Audited `package.json`, providers, middleware, Supabase utilities, MUI usage, and DataGrid usage.
-- Measured package usage across source files.
-- Ran `npm run lint` successfully.
-- Ran `npm run build` successfully and captured route bundle sizes.
-- Identified unused dependencies, duplicate authentication infrastructure, documentation drift, and missing tests.
-- Created persistent planning files.
-- Inspected authentication entry points, provider boundaries, CI/test directories, and all ExcelJS modules.
-- Confirmed empty test directories, absent CI workflows, and no React Query feature hooks.
+## Design System Implementation - 2026-08-03
+- تمت إعادة بناء طبقة التصميم باتجاه Modern Operational Intelligence: gradient mesh canvas، layered surfaces، hero workspaces، semantic colors، elevations، radii، motion، z-index، وcomponent tokens تحت `src/shared/theme/tokens`.
+- تم ربط MUI وchart theme والـ global CSS بالـ tokens الجديدة، مع دعم light/dark وRTL/LTR دون تغيير قواعد العمل.
+- تم تحسين الـ application shell والـ sidebar والـ navbar والـ assistant layering، بما في ذلك collapsed sidebar ومساحات المحتوى والـ Arabic geometry.
+- تم إضافة `AmbientPageCanvas` و`HeroInsightPanel` وتحسين `AppPageHeader` و`MetricCard` و`AppDataGrid`، وتركيب dashboard مرجعي بتدرج حديث وKPI hierarchy أوضح.
+- تم تشغيل `npm run lint` و`npm run typecheck` و`npm run test:unit` (20/20) و`npm run test:integration` (16/16) و`npm run build`، وPlaywright smoke/RTL (6/6) بنجاح.
+- بوابة الإصدار التطويرية أوضحت 3 متطلبات خارجية معلقة: restore drill evidence وsecurity review وload test؛ لا يتم اعتبارها ناجحة دون أدلة فعلية من بيئة release.
+## Application-wide UI Consistency Pass - 2026-08-03
+- Selected `planning-with-files`, `ui-design-system`, and `ui-ux-pro-max`.
+- Started audit of shared page primitives and authenticated routes.
+- Initial finding: the dashboard system is available, but page-level composition drift remains the main source of inconsistency.
+- Fixed the shared MUI radius-token bug: numeric radius values in `sx` were scaling by the theme radius and producing oversized capsules. Component radius tokens now use CSS pixel strings.
+- Added `WorkspaceSurface` for operational table/form surfaces, removed the nested clipped DataGrid shell, and aligned page headers/filter toolbars with the dashboard gradient surface language.
+- Repaired Arabic catalog labels that were stored as mojibake.
+- Captured representative Edge screenshots for products, batches, parties, catalog, purchases, and sales in English and Arabic; visual review confirmed corrected geometry and no clipped table surface.
+- Final verification passed: `npm run typecheck`, `npm run lint`, `npm run test:unit` (20/20), `npm run build`, and production Edge smoke/RTL (6/6).
 
-## Remaining
-
-- Planning artifacts remain complete; implementation follow-ups are tracked below.
-
-## Final Deliverable
-
-- Published `docs/01_PROJECT/TECH_STACK_OPTIMIZATION_EXECUTION_PLAN.md`.
-- Included atomic task IDs, allowed files, prerequisites, commands, acceptance criteria, rollback guidance, and a reusable smaller-model prompt.
-
-## Implementation Session
-
-- `OPT-00` completed: baseline saved at `docs/01_PROJECT/TECH_STACK_OPTIMIZATION_BASELINE.md`.
-- `npm run lint`: PASS.
-- `npm test`: confirmed the placeholder script before test infrastructure work.
-- No application source files or pre-existing UI changes were reverted.
-- `QA-01` completed: Vitest, Testing Library, Playwright configuration, smoke tests, and test scripts added.
-- `QA-02` completed: permission characterization tests added; 4 unit tests and 1 integration smoke test pass.
-- Playwright browser install remains unverified because the local TLS certificate rejected the browser download and no system Chrome/Edge was found.
-- `npm run lint`, `npm run typecheck`, `npm run test:unit`, and `npm run test:integration`: PASS after QA setup.
-- `AUTH-01` completed: permission types and checks consolidated in `src/lib/permissions.ts`.
-- `AUTH-01` validation: permission unit tests, typecheck, and lint PASS.
-- `AUTH-02` completed: middleware now uses NextAuth JWT only, all operational route prefixes are covered, and unused Supabase helper files/env entries were removed.
-- `AUTH-02` validation: unit tests, typecheck, lint, and production build PASS.
-- `DEP-01` completed: removed unused Zustand, Framer Motion, Supabase SDK/SSR, Auth Prisma adapter, and React Query; removed the global QueryProvider.
-- `DEP-01` validation: `npm ls --depth=0`, full test suite, typecheck, lint, and production build PASS.
-- `PERF-01` completed: ExcelJS is dynamically imported inside XLSX export functions.
-- `PERF-01` result: Products 635 -> 381 kB, Batches 637 -> 383 kB, Parties 633 -> 379 kB, Ledger 641 -> 387 kB, Reports 470 -> 216 kB first-load JS.
-- `PERF-01` validation: full test suite, typecheck, lint, and production build PASS.
-- `PERF-02` completed: bundle analyzer, cross-platform analyze script, route-size report, and budget check added.
-- `PERF-02` validation: analyzer generated `.next/analyze` reports; bundle budget, typecheck, and lint PASS.
-- `UI-01` completed: AppDataGrid is generic and MUI DataGrid decision recorded in ADR.
-- `UI-02A` partial: extracted `StockMetricCard` without changing the movement workspace contract; full large-file decomposition remains a controlled follow-up.
-- `VER-01` completed: aligned `eslint-config-next` to 15.5.19, added Node/npm runtime policy, and added dependency update rules.
-- `VER-01` validation: npm dependency tree, test suite, typecheck, and lint PASS.
-- `CI-01` completed: GitHub Actions quality and E2E workflows added with PostgreSQL service, Prisma migration setup, browser installation, and bundle budget enforcement.
-- `DOC-01` completed: dependency truth, package decisions, DataGrid ADR, runtime policy, and production deployment guidance aligned with the implemented stack.
-- Safe production dependency patches applied: Next 15.5.22, NextAuth 4.24.15, Prisma 7.9.1, and matching adapter/client packages. `npm audit --omit=dev` now reports 0 critical, 4 high, and 2 moderate transitive advisories.
-- `RELEASE-01` validation: lint, typecheck, unit/integration tests, production build, and bundle budget PASS. Local browser E2E remains blocked by the environment TLS certificate and missing installed browser; CI is configured to run it.
-- UI-02A remains partial and UI-02B/UI-02C are intentionally deferred maintenance work because the core stack goals are met and broad Client Component decomposition would add regression risk without a feature boundary.
-- `QA-03` completed: local PostgreSQL is reachable, Prisma reports all 3 migrations applied, `admin/admin123` was verified, and production-style Edge E2E passed 5 tests including login, invalid credentials, unauthenticated redirect, 20 protected/operation-entry routes, and Arabic RTL visual regression coverage.
-- `RTL-01` completed: added the real Stylis RTL cache for MUI, corrected the Drawer anchor behavior, and rebalanced the stock quick-entry controls so Arabic buttons and icons are not clipped at desktop widths.
-- `RTL-01` validation: typecheck, lint, production build, and the dedicated Arabic Playwright test passed; screenshots were reviewed for `/inventory/movements` and `/stock`.
-- E2E reliability follow-up completed: Playwright supports a configurable port and isolated `NEXT_DIST_DIR`, preventing a concurrently running Next dev server from corrupting production test artifacts; the full 5-test suite passed on Edge.
-- QA fixes applied: Playwright can use installed Edge locally, CI uses a production server after build, DataGrid omits `rowCount` for client pagination, and the official Prisma seed now hashes passwords with bcrypt to match authentication.
-
-## SEO Enhancement Session (2026-08-02)
-
-- Started a route-by-route bilingual SEO audit for Arabic and English.
-- Confirmed protected operational routes must remain noindex/nofollow.
-- Added a focused SEO plan to `task_plan.md` and recorded route metadata gaps in `findings.md`.
-- Existing login metadata was made static and stable for initial-head Lighthouse parsing; typecheck, lint, and isolated production build passed before this broader audit.
-- Added centralized locale-aware metadata with route canonical URLs, Open Graph, Twitter cards, and private-app robots policy.
-- Added page metadata coverage for all 28 `page.tsx` routes, including dynamic entity routes and redirect entry points.
-- Split `not-found` into a server metadata wrapper and client-rendered content.
-- Added `NEXT_PUBLIC_APP_URL` to `.env.example` for production canonical and social URLs.
-- Added Playwright SEO regression assertions for login, every protected route, and Arabic RTL metadata.
-- Final verification: `npm run test:unit` PASS (5 tests), `npm run test:integration` PASS (1 test), `npm run bundle:check` PASS, `npm run lint` PASS, `npm run typecheck` PASS, production build PASS, and Edge E2E PASS (6 tests).
-
-## RTL/LTR Regression Fix (2026-08-02)
-
-- Fixed English layout regression caused by stale RTL styles after switching language in the same session.
-- Locale changes now persist the cookie and reload the server layout so MUI direction/cache is rebuilt correctly.
-- Added browser assertions for English Drawer-left, Arabic Drawer-right, and Arabic-to-English language switching.
-- Verification: production build PASS, Edge E2E PASS (6 tests), lint PASS, typecheck PASS.
+## SaaS Subscription Pricing Experience - 2026-08-03
+- Added a browser-local demo pricing catalog with Basic, Familiar (recommended), and Premium plans.
+- Added monthly, quarterly, and yearly durations with configurable discount percentages and calculated totals.
+- Rebuilt `/subscription` with a responsive pricing comparison, plan selection preview, trial/status alerts, and usage limits.
+- Added platform-admin `Pricing Studio` to `/platform/tenants` for editing monthly prices and duration discounts, with reset/apply actions.
+- Preserved the existing server-side tenant plan/status controls; demo pricing remains local-only until a billing provider is connected.
+- Repaired Arabic subscription labels, platform breadcrumbs, usage labels, and RTL number direction.
+- Added unit coverage for quarterly discounts and safe discount clamping.
+- Verification passed: `npm run typecheck`, `npm run lint`, `npm run test:unit` (22/22), `npm run build`, and production Edge visual smoke for English/Arabic subscription and pricing-admin pages.

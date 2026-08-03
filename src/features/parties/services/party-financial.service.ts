@@ -1,6 +1,7 @@
 import type { LedgerEntryType, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { PartyBalanceType, PartyFinancialSummary } from "../types";
+import { requireTenantContext } from "@/lib/tenant-context";
 
 type PartyFinancialInput = {
   id: string;
@@ -50,11 +51,12 @@ function createSummary(openingBalance: number, entries: PartyFinancialEntry[]): 
 }
 
 export async function getPartyFinancialSummaries(partyInputs: PartyFinancialInput[]) {
+  const { tenantId } = await requireTenantContext();
   const partyIds = partyInputs.map((party) => party.id);
   if (!partyIds.length) return new Map<string, PartyFinancialSummary>();
 
   const entries = await prisma.ledgerEntry.findMany({
-    where: { partyId: { in: partyIds } },
+    where: { tenantId, partyId: { in: partyIds } },
     select: { partyId: true, type: true, amount: true, createdAt: true },
     orderBy: [{ createdAt: "asc" }],
   });
@@ -75,9 +77,10 @@ export async function getPartyFinancialSummaries(partyInputs: PartyFinancialInpu
 }
 
 export async function getPartyFinancialSnapshot(partyId: string, openingBalance: Prisma.Decimal | string | number) {
+  const { tenantId } = await requireTenantContext();
   const [entries, invoices] = await Promise.all([
     prisma.ledgerEntry.findMany({
-      where: { partyId },
+      where: { tenantId, partyId },
       include: {
         user: { select: { id: true, name: true, email: true } },
         party: { select: { id: true, name: true, type: true, code: true } },
@@ -85,7 +88,7 @@ export async function getPartyFinancialSnapshot(partyId: string, openingBalance:
       orderBy: [{ createdAt: "asc" }],
     }),
     prisma.invoice.findMany({
-      where: { partyId },
+      where: { tenantId, partyId },
       include: {
         createdBy: { select: { id: true, name: true, email: true } },
       },

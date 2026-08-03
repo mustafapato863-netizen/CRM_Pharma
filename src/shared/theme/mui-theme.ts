@@ -2,6 +2,13 @@ import { alpha, createTheme } from "@mui/material/styles";
 import type {} from "@mui/x-data-grid/themeAugmentation";
 
 import { sapphireClinicalColors } from "@/theme/sapphire-clinical-colors";
+import {
+  componentTokens,
+  elevationTokens,
+  motionTokens,
+  radiiTokens,
+  typographyTokens,
+} from "@/shared/theme/tokens";
 
 declare module "@mui/material/Card" {
   interface CardPropsVariantOverrides {
@@ -162,15 +169,13 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
     direction,
 
     shape: {
-      borderRadius: 6,
+      borderRadius: radiiTokens.md,
     },
 
     spacing: 8,
 
     typography: {
-      fontFamily: isRtl
-        ? '"Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif'
-        : 'var(--font-sans, "Inter"), "Segoe UI", Arial, sans-serif',
+      fontFamily: isRtl ? typographyTokens.arabic : typographyTokens.latin,
 
       h1: {
         fontSize: "1.75rem",
@@ -246,11 +251,14 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
           html: {
             minHeight: "100%",
             backgroundColor: "var(--mui-palette-background-default)",
+            backgroundImage: "var(--ds-gradient-ambient)",
           },
 
           body: {
             minHeight: "100%",
             backgroundColor: "var(--mui-palette-background-default)",
+            backgroundImage: "var(--ds-gradient-ambient)",
+            backgroundAttachment: "fixed",
             color: "var(--mui-palette-text-primary)",
             transition: "background-color 180ms ease, color 180ms ease",
           },
@@ -312,7 +320,15 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
               variant: "outlined",
             },
             style: {
-              borderRadius: 16,
+              borderRadius: radiiTokens.lg,
+              borderColor:
+                "color-mix(in srgb, var(--mui-palette-primary-main) 12%, var(--mui-palette-divider))",
+              backgroundColor:
+                "color-mix(in srgb, var(--mui-palette-background-paper) 90%, transparent)",
+              backgroundImage: "var(--ds-gradient-panel)",
+              backdropFilter: "blur(12px) saturate(116%)",
+              WebkitBackdropFilter: "blur(12px) saturate(116%)",
+              boxShadow: "var(--ds-elevation-raised)",
             },
           },
         ],
@@ -325,10 +341,9 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
 
         styleOverrides: {
           root: {
-            borderRadius: 16,
+            borderRadius: radiiTokens.lg,
             backgroundImage: "none",
-            transition:
-              "border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease",
+            transition: motionTokens.interactive,
           },
         },
 
@@ -342,11 +357,11 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
               borderColor:
                 "color-mix(in srgb, var(--mui-palette-primary-main) 14%, var(--mui-palette-divider))",
               backgroundColor:
-                "color-mix(in srgb, var(--mui-palette-background-paper) 92%, transparent)",
+                "color-mix(in srgb, var(--mui-palette-background-paper) 88%, transparent)",
+              backgroundImage: "var(--ds-gradient-panel)",
               backdropFilter: "blur(12px) saturate(120%)",
               WebkitBackdropFilter: "blur(12px) saturate(120%)",
-              boxShadow:
-                "0 12px 28px color-mix(in srgb, var(--mui-palette-primary-main) 6%, transparent)",
+              boxShadow: "var(--ds-elevation-raised)",
             },
           },
 
@@ -355,10 +370,10 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
               variant: "elevation",
             },
 
-            style: ({ theme }) => ({
+            style: {
               border: "none",
-              boxShadow: theme.shadows[2],
-            }),
+              boxShadow: elevationTokens.raised,
+            },
           },
 
           /*
@@ -373,27 +388,19 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
             style: {
               position: "relative",
               overflow: "hidden",
-              borderRadius: 16,
+              borderRadius: radiiTokens.xl,
               border: `1px solid ${alpha(colors.light.divider, 0.9)}`,
               backgroundColor: alpha(colors.light.background.paper, 0.82),
-              backgroundImage: `linear-gradient(
-                135deg,
-                ${alpha(colors.light.background.paper, 0.94)} 0%,
-                ${alpha(colors.light.background.subtle, 0.72)} 100%
-              )`,
+              backgroundImage: "var(--ds-gradient-panel)",
               backdropFilter: "blur(18px) saturate(130%)",
               WebkitBackdropFilter: "blur(18px) saturate(130%)",
-              boxShadow: `0 14px 34px ${alpha(colors.brand.primary.main, 0.08)}`,
+              boxShadow: "var(--ds-elevation-raised)",
 
               "[data-mui-color-scheme='dark'] &": {
                 borderColor: alpha(colors.brand.primary.light, 0.2),
                 backgroundColor: alpha(colors.dark.background.paper, 0.82),
-                backgroundImage: `linear-gradient(
-                  135deg,
-                  ${alpha(colors.dark.background.elevated, 0.86)} 0%,
-                  ${alpha(colors.dark.background.paper, 0.76)} 100%
-                )`,
-                boxShadow: `0 18px 42px ${alpha(colors.dark.background.default, 0.46)}`,
+                backgroundImage: "var(--ds-gradient-panel)",
+                boxShadow: "var(--ds-elevation-overlay)",
               },
 
               "&::before": {
@@ -401,11 +408,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
                 position: "absolute",
                 inset: 0,
                 pointerEvents: "none",
-                background: `linear-gradient(
-                  115deg,
-                  ${alpha(colors.light.background.paper, 0.38)} 0%,
-                  transparent 40%
-                )`,
+                background: "linear-gradient(115deg, rgba(255, 255, 255, 0.34) 0%, transparent 40%)",
                 opacity: 0.7,
               },
             },
@@ -416,10 +419,10 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
       MuiCardContent: {
         styleOverrides: {
           root: {
-            padding: 18,
+            padding: componentTokens.card.padding,
 
             "&:last-child": {
-              paddingBottom: 18,
+              paddingBottom: componentTokens.card.padding,
             },
           },
         },
@@ -428,7 +431,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
       MuiCardHeader: {
         styleOverrides: {
           root: {
-            padding: 20,
+            padding: componentTokens.card.padding,
             paddingBottom: 0,
           },
         },
@@ -441,8 +444,8 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
 
         styleOverrides: {
           root: {
-            minHeight: 34,
-            borderRadius: 10,
+            minHeight: componentTokens.button.height,
+            borderRadius: componentTokens.button.radius,
           },
         },
       },
@@ -450,7 +453,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
       MuiIconButton: {
         styleOverrides: {
           root: {
-            borderRadius: 999,
+            borderRadius: radiiTokens.pill,
           },
         },
       },
@@ -466,7 +469,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
-            borderRadius: 12,
+            borderRadius: componentTokens.input.radius,
             backgroundColor: "var(--mui-palette-background-paper)",
 
             "& .MuiOutlinedInput-notchedOutline": {
@@ -499,7 +502,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
         styleOverrides: {
           root: {
             fontWeight: 600,
-            borderRadius: 6,
+            borderRadius: radiiTokens.sm,
           },
 
           outlined: {
@@ -569,7 +572,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
         styleOverrides: {
           root: {
             minHeight: 40,
-            borderRadius: 10,
+            borderRadius: componentTokens.navigation.radius,
             marginBlock: 2,
             color: "var(--mui-palette-text-secondary)",
 
@@ -615,7 +618,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
       MuiMenu: {
         styleOverrides: {
           paper: {
-            borderRadius: 12,
+            borderRadius: radiiTokens.md,
             backgroundImage: "none",
             border: "1px solid var(--mui-palette-divider)",
           },
@@ -638,7 +641,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
 
         styleOverrides: {
           paper: {
-            borderRadius: 16,
+            borderRadius: radiiTokens.lg,
             backgroundImage: "none",
           },
         },
@@ -672,6 +675,32 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
         defaultProps: {
           arrow: true,
         },
+        styleOverrides: {
+          tooltip: {
+            borderRadius: radiiTokens.md,
+            padding: "8px 14px",
+            fontSize: "0.78rem",
+            fontWeight: 600,
+            letterSpacing: "0.015em",
+            backdropFilter: "blur(16px) saturate(140%)",
+            WebkitBackdropFilter: "blur(16px) saturate(140%)",
+            backgroundColor: "rgba(17, 26, 45, 0.92)",
+            color: "#F6F8FC",
+            boxShadow: "0 12px 32px rgba(10, 16, 32, 0.35)",
+            border: "1px solid rgba(91, 109, 255, 0.22)",
+            "[data-mui-color-scheme='light'] &": {
+              backgroundColor: "rgba(24, 34, 48, 0.94)",
+              color: "#FFFFFF",
+              borderColor: "rgba(57, 87, 255, 0.28)",
+            },
+          },
+          arrow: {
+            color: "rgba(17, 26, 45, 0.92)",
+            "[data-mui-color-scheme='light'] &": {
+              color: "rgba(24, 34, 48, 0.94)",
+            },
+          },
+        },
       },
 
       MuiSkeleton: {
@@ -688,14 +717,14 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
         styleOverrides: {
           root: {
             alignItems: "center",
-            borderRadius: 12,
+            borderRadius: radiiTokens.md,
           },
         },
       },
 
       /*
        * Standard MUI Table baseline.
-       * Operational pages remain solid, readable and low-decoration.
+       * Operational pages remain solid, readable and low-decoration with micro-animations.
        */
       MuiTableCell: {
         styleOverrides: {
@@ -746,11 +775,19 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
       MuiTableRow: {
         styleOverrides: {
           root: {
+            transition:
+              "background-color 180ms cubic-bezier(0.4, 0, 0.2, 1), transform 180ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 180ms ease",
+            "&:hover": {
+              backgroundColor: "var(--mui-palette-action-hover)",
+              transform: "translateY(-1px)",
+            },
+
             "&.Mui-selected": {
               backgroundColor: "var(--mui-palette-action-selected)",
 
               "&:hover": {
                 backgroundColor: "var(--mui-palette-action-selected)",
+                transform: "translateY(-1px)",
               },
             },
 
@@ -797,7 +834,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
         styleOverrides: {
           root: {
             border: 0,
-            borderRadius: 12,
+            borderRadius: radiiTokens.md,
             backgroundColor: "var(--mui-palette-background-paper)",
             color: "var(--mui-palette-text-primary)",
 

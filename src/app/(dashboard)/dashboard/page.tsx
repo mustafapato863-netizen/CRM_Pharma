@@ -36,11 +36,11 @@ import {
 
 import { PageShell } from "@/components/page-shell";
 import { ErrorState } from "@/components/error-state";
-import { EmptyState } from "@/shared/ui/empty-state";
 import { getDashboardStats } from "@/features/dashboard/services/dashboard.service";
 import { GettingStartedCard } from "@/features/dashboard/components/getting-started-card";
 import { translations, type Locale } from "@/shared/config/translations";
 import { createPageMetadata } from "@/shared/config/metadata";
+import { HeroInsightPanel } from "@/shared/ui/hero-insight-panel";
 
 export async function generateMetadata(): Promise<Metadata> {
   const cookieStore = await cookies();
@@ -80,6 +80,31 @@ function movementQuantityColor(type: string) {
   if (type === "STOCK_OUT" || type === "DAMAGED") return "error.main";
   if (type === "ADJUSTMENT") return "text.secondary";
   return "success.main";
+}
+
+function MetricSparkline({ toneVar, featured = false }: { toneVar: string; featured?: boolean }) {
+  return (
+    <Box
+      component="svg"
+      viewBox="0 0 128 30"
+      aria-hidden="true"
+      sx={{
+        display: "block",
+        width: { xs: 92, md: 116 },
+        height: 28,
+        overflow: "visible",
+        opacity: featured ? 0.72 : 0.9,
+      }}
+    >
+      <path
+        d="M1 24 C13 22 16 11 28 15 S42 26 53 18 S68 8 79 16 S94 25 105 14 S116 7 127 11"
+        fill="none"
+        stroke={featured ? "rgba(255,255,255,0.86)" : `var(${toneVar})`}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </Box>
+  );
 }
 
 export default async function DashboardPage() {
@@ -176,6 +201,12 @@ export default async function DashboardPage() {
           width: "100%",
           maxWidth: 1440,
           mx: "auto",
+          transform: { md: locale === "ar" ? "translateX(8px)" : "none" },
+          pt: {
+            xs: 0,
+            md: 2,
+            "@media (min-width: 1400px)": { pt: 0 },
+          },
           "&::before": {
             content: '\"\"',
             position: "absolute",
@@ -204,61 +235,60 @@ export default async function DashboardPage() {
           },
         }}
       >
-        <Stack spacing={{ xs: 2, md: 2.5 }}>
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={2}
-            sx={{
-              alignItems: { xs: "flex-start", sm: "center" },
-              justifyContent: "space-between",
-            }}
+        <Stack spacing={{ xs: 2, md: 2.75 }}>
+          <HeroInsightPanel
+            eyebrow={locale === "ar" ? "نظرة تشغيلية حديثة" : "Modern operations overview"}
+            title={t.title}
+            description={t.description}
+            direction={locale === "ar" ? "rtl" : "ltr"}
           >
-            <Stack spacing={0.5}>
-              <Typography
-                component="h1"
-                variant="h4"
-                sx={{
-                  fontSize: { xs: "1.75rem", md: "2rem" },
-                  fontWeight: 800,
-                  lineHeight: 1.15,
-                  letterSpacing: "-0.035em",
-                }}
-              >
-                {t.title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {t.description}
-              </Typography>
-            </Stack>
-
             <Chip
               icon={<CalendarMonthRounded fontSize="small" />}
               label={`${t.lastUpdated}: ${formatDate(stats.lastUpdatedAt, locale)}`}
-              variant="outlined"
               sx={{
-                height: 32,
-                fontWeight: 700,
-                borderColor: "divider",
-                bgcolor: "background.paper",
-                boxShadow:
-                  "0 4px 14px color-mix(in srgb, var(--mui-palette-text-primary) 4%, transparent)",
-                "& .MuiChip-icon": { color: "primary.main" },
+                height: 34,
+                fontWeight: 750,
+                color: "#FFFFFF",
+                borderColor: "rgba(255,255,255,0.38)",
+                backgroundColor: "rgba(255,255,255,0.12)",
+                "& .MuiChip-icon": { color: "inherit" },
               }}
             />
-          </Stack>
+          </HeroInsightPanel>
 
-          <GettingStartedCard locale={locale} />
+          {stats.totalProducts === 0 && stats.totalBatches === 0 ? (
+            <GettingStartedCard locale={locale} />
+          ) : null}
 
-          <Grid container spacing={{ xs: 1.5, md: 2 }}>
-            {metrics.map((metric) => {
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "repeat(2, minmax(0, 1fr))",
+                lg: "1.35fr repeat(3, minmax(0, 1fr))",
+              },
+              gap: { xs: 1.5, md: 2 },
+            }}
+          >
+            {metrics.map((metric, metricIndex) => {
               const MetricIcon = metric.icon;
               return (
-                <Grid key={metric.label} size={{ xs: 12, sm: 6, lg: 3 }}>
+                <Box
+                  key={metric.label}
+                  sx={{ minWidth: 0 }}
+                >
                   <Card
                     variant="glass"
                     sx={{
                       height: "100%",
-                      minHeight: 160,
+                      minHeight: 184,
+                      borderRadius: 2.5,
+                      backgroundImage:
+                        metricIndex === 0
+                          ? "var(--ds-gradient-hero)"
+                          : "var(--ds-gradient-panel)",
+                      color: metricIndex === 0 ? "#FFFFFF" : "text.primary",
                       transition:
                         "transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
                       "&:hover": {
@@ -272,17 +302,17 @@ export default async function DashboardPage() {
                       sx={{
                         position: "relative",
                         zIndex: 1,
-                        p: 2.25,
-                        "&:last-child": { pb: 2.25 },
+                        p: { xs: 1.75, md: 2 },
+                        "&:last-child": { pb: { xs: 1.75, md: 2 } },
                       }}
                     >
                       <Stack
-                        spacing={2.5}
-                        sx={{ minHeight: 112, justifyContent: "space-between" }}
+                        spacing={1.4}
+                        sx={{ minHeight: 144, justifyContent: "space-between" }}
                       >
                         <Stack
                           direction="row"
-                          spacing={2}
+                          spacing={1.25}
                           sx={{
                             alignItems: "flex-start",
                             justifyContent: "space-between",
@@ -291,12 +321,11 @@ export default async function DashboardPage() {
                           <Box>
                             <Typography
                               variant="caption"
-                              color="text.secondary"
+                              color={metricIndex === 0 ? "inherit" : "text.secondary"}
                               sx={{
                                 display: "block",
                                 fontWeight: 800,
-                                letterSpacing: "0.075em",
-                                textTransform: "uppercase",
+                                letterSpacing: locale === "en" ? "0.04em" : undefined,
                               }}
                             >
                               {metric.label}
@@ -304,10 +333,11 @@ export default async function DashboardPage() {
                             <Typography
                               variant="h4"
                               sx={{
-                                mt: 0.875,
+                                mt: 0.7,
                                 fontWeight: 800,
-                                lineHeight: 1,
+                                lineHeight: 1.05,
                                 letterSpacing: "-0.04em",
+                                fontSize: { xs: "1.8rem", md: "2rem" },
                               }}
                             >
                               {formatNumber(metric.value, locale)}
@@ -319,31 +349,70 @@ export default async function DashboardPage() {
                               width: 42,
                               height: 42,
                               borderRadius: 1.75,
-                              color: metric.tone,
-                              background: `linear-gradient(135deg, color-mix(in srgb, var(${metric.toneVar}) 26%, transparent), color-mix(in srgb, var(${metric.toneVar}) 10%, transparent))`,
+                              color: metricIndex === 0 ? "#FFFFFF" : metric.tone,
+                              background:
+                                metricIndex === 0
+                                  ? "rgba(255,255,255,0.14)"
+                                  : `linear-gradient(135deg, color-mix(in srgb, var(${metric.toneVar}) 26%, transparent), color-mix(in srgb, var(${metric.toneVar}) 10%, transparent))`,
                               border: `1px solid color-mix(in srgb, var(${metric.toneVar}) 26%, transparent)`,
-                              boxShadow: `0 10px 20px color-mix(in srgb, var(${metric.toneVar}) 16%, transparent)`,
+                              boxShadow:
+                                metricIndex === 0
+                                  ? "0 10px 20px rgba(4, 29, 112, 0.24)"
+                                  : `0 10px 20px color-mix(in srgb, var(${metric.toneVar}) 16%, transparent)`,
                             }}
                           >
                             <MetricIcon sx={{ fontSize: 21 }} />
                           </Avatar>
                         </Stack>
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          sx={{ lineHeight: 1.55 }}
-                        >
-                          {metric.description}
-                        </Typography>
+                        <Stack spacing={0.65}>
+                          <Typography
+                            variant="body2"
+                            color={metricIndex === 0 ? "inherit" : "text.secondary"}
+                            sx={{ lineHeight: 1.45, fontSize: { xs: 12, md: 13 } }}
+                          >
+                            {metric.description}
+                          </Typography>
+                          <Stack
+                            direction="row"
+                            sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}
+                          >
+                            <MetricSparkline toneVar={metric.toneVar} featured={metricIndex === 0} />
+                            <Button
+                              component={Link}
+                              href={metricIndex === 0 ? "/products" : metricIndex === 1 ? "/batches" : metricIndex === 2 ? "/expiry-alerts" : "/products"}
+                              size="small"
+                              variant="text"
+                              endIcon={actionArrow}
+                              sx={{
+                                minWidth: "auto",
+                                px: 0,
+                                fontSize: 11,
+                                fontWeight: 800,
+                                color: metricIndex === 0 ? "inherit" : metric.tone,
+                                "& .MuiButton-endIcon": { margin: 0 },
+                              }}
+                            >
+                              {t.viewAll}
+                            </Button>
+                          </Stack>
+                        </Stack>
                       </Stack>
                     </CardContent>
                   </Card>
-                </Grid>
+                </Box>
               );
             })}
 
-            <Grid size={{ xs: 12, lg: 7 }}>
-              <Card variant="glass" sx={{ height: "100%" }}>
+          </Box>
+
+          <Grid
+            container
+            spacing={{ xs: 1.5, md: 2 }}
+            sx={{ alignItems: "stretch" }}
+          >
+
+            <Grid size={{ xs: 12, lg: 6 }}>
+              <Card variant="glass" sx={{ height: "100%", minHeight: { xs: 216, md: 230 } }}>
                 <CardContent
                   sx={{
                     position: "relative",
@@ -352,7 +421,7 @@ export default async function DashboardPage() {
                     "&:last-child": { pb: { xs: 2, md: 2.5 } },
                   }}
                 >
-                  <Stack spacing={2.25}>
+                  <Stack spacing={1.5}>
                     <Stack
                       direction={{ xs: "column", sm: "row" }}
                       spacing={1}
@@ -450,7 +519,7 @@ export default async function DashboardPage() {
                     ) : (
                       <Box
                         sx={{
-                          minHeight: 148,
+                          minHeight: 112,
                           display: "grid",
                           placeItems: "center",
                           border: "1px dashed",
@@ -459,11 +528,15 @@ export default async function DashboardPage() {
                           bgcolor: "background.paper",
                         }}
                       >
-                        <EmptyState
-                          title={t.noExpiringSoon}
-                          description={t.expiringSoonDescription}
-                          icon={<ReportProblemRounded color="disabled" />}
-                        />
+                        <Stack spacing={0.75} sx={{ alignItems: "center", textAlign: "center" }}>
+                          <ReportProblemRounded sx={{ color: "text.disabled", fontSize: 28 }} />
+                          <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+                            {t.noExpiringSoon}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {t.expiringSoonDescription}
+                          </Typography>
+                        </Stack>
                       </Box>
                     )}
                   </Stack>
@@ -471,8 +544,8 @@ export default async function DashboardPage() {
               </Card>
             </Grid>
 
-            <Grid size={{ xs: 12, lg: 5 }}>
-              <Card variant="glass" sx={{ height: "100%" }}>
+            <Grid size={{ xs: 12, lg: 6 }}>
+              <Card variant="glass" sx={{ height: "100%", minHeight: { xs: 216, md: 230 } }}>
                 <CardContent
                   sx={{
                     position: "relative",
@@ -481,7 +554,7 @@ export default async function DashboardPage() {
                     "&:last-child": { pb: { xs: 2, md: 2.5 } },
                   }}
                 >
-                  <Stack spacing={2.25}>
+                  <Stack spacing={1.5}>
                     <Stack spacing={0.4}>
                       <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
                         {quickActionsTitle}
@@ -492,7 +565,7 @@ export default async function DashboardPage() {
                     </Stack>
                     <Grid container spacing={1}>
                       {actions.map(([label, href, ActionIcon]) => (
-                        <Grid key={href} size={{ xs: 12, sm: 6 }}>
+                        <Grid key={href} size={{ xs: 12, sm: 4 }}>
                           <Button
                             component={Link}
                             href={href}
@@ -533,12 +606,13 @@ export default async function DashboardPage() {
               </Card>
             </Grid>
 
-            <Grid size={{ xs: 12 }}>
+            <Grid size={{ xs: 12 }} sx={{ mt: { md: 1 } }}>
               <Card
                 variant="outlined"
                 sx={{
                   borderRadius: 2.25,
                   bgcolor: "background.paper",
+                  overflow: "hidden",
                   boxShadow:
                     "0 12px 30px color-mix(in srgb, var(--mui-palette-text-primary) 4%, transparent)",
                 }}
@@ -546,10 +620,10 @@ export default async function DashboardPage() {
                 <CardContent
                   sx={{
                     p: { xs: 2, md: 2.5 },
-                    "&:last-child": { pb: { xs: 2, md: 2.5 } },
+                    "&:last-child": { pb: { xs: 2, md: 3 } },
                   }}
                 >
-                  <Stack spacing={2.25}>
+                  <Stack spacing={1.5}>
                     <Stack
                       direction={{ xs: "column", sm: "row" }}
                       spacing={1}
@@ -592,7 +666,11 @@ export default async function DashboardPage() {
                       >
                         <Table
                           size="small"
-                          sx={{ minWidth: 900, whiteSpace: "nowrap" }}
+                          sx={{
+                            minWidth: 900,
+                            whiteSpace: "nowrap",
+                            "& .MuiTableCell-root": { py: 0.55, px: 1.25 },
+                          }}
                         >
                           <TableHead>
                             <TableRow>
