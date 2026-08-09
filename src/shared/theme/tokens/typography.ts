@@ -1,6 +1,6 @@
 export const typographyTokens = {
-  latin: '"IBM Plex Sans", "Segoe UI", sans-serif',
-  arabic: '"IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", sans-serif',
+  latin: '"Sora", "Segoe UI", sans-serif',
+  arabic: '"Sora", "Noto Sans Arabic", "Segoe UI", sans-serif',
   scale: {
     display: { size: "clamp(2.25rem, 4vw, 4rem)", lineHeight: 1.05, weight: 800 },
     pageTitle: { size: "clamp(1.75rem, 2.6vw, 2.5rem)", lineHeight: 1.12, weight: 800 },

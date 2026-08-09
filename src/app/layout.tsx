@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
   description: siteDescription,
   keywords: siteKeywords,
-  creator: "ZGen",
+  creator: "ZainX",
   alternates: {
     canonical: "/",
   },

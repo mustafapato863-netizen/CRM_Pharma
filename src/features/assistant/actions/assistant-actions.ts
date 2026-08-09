@@ -135,7 +135,10 @@ export async function askAssistantAction(
         body: JSON.stringify({
           model: "gpt-4o-mini",
           messages: [
-            { role: "system", content: ASSISTANT_SYSTEM_PROMPT },
+            {
+              role: "system",
+              content: `${ASSISTANT_SYSTEM_PROMPT}\nCURRENT PAGE: ${context.pagePath ?? "/dashboard"}`,
+            },
             ...history.map((message) => ({
               role: message.sender === "user" ? "user" : "assistant",
               content: message.text,
@@ -166,7 +169,7 @@ export async function askAssistantAction(
         contents: [
           {
             parts: [
-              { text: ASSISTANT_SYSTEM_PROMPT },
+              { text: `${ASSISTANT_SYSTEM_PROMPT}\nCURRENT PAGE: ${context.pagePath ?? "/dashboard"}` },
               {
                 text: `Previous conversation history:\n${history
                   .map((message) => `${message.sender}: ${message.text}`)

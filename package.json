@@ -1,7 +1,7 @@
 {
   "name": "pharmacy-crm",
   "version": "1.0.0",
-  "description": "ZGen multi-industry business platform for inventory and operations.",
+  "description": "ZainX multi-industry business operating system for inventory and operations.",
   "directories": {
     "doc": "docs",
     "test": "tests"

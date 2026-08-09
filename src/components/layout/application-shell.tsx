@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Box } from "@mui/material";
+import { usePathname } from "next/navigation";
 import type { PermissionMap } from "@/lib/permissions";
 import { Navbar } from "./navbar";
 import { Sidebar } from "./sidebar";
@@ -42,10 +43,26 @@ export function ApplicationShell({
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const { locale, messages } = useLocale();
+  const pathname = usePathname();
+  const previousPathname = useRef(pathname);
 
   useEffect(() => {
     setSidebarCollapsed(window.localStorage.getItem("pharmacy-crm:sidebar-collapsed") === "true");
   }, []);
+
+  useEffect(() => {
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+
+    const focusMainContent = () => {
+      const main = document.getElementById("main-content");
+      if (!main) return;
+      main.focus({ preventScroll: true });
+    };
+
+    const frame = window.requestAnimationFrame(focusMainContent);
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
 
 
   const handleSidebarToggle = () => {

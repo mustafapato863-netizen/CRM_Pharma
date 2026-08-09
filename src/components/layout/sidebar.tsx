@@ -386,7 +386,7 @@ export function Sidebar({
         width: "100%",
         overflowX: "hidden",
         bgcolor: "background.paper",
-        backgroundImage: "var(--ds-gradient-panel)",
+        backgroundImage: "none",
       }}
     >
       <Box
@@ -403,7 +403,7 @@ export function Sidebar({
           gap: isCollapsed ? 0.5 : 1,
           borderBottom: "1px solid",
           borderColor: "divider",
-          backgroundImage: "var(--ds-gradient-panel)",
+          backgroundImage: "none",
         }}
       >
         <Box
@@ -615,7 +615,7 @@ export function Sidebar({
             borderInlineEnd: "1px solid",
             borderColor: "divider",
             bgcolor: "background.paper",
-            backgroundImage: "var(--ds-gradient-panel)",
+            backgroundImage: "none",
           },
         }}
       >
@@ -637,7 +637,7 @@ export function Sidebar({
             boxSizing: "border-box",
             borderRadius: 0,
             bgcolor: "background.paper",
-            backgroundImage: "var(--ds-gradient-panel)",
+            backgroundImage: "none",
           },
         }}
       >

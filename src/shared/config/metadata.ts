@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { sapphireClinicalColors } from "@/theme/sapphire-clinical-colors";
 
-export const siteName = "ZGen";
+export const siteName = "ZainX";
 export const siteDescription =
-  "A multi-industry business platform for inventory, operations, sales, manufacturing, and distribution.";
+  "Smarter business. One system. A unified multi-industry operating platform for inventory, operations, sales, manufacturing, and distribution.";
 export const siteKeywords = [
-  "ZGen",
+  "ZainX",
+  "smarter business one system",
   "multi-industry business platform",
   "inventory management",
   "pharmacy software",

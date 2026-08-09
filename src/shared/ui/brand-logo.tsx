@@ -14,14 +14,14 @@ type BrandLogoProps = {
 
 const assets = {
   lockup: {
-    src: "/brand/zgen-user-lockup.png",
-    width: 968,
-    height: 395,
+    src: "/brand/zainx-lockup.png",
+    width: 900,
+    height: 179,
   },
   mark: {
-    src: "/brand/zgen-user-mark.png",
-    width: 459,
-    height: 395,
+    src: "/brand/zainx-mark.png",
+    width: 512,
+    height: 371,
   },
 } as const;
 
@@ -29,7 +29,7 @@ export function BrandLogo({
   variant = "lockup",
   width,
   height,
-  alt = "ZGen multi-industry business platform",
+  alt = "ZainX — smarter business. One system.",
   priority = false,
 }: BrandLogoProps) {
   const asset = assets[variant];
@@ -46,12 +46,9 @@ export function BrandLogo({
         height: height ?? asset.height,
         boxSizing: "border-box",
         overflow: "hidden",
-        borderRadius: variant === "lockup" ? 1.5 : 1,
+        borderRadius: 0,
         backgroundColor: "transparent",
-        boxShadow:
-          variant === "lockup"
-            ? `0 8px 22px color-mix(in srgb, ${sapphireClinicalColors.brand.primary.main} 16%, transparent)`
-            : "none",
+        boxShadow: "none",
       }}
     >
       <Image
@@ -62,6 +59,53 @@ export function BrandLogo({
         sizes={variant === "lockup" ? "(max-width: 600px) 220px, 320px" : "48px"}
         style={{ objectFit: "contain", display: "block" }}
       />
+      {variant === "lockup" ? (
+        <Box
+          component="span"
+          aria-hidden="true"
+          className="zainx-dark-lockup"
+          sx={{
+            position: "absolute",
+            inset: 0,
+            display: "none",
+            alignItems: "center",
+            gap: 1.25,
+            px: 0.5,
+            color: "#F8FAFC",
+            zIndex: 1,
+            backgroundColor: "#0D1B3D",
+            fontFamily: '"Sora", "Segoe UI", sans-serif',
+            fontSize: "clamp(1.05rem, 2.5vw, 1.45rem)",
+            fontWeight: 700,
+            letterSpacing: "-0.055em",
+            lineHeight: 1,
+            whiteSpace: "nowrap",
+            "[data-mui-color-scheme='dark'] &": { display: "flex" },
+          }}
+        >
+          <Box
+            component="span"
+            sx={{
+              position: "relative",
+              flex: "0 0 auto",
+              width: "25%",
+              maxWidth: 52,
+              aspectRatio: "512 / 371",
+            }}
+          >
+            <Image
+              src={assets.mark.src}
+              alt=""
+              fill
+              sizes="52px"
+              style={{ objectFit: "contain" }}
+            />
+          </Box>
+          <Box component="span">
+            Zain<span style={{ color: "#00E0C6" }}>X</span>
+          </Box>
+        </Box>
+      ) : null}
     </Box>
   );
 }

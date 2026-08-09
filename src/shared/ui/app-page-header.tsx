@@ -9,7 +9,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { componentTokens, designGradients } from "@/shared/theme/tokens";
+import { componentTokens } from "@/shared/theme/tokens";
 
 export function AppPageHeader({
   title,
@@ -31,11 +31,10 @@ export function AppPageHeader({
         borderRadius: componentTokens.card.radius,
         borderColor:
           "color-mix(in srgb, var(--mui-palette-primary-main) 16%, var(--mui-palette-divider))",
-        bgcolor:
-          "color-mix(in srgb, var(--mui-palette-background-paper) 82%, transparent)",
-        backgroundImage: designGradients.panelCssVariable,
-        backdropFilter: "blur(16px) saturate(126%)",
-        WebkitBackdropFilter: "blur(16px) saturate(126%)",
+        bgcolor: "background.paper",
+        backgroundImage: "none",
+        backdropFilter: "none",
+        WebkitBackdropFilter: "none",
         boxShadow: "var(--ds-elevation-raised)",
         position: "relative",
         overflow: "hidden",

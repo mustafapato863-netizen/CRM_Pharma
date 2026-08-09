@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Paper, Stack, Typography } from "@mui/material";
-import { componentTokens, designGradients } from "@/shared/theme/tokens";
+import { componentTokens } from "@/shared/theme/tokens";
 
 export function FilterToolbar({
   title,
@@ -21,11 +21,10 @@ export function FilterToolbar({
         borderRadius: componentTokens.card.radius,
         borderColor:
           "color-mix(in srgb, var(--mui-palette-primary-main) 12%, var(--mui-palette-divider))",
-        bgcolor:
-          "color-mix(in srgb, var(--mui-palette-background-paper) 90%, transparent)",
-        backgroundImage: designGradients.panelCssVariable,
-        backdropFilter: "blur(12px) saturate(116%)",
-        WebkitBackdropFilter: "blur(12px) saturate(116%)",
+        bgcolor: "background.paper",
+        backgroundImage: "none",
+        backdropFilter: "none",
+        WebkitBackdropFilter: "none",
         boxShadow: "var(--ds-elevation-raised)",
       }}
     >

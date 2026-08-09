@@ -1,8 +1,8 @@
 export const radiiTokens = {
   none: 0,
-  sm: 8,
-  md: 12,
-  lg: 18,
-  xl: 24,
+  sm: 6,
+  md: 10,
+  lg: 16,
+  xl: 20,
   pill: 999,
 } as const;

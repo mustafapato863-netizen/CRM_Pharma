@@ -1,12 +1,12 @@
 {
-  "name": "ZGen",
-  "short_name": "ZGen",
-  "description": "A multi-industry business platform for inventory, operations, sales, manufacturing, and distribution.",
+  "name": "ZainX",
+  "short_name": "ZainX",
+  "description": "Smarter business. One system. A unified multi-industry operating platform.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#2563EB",
+  "background_color": "#F5F8FC",
+  "theme_color": "#0A0F23",
   "orientation": "portrait-primary",
   "categories": ["business", "productivity", "medical", "food", "shopping"],
   "icons": [

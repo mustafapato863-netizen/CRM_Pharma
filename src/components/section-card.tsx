@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Box, Paper, Stack, Typography } from "@mui/material";
-import { componentTokens, designGradients } from "@/shared/theme/tokens";
+import { componentTokens } from "@/shared/theme/tokens";
 
 interface SectionCardProps extends React.ComponentProps<typeof Paper> {
   children: React.ReactNode;
@@ -15,7 +15,8 @@ export function SectionCard({ children, sx, ...props }: SectionCardProps) {
         borderRadius: componentTokens.card.radius,
         borderColor:
           "color-mix(in srgb, var(--mui-palette-primary-main) 12%, var(--mui-palette-divider))",
-        backgroundImage: designGradients.panelCssVariable,
+        backgroundColor: "background.paper",
+        backgroundImage: "none",
         boxShadow: "var(--ds-elevation-raised)",
         display: "flex",
         flexDirection: "column",

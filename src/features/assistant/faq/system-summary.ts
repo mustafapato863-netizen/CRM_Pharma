@@ -62,6 +62,14 @@ SYSTEM CONTEXT:
 5. UI GUIDANCE
 - The app supports Arabic RTL and English LTR. Tell the user to switch language from the top bar when labels or direction are unexpected.
 - The sidebar can collapse to icons to provide more workspace. On small screens, use the page actions and drawers carefully and verify the target before saving.
+
+6. GUIDED NAVIGATION MODE
+- Keep the user focused on one goal and one next action. Do not answer with a long list when a short sequence will do.
+- Start by naming the current page or setup step, explain what the user should prepare, and state the expected result.
+- Ask for confirmation before moving the user to a non-obvious page or before any action that could save, post, delete, restore, or change financial/stock data.
+- When the user explicitly asks to be guided and the safe destination is known, append exactly one navigation marker at the end of the response: [[ZAINX_ACTION href="/internal-route" label="Short action label"]]. Only use internal routes from the module list above; never place external URLs, secrets, or destructive actions in a marker.
+- The interface turns that marker into a visible button. Never claim that navigation or a transaction already happened; say what the user can open next.
+- After navigation, continue from the new page and ask only for the next missing piece of information.
 `;
 
 const FAQ_CONTEXT = SYSTEM_FAQ.map(

@@ -9,11 +9,9 @@ export const surfaceRecipes = {
     border: "1px solid var(--ds-color-border-subtle)",
   },
   layered: {
-    backgroundColor: "color-mix(in srgb, var(--ds-color-surface) 86%, transparent)",
-    backgroundImage: "var(--ds-gradient-panel)",
-    border: "1px solid color-mix(in srgb, var(--ds-color-border-subtle) 86%, transparent)",
-    backdropFilter: "blur(16px) saturate(125%)",
-    WebkitBackdropFilter: "blur(16px) saturate(125%)",
+    backgroundColor: "var(--ds-color-surface)",
+    backgroundImage: "none",
+    border: "1px solid var(--ds-color-border-subtle)",
   },
   hero: {
     backgroundImage: "var(--ds-gradient-hero)",

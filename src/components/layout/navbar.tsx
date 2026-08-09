@@ -42,7 +42,7 @@ import { signOut } from "next-auth/react";
 import { LanguageSwitcher } from "./language-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { useLocale } from "@/shared/hooks/use-locale";
-import { componentTokens, designGradients } from "@/shared/theme/tokens";
+import { componentTokens } from "@/shared/theme/tokens";
 import { app } from "@/shared/constants/app";
 import { BrandLogo } from "@/shared/ui/brand-logo";
 
@@ -170,10 +170,10 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
         top: 0,
         zIndex: (muiTheme) => muiTheme.zIndex.drawer + 1,
         color: "text.primary",
-        bgcolor: "color-mix(in srgb, var(--mui-palette-background-paper) 86%, transparent)",
-        backgroundImage: designGradients.panelCssVariable,
-        backdropFilter: "blur(14px) saturate(125%)",
-        WebkitBackdropFilter: "blur(14px) saturate(125%)",
+        bgcolor: "background.paper",
+        backgroundImage: "none",
+        backdropFilter: "none",
+        WebkitBackdropFilter: "none",
         borderRadius: 0,
         borderBottom: "1px solid",
         borderColor: "divider",
@@ -351,7 +351,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
                 fontSize: 13,
                 fontWeight: 800,
                 color: "primary.contrastText",
-                background: designGradients.heroPrimary,
+                background: "var(--ds-color-brand-gradient)",
                 boxShadow: "var(--ds-elevation-raised)",
               }}
             >
@@ -423,7 +423,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
               borderColor: "divider",
               borderRadius: componentTokens.card.radius,
               bgcolor: "background.paper",
-              backgroundImage: designGradients.panelCssVariable,
+              backgroundImage: "none",
               boxShadow: "var(--ds-elevation-overlay)",
             },
           },
@@ -481,8 +481,8 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
           "& .MuiDialog-paper": {
             borderRadius: componentTokens.hero.radius,
             bgcolor: "background.paper",
-            backgroundImage: designGradients.panelCssVariable,
-            backdropFilter: "blur(12px)",
+            backgroundImage: "none",
+            backdropFilter: "none",
             border: "1px solid",
             borderColor: "divider",
             maxHeight: "calc(100vh - 120px)",

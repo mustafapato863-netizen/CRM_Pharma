@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Stock Out | ZGen",
+  title: "Stock Out | ZainX",
   description: "Record outgoing inventory and stock issue operations.",
   alternates: { canonical: "/stock?mode=out" },
   robots: { index: false, follow: false },

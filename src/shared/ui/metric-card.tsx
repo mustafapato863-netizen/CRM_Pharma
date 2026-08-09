@@ -44,7 +44,8 @@ export function MetricCard({
         height: "100%",
         minHeight: emphasis === "featured" ? 184 : 152,
         borderRadius: emphasis === "featured" ? componentTokens.hero.radius : componentTokens.card.radius,
-        backgroundImage: emphasis === "featured" ? designGradients.heroMint : "var(--ds-gradient-panel)",
+        backgroundImage: emphasis === "featured" ? designGradients.heroMint : "none",
+        backgroundColor: "background.paper",
         transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
         boxShadow: "var(--ds-elevation-raised)",
         "&:hover": {

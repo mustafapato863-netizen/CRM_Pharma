@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Paper, Stack, Typography } from "@mui/material";
-import { componentTokens, designGradients } from "@/shared/theme/tokens";
+import { componentTokens } from "@/shared/theme/tokens";
 
 type WorkspaceSurfaceProps = {
   children: ReactNode;
@@ -31,11 +31,10 @@ export function WorkspaceSurface({
         borderRadius: componentTokens.card.radius,
         borderColor:
           "color-mix(in srgb, var(--mui-palette-primary-main) 12%, var(--mui-palette-divider))",
-        bgcolor:
-          "color-mix(in srgb, var(--mui-palette-background-paper) 90%, transparent)",
-        backgroundImage: designGradients.panelCssVariable,
-        backdropFilter: "blur(14px) saturate(118%)",
-        WebkitBackdropFilter: "blur(14px) saturate(118%)",
+        bgcolor: "background.paper",
+        backgroundImage: "none",
+        backdropFilter: "none",
+        WebkitBackdropFilter: "none",
         boxShadow: "var(--ds-elevation-raised)",
       }}
     >

@@ -22,6 +22,7 @@ import {
   Typography,
 } from "@mui/material";
 import {
+  ArrowForwardRounded,
   ChatRounded,
   CloseRounded,
   SendRounded,
@@ -38,7 +39,7 @@ import {
 } from "../actions/assistant-actions";
 import { trackAssistantQuestionAction } from "../actions/assistant-tracking-actions";
 import { useLocale } from "next-intl";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { componentTokens, designGradients, zIndexTokens } from "@/shared/theme/tokens";
 
 type Message = {
@@ -46,6 +47,15 @@ type Message = {
   sender: "user" | "bot";
   text: string;
   timestamp: Date;
+  action?: {
+    href: string;
+    label: string;
+  };
+};
+
+type AssistantAction = {
+  href: string;
+  label: string;
 };
 
 type AIAssistantWidgetProps = {
@@ -55,6 +65,7 @@ type AIAssistantWidgetProps = {
 export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
   const isAr = locale === "ar";
   
   // Drawer/Chat Window visibility
@@ -124,6 +135,33 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    const handleGuidedRequest = (event: Event) => {
+      const detail = (event as CustomEvent<{ prompt?: string; href?: string; label?: string }>).detail;
+      const prompt = detail?.prompt;
+      const href = detail?.href;
+      if (!prompt || !href || !href.startsWith("/")) return;
+
+      setIsOpen(true);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `guide-${Date.now()}`,
+          sender: "bot",
+          text: prompt,
+          timestamp: new Date(),
+          action: {
+            href,
+            label: detail.label ?? (isAr ? "فتح الشاشة المناسبة" : "Open the right screen"),
+          },
+        },
+      ]);
+    };
+
+    window.addEventListener("zainx:open-assistant", handleGuidedRequest);
+    return () => window.removeEventListener("zainx:open-assistant", handleGuidedRequest);
+  }, [isAr]);
+
   // Handle FAQ Quick Button Click (Zero latency answer)
   const handleFAQClick = (item: FAQItem) => {
     void trackAssistantQuestionAction({
@@ -163,6 +201,19 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
       (isAr ? "تعذر إكمال طلب المساعد." : "The assistant could not complete that request.");
   };
 
+  const extractAction = (text: string): { text: string; action?: AssistantAction } => {
+    const match = text.match(/\[\[ZAINX_ACTION\s+href="(\/[^"]*)"\s+label="([^"]+)"\]\]/);
+    if (!match) return { text };
+
+    const href = match[1];
+    if (!href.startsWith("/")) return { text: text.replace(match[0], "").trim() };
+
+    return {
+      text: text.replace(match[0], "").trim(),
+      action: { href, label: match[2] },
+    };
+  };
+
   // Handle Send Message
   const handleSend = async () => {
     const text = inputText.trim();
@@ -199,12 +250,14 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
     setIsLoading(true);
 
     const botResponseText = await callAI(text, messages);
+    const parsedResponse = extractAction(botResponseText);
     
     const botMsg: Message = {
       id: `bot-${Date.now()}`,
       sender: "bot",
-      text: botResponseText,
+      text: parsedResponse.text,
       timestamp: new Date(),
+      action: parsedResponse.action,
     };
 
     setMessages((prev) => [...prev, botMsg]);
@@ -378,6 +431,24 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
                     >
                       {msg.text}
                     </Typography>
+                    {msg.action ? (
+                      <Button
+                        type="button"
+                        variant={msg.sender === "user" ? "outlined" : "contained"}
+                        size="small"
+                        onClick={() => router.push(msg.action!.href)}
+                        endIcon={<ArrowForwardRounded sx={{ transform: isAr ? "scaleX(-1)" : undefined }} />}
+                        sx={{
+                          mt: 1.25,
+                          minHeight: 40,
+                          fontWeight: 800,
+                          color: msg.sender === "user" ? "inherit" : "primary.contrastText",
+                          bgcolor: msg.sender === "user" ? "transparent" : "primary.main",
+                        }}
+                      >
+                        {msg.action.label}
+                      </Button>
+                    ) : null}
                   </CardContent>
                 </Card>
                 <Typography

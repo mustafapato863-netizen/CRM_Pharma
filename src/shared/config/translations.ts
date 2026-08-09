@@ -4,7 +4,7 @@ export const translations: Record<Locale, Record<string, any>> = {
   en: {
     language: { en: "English", ar: "Arabic", switchTo: "Switch language" },
     common: {
-      appName: "ZGen",
+      appName: "ZainX",
       version: "v1.0",
       navigation: "Navigation",
       copyright: "© 2026 Pharmacy CRM · v1.0",
@@ -44,7 +44,7 @@ export const translations: Record<Locale, Record<string, any>> = {
       system: "System default",
     },
     login: {
-      title: "ZGen",
+      title: "ZainX",
       subtitle: "Multi-Industry Business Platform",
       username: "Username",
       password: "Password",
@@ -55,8 +55,8 @@ export const translations: Record<Locale, Record<string, any>> = {
       welcomeBack: "Welcome back.",
       version: "Version 1.0",
       placeholderUsername: "owner",
-      brandTitle: "ZGen Multi-Industry Platform",
-      brandSubtitle: "One operating core for seven industries",
+      brandTitle: "ZainX Multi-Industry Platform",
+      brandSubtitle: "Smarter business. One system.",
       brandDescription:
         "A clear, secure workspace for pharmacy, manufacturing, wholesale, retail, restaurants, and general business.",
       featureSecure: "Secure access",
