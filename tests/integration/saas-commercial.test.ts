@@ -24,7 +24,7 @@ describe("SaaS commercial controls", () => {
     await prisma.tenant.create({ data: { id: tenantId, legalName: "SaaS Test", displayName: "SaaS Test", slug: `saas-${tenantId.slice(0, 8)}` } });
     await prisma.user.create({ data: { id: userId, name: "SaaS Owner", email: `saas-owner-${userId}@test.local`, passwordHash: "test", permissions: { settings: true, stock: true } } });
     await prisma.user.create({ data: { id: platformUserId, name: "Platform Admin", email: `platform-${platformUserId}@test.local`, passwordHash: "test", permissions: {}, isPlatformAdmin: true } });
-    await prisma.tenantMembership.create({ data: { tenantId, userId, role: "OWNER", status: "ACTIVE", isDefault: true } });
+    await prisma.tenantMembership.create({ data: { tenantId, userId, role: "OWNER", roleTemplateKey: "common.owner", permissions: { settings: true, stock: true, backupExport: true }, dataScope: "TENANT", status: "ACTIVE", isDefault: true } });
   });
 
   afterAll(async () => {

@@ -48,7 +48,13 @@ import {
 
 import { EmptyState } from "@/components/empty-state";
 import { showError, showSuccess } from "@/shared/lib/toast";
-import type { PermissionMap } from "@/lib/permissions";
+import { permissionKeys, type PermissionMap } from "@/lib/permissions";
+import {
+  defaultIndustryRoleTemplate,
+  type AccessScopeKey,
+  type IndustryProfileKey,
+} from "@/shared/security/industry-role-templates";
+import { IndustryRoleSelector } from "./industry-role-selector";
 import {
   createUserAction,
   deactivateUserAction,
@@ -67,31 +73,15 @@ type UserRow = {
   activity: string;
   sessionCount: number;
   roleLabel: string;
+  membershipRole: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
+  roleTemplateKey: string;
+  dataScope: AccessScopeKey;
+  branchId: string | null;
 };
 
 type UserFormMode = "create" | "edit" | "reset-password";
 
-const allPermissions = [
-  "dashboard",
-  "products",
-  "batchView",
-  "batchCreate",
-  "batchEdit",
-  "batchDelete",
-  "parties",
-  "partiesExport",
-  "stockInView",
-  "stockInCreate",
-  "stockOutView",
-  "stockOutCreate",
-  "stock",
-  "ledger",
-  "reports",
-  "expiryAlerts",
-  "users",
-  "settings",
-  "backupExport",
-] as const;
+const allPermissions = permissionKeys;
 
 function permissionSummary(
   permissions: PermissionMap,
@@ -105,7 +95,15 @@ function permissionSummary(
   };
 }
 
-export function UsersPageClient({ users }: { users: UserRow[] }) {
+export function UsersPageClient({
+  users,
+  industryProfile,
+  branches,
+}: {
+  users: UserRow[];
+  industryProfile: IndustryProfileKey;
+  branches: Array<{ id: string; code: string; name: string }>;
+}) {
   const messages = useMessages() as Record<string, any>;
   const userText = useMemo(
     () => (messages.users ?? {}) as Record<string, string>,
@@ -140,17 +138,35 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
     () => ({
       dashboard: t("permissionDashboard"),
       products: t("permissionProducts"),
+      productsCreate: currentLocale === "ar" ? "إنشاء أصناف" : "Create products",
+      productsEdit: currentLocale === "ar" ? "تعديل الأصناف" : "Edit products",
+      productsDelete: currentLocale === "ar" ? "حذف الأصناف" : "Delete products",
       batchView: t("permissionBatchView"),
       batchCreate: t("permissionBatchCreate"),
       batchEdit: t("permissionBatchEdit"),
       batchDelete: t("permissionBatchDelete"),
       parties: t("permissionParties"),
+      partiesCreate: currentLocale === "ar" ? "إنشاء أطراف" : "Create parties",
+      partiesEdit: currentLocale === "ar" ? "تعديل الأطراف" : "Edit parties",
+      partiesDelete: currentLocale === "ar" ? "حذف الأطراف" : "Delete parties",
+      partiesFinancials: currentLocale === "ar" ? "بيانات الأطراف المالية" : "Party financials",
+      partiesStatement: currentLocale === "ar" ? "كشوف حساب الأطراف" : "Party statements",
       partiesExport: t("permissionPartiesExport"),
+      partiesPrint: currentLocale === "ar" ? "طباعة كشوف الأطراف" : "Print party statements",
       stockInView: t("permissionStockInView"),
       stockInCreate: t("permissionStockInCreate"),
       stockOutView: t("permissionStockOutView"),
       stockOutCreate: t("permissionStockOutCreate"),
+      stockTransferCreate: currentLocale === "ar" ? "تحويل المخزون" : "Transfer stock",
+      stockAdjustCreate: currentLocale === "ar" ? "إنشاء تسوية مخزون" : "Create stock adjustments",
+      stockAdjustApprove: currentLocale === "ar" ? "اعتماد تسوية مخزون" : "Approve stock adjustments",
+      returnsCreate: currentLocale === "ar" ? "إنشاء مرتجعات" : "Create returns",
       stock: t("permissionStock"),
+      paymentsCreate: currentLocale === "ar" ? "تسجيل المدفوعات" : "Record payments",
+      manufacturing: currentLocale === "ar" ? "عرض التصنيع" : "View manufacturing",
+      manufacturingCreate: currentLocale === "ar" ? "تشغيل الإنتاج" : "Run production",
+      manufacturingApprove: currentLocale === "ar" ? "اعتماد الإنتاج" : "Approve production",
+      setup: currentLocale === "ar" ? "إعداد الشركة" : "Company setup",
       ledger: t("permissionLedger"),
       reports: t("permissionReports"),
       expiryAlerts: t("permissionExpiryAlerts"),
@@ -158,7 +174,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
       settings: t("permissionSettings"),
       backupExport: t("permissionBackupExport"),
     }),
-    [t],
+    [currentLocale, t],
   );
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -189,6 +205,13 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
   const [formPermissions, setFormPermissions] = useState<
     Record<string, boolean>
   >({});
+  const defaultRole = useMemo(
+    () => defaultIndustryRoleTemplate(industryProfile),
+    [industryProfile],
+  );
+  const [formRoleTemplateKey, setFormRoleTemplateKey] = useState(defaultRole.key);
+  const [formDataScope, setFormDataScope] = useState<AccessScopeKey>(defaultRole.defaultScope);
+  const [formBranchId, setFormBranchId] = useState(branches[0]?.id ?? "");
 
   const selectedUser = users.find((user) => user.id === selectedUserId) ?? null;
   const activeDialogUser =
@@ -252,10 +275,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
   };
 
   const getRoleLabel = (roleStr: string) => {
-    if (roleStr === "Owner") return t("owner");
-    if (roleStr === "Partner") return t("partner");
-    if (roleStr === "Staff") return t("staff");
-    return t("viewer");
+    return roleStr;
   };
 
   const handlePermissionChange = (perm: string, checked: boolean) => {
@@ -265,20 +285,15 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
     }));
   };
 
-  const setAllPermissions = (checked: boolean) => {
-    const updated: Record<string, boolean> = {};
-    allPermissions.forEach((p) => {
-      updated[p] = checked;
-    });
-    setFormPermissions(updated);
-  };
-
   const openInvite = () => {
     setFormName("");
     setFormEmail("");
     setFormPassword("");
     setFormIsActive(true);
-    setFormPermissions({});
+    setFormRoleTemplateKey(defaultRole.key);
+    setFormDataScope(defaultRole.defaultScope);
+    setFormBranchId(branches[0]?.id ?? "");
+    setFormPermissions({ ...defaultRole.permissions });
     setUserFormMode("create");
     setInviteOpen(true);
   };
@@ -290,6 +305,9 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
     setFormEmail(user.email);
     setFormPassword("");
     setFormIsActive(user.isActive);
+    setFormRoleTemplateKey(user.roleTemplateKey);
+    setFormDataScope(user.dataScope);
+    setFormBranchId(user.branchId ?? branches[0]?.id ?? "");
 
     const perms: Record<string, boolean> = {};
     allPermissions.forEach((p) => {
@@ -307,6 +325,9 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
     formData.set("name", formName);
     formData.set("email", formEmail);
     formData.set("password", formPassword);
+    formData.set("roleTemplateKey", formRoleTemplateKey);
+    formData.set("dataScope", formDataScope);
+    if (formBranchId) formData.set("branchId", formBranchId);
     if (formIsActive) formData.set("isActive", "on");
 
     Object.entries(formPermissions).forEach(([p, val]) => {
@@ -342,6 +363,10 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
       formData.set("name", editingUser.name);
       formData.set("email", editingUser.email);
     } else {
+      formData.set("updateAccess", "true");
+      formData.set("roleTemplateKey", formRoleTemplateKey);
+      formData.set("dataScope", formDataScope);
+      if (formBranchId) formData.set("branchId", formBranchId);
       if (formIsActive) formData.set("isActive", "on");
       Object.entries(formPermissions).forEach(([p, val]) => {
         if (val) formData.set(p, "on");
@@ -389,6 +414,12 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
         formData.set("name", activeDialogUser.name);
         formData.set("email", activeDialogUser.email);
         formData.set("isActive", "on");
+        formData.set("updateAccess", "true");
+        formData.set("roleTemplateKey", activeDialogUser.roleTemplateKey);
+        formData.set("dataScope", activeDialogUser.dataScope);
+        if (activeDialogUser.branchId) {
+          formData.set("branchId", activeDialogUser.branchId);
+        }
         allPermissions.forEach((p) => {
           if (activeDialogUser.permissions[p]) {
             formData.set(p, "on");
@@ -903,13 +934,18 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                       color="text.secondary"
                       sx={{ textTransform: "uppercase", fontWeight: 600 }}
                     >
-                      {t("sessions")}
+                      {currentLocale === "ar" ? "نطاق البيانات" : "Data scope"}
                     </Typography>
                     <Typography
                       variant="body2"
                       sx={{ fontWeight: 600, mt: 0.5 }}
                     >
-                      {selectedUser.sessionCount}
+                      {selectedUser.dataScope === "TENANT"
+                        ? currentLocale === "ar"
+                          ? "كل مساحة العمل"
+                          : "Entire tenant"
+                        : branches.find((branch) => branch.id === selectedUser.branchId)?.name ??
+                          (currentLocale === "ar" ? "فرع محدد" : "Selected branch")}
                     </Typography>
                   </Box>
                 </Grid>
@@ -992,7 +1028,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
       <Dialog
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
-        maxWidth="sm"
+        maxWidth="md"
         fullWidth
       >
         <DialogTitle>{t("inviteUser")}</DialogTitle>
@@ -1000,7 +1036,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
           <DialogContent>
             <Stack spacing={2.5}>
               <Grid container spacing={2}>
-                <Grid size={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     required
                     label={t("name")}
@@ -1008,7 +1044,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                     onChange={(e) => setFormName(e.target.value)}
                   />
                 </Grid>
-                <Grid size={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     required
                     type="email"
@@ -1019,7 +1055,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                 </Grid>
               </Grid>
               <Grid container spacing={2}>
-                <Grid size={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     required
                     type="password"
@@ -1028,7 +1064,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                     onChange={(e) => setFormPassword(e.target.value)}
                   />
                 </Grid>
-                <Grid size={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControlLabel
                     control={
                       <Checkbox
@@ -1042,56 +1078,27 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                 </Grid>
               </Grid>
 
-              <Box
-                sx={{
-                  border: "1px solid",
-                  borderColor: "divider",
-                  borderRadius: 3,
-                  p: 2,
+              <IndustryRoleSelector
+                industry={industryProfile}
+                locale={currentLocale}
+                branches={branches}
+                roleTemplateKey={formRoleTemplateKey}
+                dataScope={formDataScope}
+                branchId={formBranchId}
+                permissions={formPermissions}
+                permissionLabels={permissionDisplayNames}
+                onRoleTemplateChange={(next) => {
+                  setFormRoleTemplateKey(next.roleTemplateKey);
+                  setFormDataScope(next.dataScope);
+                  setFormPermissions({ ...next.permissions });
+                  if (next.dataScope === "BRANCH" && !formBranchId) {
+                    setFormBranchId(branches[0]?.id ?? "");
+                  }
                 }}
-              >
-                <Stack
-                  direction="row"
-                  sx={{ justifyContent: "space-between", alignItems: "center" }}
-                >
-                  <Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                      {t("permissionsLabel")}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {t("grantAllHint")}
-                    </Typography>
-                  </Box>
-                  <Button
-                    size="small"
-                    variant="text"
-                    onClick={() => setAllPermissions(true)}
-                  >
-                    {t("selectAll")}
-                  </Button>
-                </Stack>
-              </Box>
-
-              <Grid container spacing={1}>
-                {allPermissions.map((perm) => (
-                  <Grid key={perm} size={4}>
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={Boolean(formPermissions[perm])}
-                          onChange={(e) =>
-                            handlePermissionChange(perm, e.target.checked)
-                          }
-                        />
-                      }
-                      label={permissionDisplayNames[perm] ?? perm}
-                      sx={{
-                        "& .MuiFormControlLabel-label": { fontSize: "0.75rem" },
-                      }}
-                    />
-                  </Grid>
-                ))}
-              </Grid>
+                onDataScopeChange={setFormDataScope}
+                onBranchChange={setFormBranchId}
+                onPermissionChange={handlePermissionChange}
+              />
             </Stack>
           </DialogContent>
           <DialogActions sx={{ p: 2.5 }}>
@@ -1109,7 +1116,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
       <Dialog
         open={editOpen}
         onClose={() => setEditOpen(false)}
-        maxWidth="sm"
+        maxWidth="md"
         fullWidth
       >
         <DialogTitle>
@@ -1123,7 +1130,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
               <Stack spacing={2.5}>
                 {userFormMode !== "reset-password" && (
                   <Grid container spacing={2}>
-                    <Grid size={6}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         required
                         label={t("name")}
@@ -1131,7 +1138,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                         onChange={(e) => setFormName(e.target.value)}
                       />
                     </Grid>
-                    <Grid size={6}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
                         required
                         type="email"
@@ -1160,66 +1167,28 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                 />
 
                 {userFormMode !== "reset-password" && (
-                  <>
-                    <Box
-                      sx={{
-                        border: "1px solid",
-                        borderColor: "divider",
-                        borderRadius: 3,
-                        p: 2,
-                      }}
-                    >
-                      <Stack
-                        direction="row"
-                        sx={{
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                        }}
-                      >
-                        <Box>
-                          <Typography
-                            variant="subtitle2"
-                            sx={{ fontWeight: 600 }}
-                          >
-                            {t("permissionsLabel")}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {t("updateAccessHint")}
-                          </Typography>
-                        </Box>
-                        <Button
-                          size="small"
-                          variant="text"
-                          onClick={() => setAllPermissions(true)}
-                        >
-                          {t("selectAll")}
-                        </Button>
-                      </Stack>
-                    </Box>
-
-                    <Grid container spacing={1}>
-                      {allPermissions.map((perm) => (
-                        <Grid key={perm} size={4}>
-                          <FormControlLabel
-                            control={
-                              <Checkbox
-                                checked={Boolean(formPermissions[perm])}
-                                onChange={(e) =>
-                                  handlePermissionChange(perm, e.target.checked)
-                                }
-                              />
-                            }
-                            label={permissionDisplayNames[perm] ?? perm}
-                            sx={{
-                              "& .MuiFormControlLabel-label": {
-                                fontSize: "0.75rem",
-                              },
-                            }}
-                          />
-                        </Grid>
-                      ))}
-                    </Grid>
-                  </>
+                  <IndustryRoleSelector
+                    industry={industryProfile}
+                    locale={currentLocale}
+                    branches={branches}
+                    roleTemplateKey={formRoleTemplateKey}
+                    dataScope={formDataScope}
+                    branchId={formBranchId}
+                    permissions={formPermissions}
+                    permissionLabels={permissionDisplayNames}
+                    disabled={editingUser.membershipRole === "OWNER"}
+                    onRoleTemplateChange={(next) => {
+                      setFormRoleTemplateKey(next.roleTemplateKey);
+                      setFormDataScope(next.dataScope);
+                      setFormPermissions({ ...next.permissions });
+                      if (next.dataScope === "BRANCH" && !formBranchId) {
+                        setFormBranchId(branches[0]?.id ?? "");
+                      }
+                    }}
+                    onDataScopeChange={setFormDataScope}
+                    onBranchChange={setFormBranchId}
+                    onPermissionChange={handlePermissionChange}
+                  />
                 )}
               </Stack>
             ) : null}

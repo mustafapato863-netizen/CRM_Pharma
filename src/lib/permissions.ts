@@ -1,127 +1,118 @@
-export type PermissionKey =
-  | "dashboard"
-  | "products"
-  | "batchView"
-  | "batchCreate"
-  | "batchEdit"
-  | "batchDelete"
-  | "parties"
-  | "partiesFinancials"
-  | "partiesStatement"
-  | "partiesExport"
-  | "partiesPrint"
-  | "stock"
-  | "stockInView"
-  | "stockInCreate"
-  | "stockOutView"
-  | "stockOutCreate"
-  | "stockTransferCreate"
-  | "stockAdjustCreate"
-  | "stockAdjustApprove"
-  | "returnsCreate"
-  | "paymentsCreate"
-  | "manufacturing"
-  | "manufacturingCreate"
-  | "manufacturingApprove"
-  | "setup"
-  | "ledger"
-  | "reports"
-  | "expiryAlerts"
-  | "users"
-  | "settings"
-  | "backupExport";
+export const permissionKeys = [
+  "dashboard",
+  "products",
+  "productsCreate",
+  "productsEdit",
+  "productsDelete",
+  "batchView",
+  "batchCreate",
+  "batchEdit",
+  "batchDelete",
+  "parties",
+  "partiesCreate",
+  "partiesEdit",
+  "partiesDelete",
+  "partiesFinancials",
+  "partiesStatement",
+  "partiesExport",
+  "partiesPrint",
+  "stock",
+  "stockInView",
+  "stockInCreate",
+  "stockOutView",
+  "stockOutCreate",
+  "stockTransferCreate",
+  "stockAdjustCreate",
+  "stockAdjustApprove",
+  "returnsCreate",
+  "paymentsCreate",
+  "manufacturing",
+  "manufacturingCreate",
+  "manufacturingApprove",
+  "setup",
+  "ledger",
+  "reports",
+  "expiryAlerts",
+  "users",
+  "settings",
+  "backupExport",
+] as const;
 
+export type PermissionKey = (typeof permissionKeys)[number];
 export type PermissionMap = Partial<Record<PermissionKey, boolean>>;
 
-type PermissionCheckKey =
-  | PermissionKey
-  | "productsView"
-  | "productsCreate"
-  | "productsEdit"
-  | "productsDelete"
-  | "batchView"
-  | "batchCreate"
-  | "batchEdit"
-  | "batchDelete"
-  | "partiesView"
-  | "partiesCreate"
-  | "partiesEdit"
-  | "partiesDelete"
-  | "partiesFinancials"
-  | "partiesStatement"
-  | "partiesExport"
-  | "partiesPrint"
-  | "stockInView"
-  | "stockInCreate"
-  | "stockOutView"
-  | "stockOutCreate"
-  | "stockTransferCreate"
-  | "stockAdjustCreate"
-  | "stockAdjustApprove"
-  | "returnsCreate"
-  | "paymentsCreate"
-  | "manufacturing"
-  | "manufacturingCreate"
-  | "manufacturingApprove"
-  | "setup";
+export type PermissionCheckKey = PermissionKey | "productsView" | "partiesView";
 
-const aliases: Record<string, PermissionKey[]> = {
+/**
+ * Compatibility fallbacks for permission documents created before granular
+ * create/edit/delete capabilities were introduced.
+ */
+const aliases: Partial<Record<PermissionCheckKey, PermissionKey[]>> = {
   productsView: ["products"],
   productsCreate: ["products"],
   productsEdit: ["products"],
   productsDelete: ["products"],
-  batchView: ["batchView"],
-  batchCreate: ["batchCreate"],
-  batchEdit: ["batchEdit"],
-  batchDelete: ["batchDelete"],
   partiesView: ["parties"],
   partiesCreate: ["parties"],
   partiesEdit: ["parties"],
   partiesDelete: ["parties"],
   partiesFinancials: ["parties", "ledger"],
   partiesStatement: ["parties", "ledger"],
-  partiesExport: ["partiesExport"],
   partiesPrint: ["parties", "ledger", "reports"],
-  stockInView: ["stock", "stockInView"],
-  stockInCreate: ["stock", "stockInCreate"],
-  stockOutView: ["stock", "stockOutView"],
-  stockOutCreate: ["stock", "stockOutCreate"],
-  stockTransferCreate: ["stock", "stockInCreate", "stockOutCreate"],
-  stockAdjustCreate: ["stock", "stockInCreate"],
-  stockAdjustApprove: ["stock", "stockInCreate"],
+  stockInView: ["stock"],
+  stockInCreate: ["stock"],
+  stockOutView: ["stock"],
+  stockOutCreate: ["stock"],
+  stockTransferCreate: ["stockInCreate", "stockOutCreate", "stock"],
+  stockAdjustCreate: ["stockInCreate", "stock"],
+  stockAdjustApprove: ["stockInCreate", "stock"],
   returnsCreate: ["stock", "ledger"],
   paymentsCreate: ["ledger"],
   manufacturing: ["stock", "products"],
-  manufacturingCreate: ["stock", "products"],
-  manufacturingApprove: ["stock", "products"],
+  manufacturingCreate: ["manufacturing", "stock", "products"],
+  manufacturingApprove: ["manufacturing", "stock", "products"],
   setup: ["settings"],
-  backupExport: ["backupExport"],
 };
 
 export function hasPermission(
   permissions: unknown,
-  key: PermissionCheckKey
+  key: PermissionCheckKey,
 ): boolean {
-  if (!permissions || typeof permissions !== "object") return false;
+  if (!permissions || typeof permissions !== "object" || Array.isArray(permissions)) {
+    return false;
+  }
 
-  const map = permissions as PermissionMap;
+  const map = permissions as Record<string, unknown>;
+
+  // An explicit granular value always wins, including an explicit deny.
+  if (Object.prototype.hasOwnProperty.call(map, key)) {
+    return Boolean(map[key]);
+  }
+
   const candidateKeys = aliases[key] ?? [key as PermissionKey];
-
   return candidateKeys.some((candidate) => Boolean(map[candidate]));
 }
 
+export function normalizePermissionMap(value: unknown): PermissionMap {
+  const source = value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+
+  return permissionKeys.reduce<PermissionMap>((result, key) => {
+    if (Object.prototype.hasOwnProperty.call(source, key)) {
+      result[key] = Boolean(source[key]);
+    }
+    return result;
+  }, {});
+}
+
 export function isAdminPermissions(permissions: unknown): boolean {
-  // User management plus system settings identifies an administrator.
-  // Backup access remains a separate capability and is not required for AI settings.
-  return (
-    hasPermission(permissions, "users") &&
-    hasPermission(permissions, "settings")
-  );
+  return hasPermission(permissions, "users") && hasPermission(permissions, "settings");
 }
 
 export async function requirePermission(
   session: { user?: { permissions?: unknown } | null } | null,
-  key: PermissionCheckKey
+  key: PermissionCheckKey,
 ) {
   const permissions = session?.user?.permissions;
 

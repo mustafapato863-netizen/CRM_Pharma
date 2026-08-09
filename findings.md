@@ -184,3 +184,54 @@
 - The audit's remaining accessibility/touch counts are false positives from hidden MUI native select inputs and controls whose accessible names are supplied through associated labels; the stricter production geometry + axe suite reports zero violations.
 - Final Playwright suite passed 14/14, including the full seven-viewport route geometry and axe sweep.
 - Release gate evidence is current: bundle budget passes its tracked route limits but remains pending the strict 90 kB shared target (102 kB); Lighthouse is accessibility/best-practice 100 and desktop performance 98, but mobile performance remains 70 against the 90 target. These are measured performance blockers, not UI correctness failures.
+
+## Global Design System and Industry RBAC/RLS (2026-08-09)
+
+### User intent
+
+- Replace inconsistent one-off filters, forms, workspaces, tables, and navigation treatments with a clear system used everywhere.
+- Make role administration easier by starting from the tenant's industry while retaining safe, granular access control.
+- Prepare the authorization model for PostgreSQL row-level security rather than relying only on hidden UI navigation.
+
+### Design-system direction
+
+- Use a three-layer contract: ZainX primitives -> semantic purpose tokens -> component tokens.
+- Standardize component anatomy and states for page headers, sections, filters, fields, action bars, data grids, empty states, alerts, and status badges.
+- Preserve a minimum 44px interactive target, visible focus, RTL logical properties, responsive stacking, and reduced-motion behavior.
+
+### Authorization direction
+
+- Industry determines recommended role templates and module defaults, not data access by itself.
+- Authorization must resolve tenant membership + explicit role capabilities + resource scope.
+- PostgreSQL RLS context must be set per request/transaction and fail closed when tenant or actor context is missing.
+
+### Current implementation inventory
+
+- Next.js 16.3 App Router with MUI 9, Prisma 7, PostgreSQL, next-auth, and next-intl.
+- Existing shared UI includes `PageShell`, `AppPageHeader`, `SectionCard`, theme configuration, and a ZainX/Sapphire color module, but workflow components still compose raw MUI surfaces independently.
+- Existing authorization stores a JSON permissions object on `User`; pages call `hasPermission`, while tenant ownership is mostly enforced by adding `tenantId` to Prisma queries.
+- `Tenant` already has an `IndustryProfile`, and `TenantMembership` exists, so industry-aware role templates can build on the current domain without replacing tenant onboarding.
+- No first-class Role/Permission models were found in the schema inventory; permission bundles are therefore difficult for admins to reason about and PostgreSQL cannot consume the JSON UI convention directly as a durable RLS policy contract.
+- The reported screens map to the product filter surface and inventory operations workspace; both should be migrated through reusable design-system components rather than local visual patches.
+
+### Detailed architecture findings
+
+- A strong ZainX palette and MUI theme already exist, but component tokens are shallow and shared workflow primitives are incomplete; local pages still repeat padding, borders, headers, helper copy, grids, and action placement.
+- `SectionCard` and `AppDataGrid` are useful starting points, yet filters, form sections, inline guidance, responsive field grids, sticky action bars, and permission matrices have no single global contract.
+- Current `User.permissions` is global to the user, while membership role is tenant-specific. If one user belongs to multiple tenants, editing permissions for one tenant can unintentionally affect the others; capabilities belong on the membership/role assignment boundary.
+- `TenantRole` currently provides only OWNER/ADMIN/MANAGER/OPERATOR/VIEWER labels, and new users are always assigned OPERATOR even when the selected permission set represents another job.
+- The current users UI exposes a flat checkbox wall. It needs industry role presets, grouped capabilities, a clear scope summary, and optional advanced overrides.
+
+### Reported UI root causes
+
+- Products already imports shared filter/search/workspace helpers, but the filter contract still renders as a large nested card with floating labels, weak hierarchy, and a result count disconnected from the table.
+- Operations mixes a second legacy quick-entry workspace with local 36px controls and one-off button/table styling; this conflicts with the global 44px accessibility baseline and creates the dense, horizontally clipped layout shown by the user.
+- The current global CSS forces heights using `!important`, while individual workflow components fight it with local sizes. The design system needs explicit density variants instead of competing overrides.
+- The users page derives role labels from permission combinations rather than the tenant membership role, so the admin cannot see or edit the actual authorization assignment.
+- Authentication snapshots `User.permissions` into the JWT at login. The migration must load effective membership capabilities and include a compatibility fallback for existing users.
+
+### Next.js 16 constraints
+
+- The bundled App Router guidance requires authentication and authorization to be rechecked inside every Server Action; hiding a control or protecting only the page is insufficient.
+- Client input may carry identifiers and requested changes, but tenant/resource ownership must be reloaded from trusted server state before mutation.
+- Forms should expose pending/error state accessibly and mutations should revalidate only the affected route or tag.

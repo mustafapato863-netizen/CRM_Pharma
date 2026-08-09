@@ -27,7 +27,7 @@ describe("inventory count and reconciliation hardening", () => {
   beforeAll(async () => {
     await prisma.tenant.create({ data: { id: tenantId, legalName: "Hardening Test", displayName: "Hardening Test", slug: `hardening-${tenantId.slice(0, 8)}` } });
     await prisma.user.create({ data: { id: userId, name: "Hardening Test", email: `hardening-${userId}@test.local`, passwordHash: "test", permissions: { stock: true, stockInCreate: true, stockOutCreate: true, stockAdjustCreate: true, stockAdjustApprove: true, returnsCreate: true, ledger: true, paymentsCreate: true } } });
-    await prisma.tenantMembership.create({ data: { tenantId, userId, role: "OWNER", status: "ACTIVE", isDefault: true } });
+    await prisma.tenantMembership.create({ data: { tenantId, userId, role: "OWNER", roleTemplateKey: "common.owner", permissions: { stock: true, stockInCreate: true, stockOutCreate: true, stockAdjustCreate: true, stockAdjustApprove: true, returnsCreate: true, ledger: true, paymentsCreate: true }, dataScope: "TENANT", status: "ACTIVE", isDefault: true } });
     await prisma.warehouse.create({ data: { id: warehouseId, tenantId, code: "MAIN", name: "Main warehouse" } });
     await prisma.item.create({ data: { id: itemId, tenantId, code: "RAW-001", name: "Raw material", searchName: "raw material", kind: "RAW_MATERIAL", trackingMode: "NONE", unit: "kg" } });
     await prisma.item.create({ data: { id: lotItemId, tenantId, code: "LOT-001", name: "Lot material", searchName: "lot material", kind: "RAW_MATERIAL", trackingMode: "LOT", unit: "kg" } });

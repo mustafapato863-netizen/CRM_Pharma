@@ -4,6 +4,20 @@ body {
 }
 
 :root {
+  /* Primitive layer: raw ZainX brand and geometry values. */
+  --zx-color-blue-600: #2563eb;
+  --zx-color-blue-500: #00b2ff;
+  --zx-color-teal-500: #00e0c6;
+  --zx-color-navy-950: #0a0f23;
+  --zx-color-navy-900: #0d1b3d;
+  --zx-space-1: 4px;
+  --zx-space-2: 8px;
+  --zx-space-3: 12px;
+  --zx-space-4: 16px;
+  --zx-space-5: 20px;
+  --zx-space-6: 24px;
+
+  /* Semantic layer: use by purpose, never by screen name. */
   --ds-color-canvas: #f5f8fc;
   --ds-color-surface: #ffffff;
   --ds-color-surface-muted: #e5e7eb;
@@ -33,6 +47,16 @@ body {
   --ds-elevation-overlay: 0 18px 44px rgba(10, 15, 35, 0.16);
   --ds-elevation-hero: 0 20px 48px rgba(37, 99, 235, 0.2);
   --ds-motion-interactive: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1), border-color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+
+  /* Component layer: shared contracts for all product surfaces. */
+  --ds-control-height: 44px;
+  --ds-control-radius: var(--ds-radius-md);
+  --ds-control-gap: var(--zx-space-3);
+  --ds-section-padding: var(--zx-space-6);
+  --ds-section-padding-compact: var(--zx-space-4);
+  --ds-filter-gap: var(--zx-space-4);
+  --ds-table-row-height: 52px;
+  --ds-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ds-color-brand) 22%, transparent);
 }
 
 [data-mui-color-scheme="dark"] {

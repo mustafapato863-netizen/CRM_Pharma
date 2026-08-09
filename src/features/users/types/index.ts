@@ -12,6 +12,10 @@ export type UserRow = {
   activity: string;
   sessionCount: number;
   roleLabel: string;
+  membershipRole: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
+  roleTemplateKey: string;
+  dataScope: "TENANT" | "BRANCH";
+  branchId: string | null;
 };
 
 export type UserPermissionKey = keyof PermissionMap;

@@ -39,8 +39,8 @@ describe("generic inventory tenant isolation", () => {
     });
     await prisma.tenantMembership.createMany({
       data: [
-        { tenantId: tenantAId, userId: userAId, role: "OWNER", status: "ACTIVE", isDefault: true },
-        { tenantId: tenantBId, userId: userBId, role: "OWNER", status: "ACTIVE", isDefault: true },
+        { tenantId: tenantAId, userId: userAId, role: "OWNER", roleTemplateKey: "common.owner", permissions: { stock: true, stockInCreate: true, stockOutCreate: true }, dataScope: "TENANT", status: "ACTIVE", isDefault: true },
+        { tenantId: tenantBId, userId: userBId, role: "OWNER", roleTemplateKey: "common.owner", permissions: { stock: true, stockInCreate: true, stockOutCreate: true }, dataScope: "TENANT", status: "ACTIVE", isDefault: true },
       ],
     });
     await prisma.warehouse.createMany({

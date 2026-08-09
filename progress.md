@@ -133,3 +133,22 @@
 - Final full Playwright suite passed 14/14, including seven viewport widths, route geometry, axe, smoke, RTL, reports, assistant, health, and security headers.
 - Integration tests passed 8 files/20 tests and bundle budgets passed. The strict release gate remains pending only on measured bundle/mobile-Lighthouse targets: shared first load 102 kB vs 90 kB and mobile performance median 70 vs 90; desktop performance 98 and accessibility/best-practice 100.
 - Committed the verified UI/UX release as `1a89eea` (`Polish ZainX UI and release verification`); the next step is pushing `main` to `origin`.
+
+## Global design system and industry RBAC/RLS (2026-08-09)
+
+- Started the requested cross-system design-system and industry-aware authorization pass.
+- Read the planning, three-layer token/component specification, state/accessibility, and backend security guidance.
+- Established the core rule that industry supplies role templates while tenant isolation and explicit capabilities remain the real authorization boundary.
+- Inventoried the stack and existing domain: shared shell components exist, permissions are currently JSON on users, tenant membership and industry profile already exist, and workflow styling remains locally composed.
+- Read the project-bundled Next.js 16 authentication, Server Action, and forms guidance before implementation; server-side authorization will be enforced at each mutation boundary.
+- Reviewed the theme, component tokens, tenant context, schema, and user administration flow. Identified the main authorization defect: permissions are user-global while roles are tenant-specific.
+- Traced the three reported UI surfaces. The visual problems come from incomplete shared workflow primitives and legacy local density overrides, not from the brand palette itself.
+- Confirmed Prisma uses the quoted `TenantMembership` table and that the initial tenant migration already inferred membership role from legacy permission JSON, which provides a safe precedent for backfilling membership capabilities.
+- Defined and documented the global three-layer token and component contract, then added shared control-grid, workflow selector, notice, action-bar, and expanded workspace/filter primitives.
+- Migrated the product filters, generic operations workspace, and stock quick-entry surfaces toward the shared contract; removed local 36px controls and reduced the wide-entry table footprint.
+- Added industry job templates, grouped capabilities, tenant/branch scopes, membership-scoped permission fields, a role-first admin selector, fresh membership authorization hydration, and PostgreSQL RLS context/policy infrastructure.
+- Prisma validation, production build, lint, typecheck, and 39 unit tests pass. The production Neon database migration applied successfully; integration setup then revealed its separate test database still needs the same migration.
+- Applied the migration to the local integration database and updated test/seed/backup fixtures to store membership capabilities. Integration tests now pass 8 files/20 tests.
+- Final verification passes: lint, TypeScript, production build, 11 unit files/39 tests, 8 integration files/20 tests, and all 14 production E2E cases (13 in the full run plus the corrected geometry/Axe rerun).
+- The final geometry/Axe rerun passes after correcting the shared workspace heading level and treating the reports alert total as data rather than a heading.
+- Reviewed the final diff for credentials and migration boundaries. The Neon and integration databases are migrated; RLS policies are enabled but intentionally not forced while the owner connection remains in use. A least-privileged runtime role must only be enabled after each tenant DAL path is wrapped with `withTenantRlsContext`.

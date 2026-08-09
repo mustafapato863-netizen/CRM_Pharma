@@ -9,6 +9,9 @@ declare module "next-auth" {
       tenantId: string;
       tenantRole: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
       branchId?: string | null;
+      roleTemplateKey: string;
+      dataScope: "TENANT" | "BRANCH";
+      industryProfile: "PHARMACY" | "FOOD_MANUFACTURING" | "GENERAL_MANUFACTURING" | "WHOLESALE" | "RETAIL" | "RESTAURANT" | "GENERAL";
       isPlatformAdmin: boolean;
     };
   }
@@ -20,6 +23,9 @@ declare module "next-auth" {
     tenantId: string;
     tenantRole: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
     branchId?: string | null;
+    roleTemplateKey: string;
+    dataScope: "TENANT" | "BRANCH";
+    industryProfile: "PHARMACY" | "FOOD_MANUFACTURING" | "GENERAL_MANUFACTURING" | "WHOLESALE" | "RETAIL" | "RESTAURANT" | "GENERAL";
     isPlatformAdmin: boolean;
   }
 }
@@ -32,6 +38,9 @@ declare module "next-auth/jwt" {
     tenantId?: string;
     tenantRole?: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
     branchId?: string | null;
+    roleTemplateKey?: string;
+    dataScope?: "TENANT" | "BRANCH";
+    industryProfile?: "PHARMACY" | "FOOD_MANUFACTURING" | "GENERAL_MANUFACTURING" | "WHOLESALE" | "RETAIL" | "RESTAURANT" | "GENERAL";
     isPlatformAdmin?: boolean;
   }
 }

@@ -25,7 +25,7 @@ describe("commercial orders", () => {
   beforeAll(async () => {
     await prisma.tenant.create({ data: { id: tenantId, legalName: "Orders Test", displayName: "Orders Test", slug: `orders-${tenantId.slice(0, 8)}` } });
     await prisma.user.create({ data: { id: userId, name: "Orders Test", email: `orders-${userId}@test.local`, passwordHash: "test", permissions: { stock: true, stockInCreate: true, stockOutCreate: true } } });
-    await prisma.tenantMembership.create({ data: { tenantId, userId, role: "OWNER", status: "ACTIVE", isDefault: true } });
+  await prisma.tenantMembership.create({ data: { tenantId, userId, role: "OWNER", roleTemplateKey: "common.owner", permissions: { stock: true, stockInCreate: true, stockOutCreate: true }, dataScope: "TENANT", status: "ACTIVE", isDefault: true } });
     await prisma.warehouse.create({ data: { id: warehouseId, tenantId, code: "MAIN", name: "Main warehouse" } });
     await prisma.item.create({ data: { id: itemId, tenantId, code: "ITEM-ORDER", name: "Order item", searchName: "order item", kind: "RAW_MATERIAL", trackingMode: "NONE", unit: "kg", isPurchasable: true, isSellable: true } });
     await prisma.item.create({ data: { id: secondItemId, tenantId, code: "ITEM-ORDER-2", name: "Second order item", searchName: "second order item", kind: "RAW_MATERIAL", trackingMode: "NONE", unit: "box", isPurchasable: true, isSellable: true } });

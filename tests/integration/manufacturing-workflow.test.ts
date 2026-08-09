@@ -29,7 +29,7 @@ describe("manufacturing workflow", () => {
   beforeAll(async () => {
     await prisma.tenant.create({ data: { id: tenantId, legalName: "Manufacturing Test", displayName: "Manufacturing Test", slug: `manufacturing-${tenantId.slice(0, 8)}` } });
     await prisma.user.create({ data: { id: userId, name: "Manufacturing Test", email: `manufacturing-${userId}@test.local`, passwordHash: "test", permissions: { stock: true, products: true, stockInCreate: true } } });
-    await prisma.tenantMembership.create({ data: { tenantId, userId, role: "OWNER", status: "ACTIVE", isDefault: true } });
+    await prisma.tenantMembership.create({ data: { tenantId, userId, role: "OWNER", roleTemplateKey: "common.owner", permissions: { stock: true, products: true, stockInCreate: true, manufacturing: true, manufacturingCreate: true, manufacturingApprove: true }, dataScope: "TENANT", status: "ACTIVE", isDefault: true } });
     await prisma.warehouse.create({ data: { id: warehouseId, tenantId, code: "MAIN", name: "Main" } });
     await prisma.item.createMany({
       data: [

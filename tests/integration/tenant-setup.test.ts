@@ -20,7 +20,7 @@ describe("tenant setup templates", () => {
   beforeAll(async () => {
     await prisma.tenant.create({ data: { id: tenantId, legalName: "Setup Test", displayName: "Setup Test", slug: `setup-${tenantId.slice(0, 8)}` } });
     await prisma.user.create({ data: { id: userId, name: "Setup Test", email: `setup-${userId}@test.local`, passwordHash: "test", permissions: { settings: true } } });
-    await prisma.tenantMembership.create({ data: { tenantId, userId, role: "OWNER", status: "ACTIVE", isDefault: true } });
+    await prisma.tenantMembership.create({ data: { tenantId, userId, role: "OWNER", roleTemplateKey: "common.owner", permissions: { settings: true }, dataScope: "TENANT", status: "ACTIVE", isDefault: true } });
     authMock.mockResolvedValue({ user: { id: userId, email: `setup-${userId}@test.local`, tenantId, tenantRole: "OWNER", permissions: { settings: true } } } as never);
   });
 

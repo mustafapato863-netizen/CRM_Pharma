@@ -1,9 +1,14 @@
 import "server-only";
 
-import { TenantRole } from "@prisma/client";
+import { AccessScope, TenantRole } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { requirePermission, type PermissionKey } from "@/lib/permissions";
+import {
+  normalizePermissionMap,
+  requirePermission,
+  type PermissionKey,
+  type PermissionMap,
+} from "@/lib/permissions";
 import { assertTenantWritable } from "@/core/saas/service";
 
 export const DEFAULT_TENANT_ID = "00000000-0000-0000-0000-000000000001";
@@ -13,6 +18,9 @@ export type TenantContext = {
   userId: string;
   role: TenantRole;
   branchId: string | null;
+  roleTemplateKey: string;
+  permissions: PermissionMap;
+  dataScope: AccessScope;
 };
 
 export async function requireTenantContext(): Promise<TenantContext> {
@@ -28,7 +36,14 @@ export async function requireTenantContext(): Promise<TenantContext> {
       status: "ACTIVE",
       tenant: { status: "ACTIVE" },
     },
-    select: { tenantId: true, role: true, branchId: true },
+    select: {
+      tenantId: true,
+      role: true,
+      branchId: true,
+      roleTemplateKey: true,
+      permissions: true,
+      dataScope: true,
+    },
   });
 
   if (!membership) throw new Error("Tenant membership is required");
@@ -38,15 +53,17 @@ export async function requireTenantContext(): Promise<TenantContext> {
     userId,
     role: membership.role,
     branchId: membership.branchId,
+    roleTemplateKey: membership.roleTemplateKey,
+    permissions: normalizePermissionMap(membership.permissions),
+    dataScope: membership.dataScope,
   };
 }
 
 export async function requireTenantPermission(
   permission: Parameters<typeof requirePermission>[1],
 ): Promise<TenantContext> {
-  const session = await auth();
-  await requirePermission(session, permission);
   const context = await requireTenantContext();
+  await requirePermission({ user: { permissions: context.permissions } }, permission);
   await assertTenantWritable(context.tenantId);
   return context;
 }

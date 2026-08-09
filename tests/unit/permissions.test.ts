@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { hasPermission, requirePermission, type PermissionMap, type PermissionKey } from "@/lib/permissions";
+import {
+  hasPermission,
+  normalizePermissionMap,
+  requirePermission,
+  type PermissionMap,
+  type PermissionKey,
+} from "@/lib/permissions";
 
 describe("permission checks", () => {
   it("exports the permission contract from one module", () => {
@@ -20,6 +26,18 @@ describe("permission checks", () => {
     expect(hasPermission({ stock: true, stockInCreate: true }, "stockInCreate")).toBe(true);
     expect(hasPermission({ stockInCreate: true }, "stockInCreate")).toBe(true);
     expect(hasPermission({ reports: true }, "partiesPrint")).toBe(true);
+  });
+
+  it("lets an explicit granular deny override a legacy broad grant", () => {
+    expect(hasPermission({ products: true, productsEdit: false }, "productsEdit")).toBe(false);
+    expect(hasPermission({ stock: true, stockAdjustApprove: false }, "stockAdjustApprove")).toBe(false);
+  });
+
+  it("normalizes only known boolean capabilities", () => {
+    expect(normalizePermissionMap({ dashboard: 1, products: false, unknown: true })).toEqual({
+      dashboard: true,
+      products: false,
+    });
   });
 
   it("requires a session with the requested permission", async () => {

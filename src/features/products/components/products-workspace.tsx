@@ -44,6 +44,7 @@ import { SearchField } from "@/shared/ui/search-field";
 import { StatusChip } from "@/shared/ui/status-chip";
 import { ToolbarActionGroup } from "@/shared/ui/toolbar-action-group";
 import { WorkspaceSurface } from "@/shared/ui/workspace-surface";
+import { ControlGrid } from "@/shared/ui/control-grid";
 import { exportProductsExcel } from "../utils/export";
 import type { ProductRow, ProductStockState } from "../types";
 import { useLocale, useTranslations } from "next-intl";
@@ -328,24 +329,24 @@ export function ProductsWorkspace({
         />
       </Box>
 
-      <FilterToolbar title={t("filters")} subtitle={t("filterHint")}>
-        <Stack spacing={1.5}>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                md: "minmax(260px, 1.5fr) minmax(160px, 0.65fr) minmax(160px, 0.65fr) auto",
-              },
-              gap: 1.5,
-              alignItems: "center",
-            }}
-          >
-            <SearchField
-              value={searchParams?.get("q") ?? ""}
-              onChange={(value) => setFilter("q", value)}
-              placeholder={t("search")}
-            />
+      <FilterToolbar
+        title={t("filters")}
+        subtitle={t("filterHint")}
+        resultSummary={t("matchingProducts", { count: totalCount })}
+        actions={
+          <Button variant="text" onClick={clearFilters}>
+            {actions("clearFilters")}
+          </Button>
+        }
+      >
+          <ControlGrid columns={{ xs: 1, sm: 2, lg: 4 }}>
+            <Box sx={{ gridColumn: { lg: "span 2" } }}>
+              <SearchField
+                value={searchParams?.get("q") ?? ""}
+                onChange={(value) => setFilter("q", value)}
+                placeholder={t("search")}
+              />
+            </Box>
             <TextField
               select
               size="small"
@@ -368,18 +369,7 @@ export function ProductsWorkspace({
               <MenuItem value="active">{common("active")}</MenuItem>
               <MenuItem value="inactive">{common("inactive")}</MenuItem>
             </TextField>
-            <Button
-              variant="text"
-              onClick={clearFilters}
-              sx={{ whiteSpace: "nowrap" }}
-            >
-              {actions("clearFilters")}
-            </Button>
-          </Box>
-          <Typography variant="caption" color="text.secondary">
-            {t("matchingProducts", { count: totalCount })}
-          </Typography>
-        </Stack>
+          </ControlGrid>
       </FilterToolbar>
 
       <WorkspaceSurface>

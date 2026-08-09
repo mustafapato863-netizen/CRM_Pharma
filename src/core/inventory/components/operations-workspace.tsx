@@ -34,6 +34,11 @@ import {
   Typography,
 } from "@mui/material";
 import { createInventoryDocumentAction } from "../actions/inventory-document-actions";
+import { ControlGrid } from "@/shared/ui/control-grid";
+import { WorkflowActionBar } from "@/shared/ui/workflow-action-bar";
+import { WorkflowModeSelector } from "@/shared/ui/workflow-mode-selector";
+import { WorkflowNotice } from "@/shared/ui/workflow-notice";
+import { WorkspaceSurface } from "@/shared/ui/workspace-surface";
 import type {
   CreateInventoryDocumentInput,
   InventoryWorkspaceItem,
@@ -274,72 +279,66 @@ export function OperationsWorkspace({
     router.refresh();
   };
 
+  const modeOptions = [
+    {
+      value: "RECEIPT" as const,
+      label: labels.receipt,
+      description: labels.receiptHelp,
+      icon: <ArrowDownwardRounded fontSize="small" />,
+      disabled: !canReceive,
+    },
+    {
+      value: "DELIVERY" as const,
+      label: labels.delivery,
+      description: labels.deliveryHelp,
+      icon: <ArrowUpwardRounded fontSize="small" />,
+      disabled: !canDeliver,
+    },
+    {
+      value: "TRANSFER" as const,
+      label: labels.transfer,
+      icon: <ArrowUpwardRounded fontSize="small" />,
+      disabled: !canTransfer,
+    },
+    {
+      value: "ADJUSTMENT" as const,
+      label: labels.adjustment,
+      icon: <Inventory2Outlined fontSize="small" />,
+      disabled: !canAdjust,
+    },
+    {
+      value: "RETURN" as const,
+      label: labels.return,
+      icon: <ReceiptLongOutlined fontSize="small" />,
+      disabled: !canReturn,
+    },
+  ];
+  const activeModeLabel =
+    type === "RECEIPT"
+      ? labels.receipt
+      : type === "DELIVERY"
+        ? labels.delivery
+        : type === "TRANSFER"
+          ? labels.transfer
+          : type === "ADJUSTMENT"
+            ? labels.adjustment
+            : labels.return;
+
   return (
     <Stack spacing={2.25}>
-      <Stack direction={{ xs: "column", md: "row" }} spacing={1.25} useFlexGap sx={{ flexWrap: "wrap" }}>
-        <Button
-          fullWidth
-          variant={type === "RECEIPT" ? "contained" : "outlined"}
-          disabled={!canReceive}
-          startIcon={<ArrowDownwardRounded />}
-          onClick={() => changeType("RECEIPT")}
-          sx={{ justifyContent: "flex-start", py: 1.5 }}
-        >
-          <Box sx={{ textAlign: "start" }}>
-            <Typography component="span" sx={{ display: "block", fontWeight: 800 }}>{labels.receipt}</Typography>
-            <Typography component="span" variant="caption" sx={{ display: "block", opacity: 0.8 }}>{labels.receiptHelp}</Typography>
-          </Box>
-        </Button>
-        <Button
-          fullWidth
-          variant={type === "DELIVERY" ? "contained" : "outlined"}
-          disabled={!canDeliver}
-          startIcon={<ArrowUpwardRounded />}
-          onClick={() => changeType("DELIVERY")}
-          sx={{ justifyContent: "flex-start", py: 1.5 }}
-        >
-          <Box sx={{ textAlign: "start" }}>
-            <Typography component="span" sx={{ display: "block", fontWeight: 800 }}>{labels.delivery}</Typography>
-            <Typography component="span" variant="caption" sx={{ display: "block", opacity: 0.8 }}>{labels.deliveryHelp}</Typography>
-          </Box>
-        </Button>
-        <Button
-          fullWidth
-          variant={type === "TRANSFER" ? "contained" : "outlined"}
-          disabled={!canTransfer}
-          startIcon={<ArrowUpwardRounded />}
-          onClick={() => changeType("TRANSFER")}
-          sx={{ justifyContent: "flex-start", py: 1.5, flex: { md: "1 1 22%" } }}
-        >
-          <Typography component="span" sx={{ fontWeight: 800 }}>{labels.transfer}</Typography>
-        </Button>
-        <Button
-          fullWidth
-          variant={type === "ADJUSTMENT" ? "contained" : "outlined"}
-          disabled={!canAdjust}
-          startIcon={<Inventory2Outlined />}
-          onClick={() => changeType("ADJUSTMENT")}
-          sx={{ justifyContent: "flex-start", py: 1.5, flex: { md: "1 1 22%" } }}
-        >
-          <Typography component="span" sx={{ fontWeight: 800 }}>{labels.adjustment}</Typography>
-        </Button>
-        <Button
-          fullWidth
-          variant={type === "RETURN" ? "contained" : "outlined"}
-          disabled={!canReturn}
-          startIcon={<ReceiptLongOutlined />}
-          onClick={() => changeType("RETURN")}
-          sx={{ justifyContent: "flex-start", py: 1.5, flex: { md: "1 1 22%" } }}
-        >
-          <Typography component="span" sx={{ fontWeight: 800 }}>{labels.return}</Typography>
-        </Button>
-      </Stack>
+      <WorkflowModeSelector
+        value={type}
+        options={modeOptions}
+        onChange={changeType}
+        ariaLabel={labels.title}
+      />
 
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, lg: 8 }}>
-          <Paper component="form" onSubmit={handleSubmit} variant="outlined" sx={{ p: { xs: 1.5, md: 2.25 } }}>
+          <WorkspaceSurface title={activeModeLabel} description={labels.description}>
+          <Box component="form" onSubmit={handleSubmit} sx={{ p: { xs: 1.75, md: 2.25 } }}>
             <Stack spacing={2}>
-              <Stack direction={{ xs: "column", md: "row" }} spacing={1.25}>
+              <ControlGrid columns={{ xs: 1, sm: 2, lg: 3 }}>
                 <TextField select fullWidth required label={labels.warehouse} value={warehouseId} onChange={(event) => setWarehouseId(event.target.value)}>
                   {warehouses.map((warehouse) => <MenuItem key={warehouse.id} value={warehouse.id}>{warehouse.name} ({warehouse.code})</MenuItem>)}
                 </TextField>
@@ -348,14 +347,14 @@ export function OperationsWorkspace({
                   {parties.map((party) => <MenuItem key={party.id} value={party.id}>{party.name} ({party.code})</MenuItem>)}
                 </TextField>
                 <TextField fullWidth type="date" label={labels.date} value={documentDate} onChange={(event) => setDocumentDate(event.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
-              </Stack>
+              </ControlGrid>
               {type === "TRANSFER" ? (
                 <TextField select fullWidth required label={labels.targetWarehouse} value={targetWarehouseId} onChange={(event) => setTargetWarehouseId(event.target.value)}>
                   {warehouses.filter((warehouse) => warehouse.id !== warehouseId).map((warehouse) => <MenuItem key={warehouse.id} value={warehouse.id}>{warehouse.name} ({warehouse.code})</MenuItem>)}
                 </TextField>
               ) : null}
               {type === "RETURN" ? (
-                <Stack spacing={1.25}>
+                <ControlGrid columns={{ xs: 1, md: 2 }}>
                   <TextField select fullWidth label={labels.returnDirection} value={returnDirection} onChange={(event) => { setReturnDirection(event.target.value as "FROM_CUSTOMER" | "TO_SUPPLIER"); setSourceDocumentId(""); }}>
                     <MenuItem value="FROM_CUSTOMER">{labels.fromCustomer}</MenuItem>
                     <MenuItem value="TO_SUPPLIER">{labels.toSupplier}</MenuItem>
@@ -364,18 +363,20 @@ export function OperationsWorkspace({
                     <MenuItem value="">{labels.noSourceDocument}</MenuItem>
                     {returnSourceDocuments.map((document) => <MenuItem key={document.id} value={document.id}>{document.documentNo} · {document.warehouseName}</MenuItem>)}
                   </TextField>
-                </Stack>
+                </ControlGrid>
               ) : null}
-              <Stack direction={{ xs: "column", md: "row" }} spacing={1.25}>
+              <ControlGrid columns={{ xs: 1, md: 2 }}>
                 <TextField fullWidth label={labels.reference} value={reference} onChange={(event) => setReference(event.target.value)} />
                 <TextField fullWidth required={type === "ADJUSTMENT"} label={labels.notes} value={notes} onChange={(event) => setNotes(event.target.value)} />
-              </Stack>
+              </ControlGrid>
               <Divider />
               <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
-                <Typography variant="h6" sx={{ fontWeight: 850 }}>{type === "RECEIPT" ? labels.receipt : type === "DELIVERY" ? labels.delivery : type === "TRANSFER" ? labels.transfer : type === "ADJUSTMENT" ? labels.adjustment : labels.return}</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 850 }}>{activeModeLabel}</Typography>
                 <Button size="small" startIcon={<AddRounded />} onClick={() => setLines((current) => [...current, emptyLine()])}>{labels.addLine}</Button>
               </Stack>
-              {!activeItems.length ? <Alert severity="info">{labels.noItems}</Alert> : null}
+              {!activeItems.length ? (
+                <WorkflowNotice title={labels.noItems}>{labels.description}</WorkflowNotice>
+              ) : null}
               {lines.map((line, index) => {
                 const selectedItem = items.find((item) => item.id === line.itemId);
                 const available = selectedItem && warehouseId ? selectedItem.balances[warehouseId] ?? "0" : "-";
@@ -422,27 +423,33 @@ export function OperationsWorkspace({
                   </Card>
                 );
               })}
-              <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
-                <Button type="submit" variant="contained" disabled={isSubmitting || !warehouseId || !activeItems.length || (type === "RETURN" && !sourceDocumentId)} startIcon={type === "RECEIPT" ? <ArrowDownwardRounded /> : <ArrowUpwardRounded />}>
-                  {isSubmitting ? labels.posting : labels.post}
-                </Button>
-              </Stack>
+              <WorkflowActionBar
+                summary={
+                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
+                    {lines.length} {labels.lines}
+                  </Typography>
+                }
+                actions={
+                  <Button type="submit" variant="contained" disabled={isSubmitting || !warehouseId || !activeItems.length || (type === "RETURN" && !sourceDocumentId)} startIcon={type === "RECEIPT" ? <ArrowDownwardRounded /> : <ArrowUpwardRounded />}>
+                    {isSubmitting ? labels.posting : labels.post}
+                  </Button>
+                }
+              />
             </Stack>
-          </Paper>
+          </Box>
+          </WorkspaceSurface>
         </Grid>
 
         <Grid size={{ xs: 12, lg: 4 }}>
-          <Paper variant="outlined" sx={{ p: 2, height: "100%" }}>
+          <WorkspaceSurface title={labels.stockSnapshot} contentPadding>
             <Stack spacing={1.5}>
-              <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}><Inventory2Outlined color="primary" /><Typography variant="h6" sx={{ fontWeight: 850 }}>{labels.stockSnapshot}</Typography></Stack>
               {items.slice(0, 8).map((item) => <Stack key={item.id} direction="row" spacing={1} sx={{ justifyContent: "space-between" }}><Typography variant="body2" noWrap>{item.name}</Typography><Chip size="small" label={warehouseId ? item.balances[warehouseId] ?? "0" : "0"} /></Stack>)}
             </Stack>
-          </Paper>
+          </WorkspaceSurface>
         </Grid>
       </Grid>
 
-      <Paper variant="outlined" sx={{ overflow: "hidden" }}>
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center", p: 2 }}><ReceiptLongOutlined color="primary" /><Typography variant="h6" sx={{ fontWeight: 850 }}>{labels.recent}</Typography></Stack>
+      <WorkspaceSurface title={labels.recent}>
         <TableContainer>
           <Table size="small">
             <TableHead><TableRow><TableCell>{labels.document}</TableCell><TableCell>{labels.type}</TableCell><TableCell>{labels.status}</TableCell><TableCell>{labels.warehouse}</TableCell><TableCell>{labels.party}</TableCell><TableCell>{labels.lines}</TableCell></TableRow></TableHead>
@@ -452,7 +459,7 @@ export function OperationsWorkspace({
             </TableBody>
           </Table>
         </TableContainer>
-      </Paper>
+      </WorkspaceSurface>
 
       <Snackbar open={Boolean(feedback)} autoHideDuration={5000} onClose={() => setFeedback(null)} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
         {feedback ? <Alert onClose={() => setFeedback(null)} severity={feedback.severity} variant="filled" sx={{ width: "100%" }}>{feedback.message}</Alert> : undefined}

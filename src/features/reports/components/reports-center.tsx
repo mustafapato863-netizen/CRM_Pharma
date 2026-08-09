@@ -650,7 +650,9 @@ function AlertPanel({ summaries }: { summaries: ReportSummary[] }) {
           aria-label={`${t("alerts")}: ${total}`}
         >
           <Box sx={{ width: 42, height: 42, borderRadius: "50%", bgcolor: "background.paper", display: "grid", placeItems: "center" }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 900 }}>{total}</Typography>
+            <Typography component="span" variant="subtitle2" sx={{ fontWeight: 900 }}>
+              {total}
+            </Typography>
           </Box>
         </Box>
       }

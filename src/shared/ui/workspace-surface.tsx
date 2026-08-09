@@ -8,6 +8,7 @@ type WorkspaceSurfaceProps = {
   description?: string;
   actions?: ReactNode;
   className?: string;
+  contentPadding?: boolean;
 };
 
 /**
@@ -20,6 +21,7 @@ export function WorkspaceSurface({
   description,
   actions,
   className,
+  contentPadding = false,
 }: WorkspaceSurfaceProps) {
   return (
     <Paper
@@ -53,7 +55,7 @@ export function WorkspaceSurface({
         >
           <Stack spacing={0.25} sx={{ minWidth: 0 }}>
             {title ? (
-              <Typography variant="subtitle1" sx={{ fontWeight: 850 }}>
+              <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 850 }}>
                 {title}
               </Typography>
             ) : null}
@@ -66,7 +68,11 @@ export function WorkspaceSurface({
           {actions ? <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>{actions}</Stack> : null}
         </Stack>
       ) : null}
-      {children}
+      {contentPadding ? (
+        <Stack spacing={2} sx={{ p: { xs: 1.75, sm: 2.25 } }}>
+          {children}
+        </Stack>
+      ) : children}
     </Paper>
   );
 }

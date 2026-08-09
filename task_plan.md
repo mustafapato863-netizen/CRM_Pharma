@@ -135,3 +135,29 @@ Install the project dependencies, configure the existing `.env` for the new data
 - [logged] The helper-managed audit server dropped the connection during credentials navigation; use a foreground production server for the audit, matching the proven E2E approach.
 - [logged] The failed helper left the exact port listener active; stopped only that listener before starting the foreground audit server.
 - [logged] The foreground audit server used the repository's default `NEXTAUTH_URL` (`localhost:3000`), so credentials redirect attempted that unavailable host; restart with `NEXTAUTH_URL` set to the audit origin.
+
+## Global Design System and Industry RBAC/RLS
+
+- [completed] Audit the current token/theme/component architecture, role model, tenant model, and affected workflows
+- [completed] Define one three-layer ZainX token contract and reusable workspace/form/filter/table component patterns
+- [completed] Implement the global design-system foundation and migrate the reported inventory/operations surfaces
+- [completed] Add industry-aware role templates and an admin assignment workflow with tenant-safe authorization boundaries
+- [completed] Add database/API authorization support that is compatible with PostgreSQL RLS and preserves existing data
+- [completed] Verify responsive, RTL, accessibility, tests, Prisma migration safety, and production build
+- [completed] Review the final diff and document deployment/migration boundaries
+
+### Decisions
+
+- Treat industry roles as templates that expand to explicit capabilities; never use the industry label itself as authorization.
+- Keep tenant isolation mandatory and independent from role permissions so a role cannot cross organization boundaries.
+- Build global UI primitives first, then migrate the three reported surfaces as reference implementations for the rest of the product.
+
+### Errors Encountered
+
+- [logged] Expected NextAuth augmentation at `src/shared/types/next-auth.d.ts`, but the file does not exist; locate the declaration via `rg --files` before editing.
+- [logged] A PowerShell `rg` alternation for the NextAuth declaration was parsed as a pipeline because of quoting; switch to `Get-ChildItem` + `Select-String` for this Windows-specific lookup.
+- [logged] The first unit-test patch assumed a test title that differs from the file; inspect the short test file and apply the additions against its actual structure.
+- [logged] Integration tests use a separate test database that had not received the new membership migration; locate the test DB setup and deploy migrations there before rerunning. Cleanup errors are secondary effects of setup failing before records were created.
+- [logged] Windows wildcard lookup assumed `vitest.config.ts` and `tests/setup.ts`, but this repo uses different filenames; enumerate with `rg --files` before the next lookup.
+- [logged] After migrating the test database, legacy integration fixtures created new memberships without membership capabilities, so fresh authorization correctly denied them. Update fixtures and seed data to the new membership-scoped contract instead of weakening the runtime fallback.
+- [logged] The first production geometry rerun found semantic heading-order violations in the shared workspace title and a reports metric. Corrected their HTML elements and reran the complete geometry/Axe sweep successfully.

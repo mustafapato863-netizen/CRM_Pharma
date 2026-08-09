@@ -2,6 +2,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import type { NextAuthOptions } from "next-auth";
 import bcrypt from "bcrypt";
 import { prisma } from "@/lib/prisma";
+import { normalizePermissionMap } from "@/lib/permissions";
 
 const DEFAULT_TENANT_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -38,7 +39,15 @@ export const authOptions: NextAuthOptions = {
               where: { status: "ACTIVE" },
               orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
               take: 1,
-              select: { tenantId: true, role: true, branchId: true },
+              select: {
+                tenantId: true,
+                role: true,
+                branchId: true,
+                roleTemplateKey: true,
+                permissions: true,
+                dataScope: true,
+                tenant: { select: { industryProfile: true } },
+              },
             },
           },
         });
@@ -48,10 +57,11 @@ export const authOptions: NextAuthOptions = {
         const isValid = await bcrypt.compare(password, user.passwordHash);
         if (!isValid) return null;
 
-        const permissions =
-          user.permissions && typeof user.permissions === "object"
-            ? (user.permissions as Record<string, boolean>)
-            : {};
+        const membership = user.memberships[0];
+        const membershipPermissions = normalizePermissionMap(membership?.permissions);
+        const permissions = Object.keys(membershipPermissions).length
+          ? membershipPermissions
+          : normalizePermissionMap(user.permissions);
 
         return {
           id: user.id,
@@ -59,9 +69,12 @@ export const authOptions: NextAuthOptions = {
           permissions,
           isActive: true,
           isPlatformAdmin: user.isPlatformAdmin,
-          tenantId: user.memberships[0]?.tenantId ?? DEFAULT_TENANT_ID,
-          tenantRole: user.memberships[0]?.role ?? "VIEWER",
-          branchId: user.memberships[0]?.branchId ?? null,
+          tenantId: membership?.tenantId ?? DEFAULT_TENANT_ID,
+          tenantRole: membership?.role ?? "VIEWER",
+          branchId: membership?.branchId ?? null,
+          roleTemplateKey: membership?.roleTemplateKey ?? "general.viewer",
+          dataScope: membership?.dataScope ?? "TENANT",
+          industryProfile: membership?.tenant.industryProfile ?? "GENERAL",
         };
       },
     }),
@@ -76,6 +89,9 @@ export const authOptions: NextAuthOptions = {
           tenantId: string;
           tenantRole: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
           branchId?: string | null;
+          roleTemplateKey: string;
+          dataScope: "TENANT" | "BRANCH";
+          industryProfile: "PHARMACY" | "FOOD_MANUFACTURING" | "GENERAL_MANUFACTURING" | "WHOLESALE" | "RETAIL" | "RESTAURANT" | "GENERAL";
           isPlatformAdmin: boolean;
         };
 
@@ -85,6 +101,9 @@ export const authOptions: NextAuthOptions = {
         (token as any).tenantId = typedUser.tenantId;
         (token as any).tenantRole = typedUser.tenantRole;
         (token as any).branchId = typedUser.branchId ?? null;
+        (token as any).roleTemplateKey = typedUser.roleTemplateKey;
+        (token as any).dataScope = typedUser.dataScope;
+        (token as any).industryProfile = typedUser.industryProfile;
         (token as any).isPlatformAdmin = typedUser.isPlatformAdmin;
       }
 
@@ -98,6 +117,9 @@ export const authOptions: NextAuthOptions = {
         session.user.tenantId = String((token as any).tenantId ?? DEFAULT_TENANT_ID);
         session.user.tenantRole = (token as any).tenantRole ?? "VIEWER";
         session.user.branchId = (token as any).branchId ?? null;
+        session.user.roleTemplateKey = (token as any).roleTemplateKey ?? "general.viewer";
+        session.user.dataScope = (token as any).dataScope ?? "TENANT";
+        session.user.industryProfile = (token as any).industryProfile ?? "GENERAL";
         session.user.isPlatformAdmin = Boolean((token as any).isPlatformAdmin);
       }
 

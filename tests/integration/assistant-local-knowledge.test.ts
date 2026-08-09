@@ -50,7 +50,16 @@ describe("local CRM assistant database retrieval", () => {
       },
     });
     await prisma.tenantMembership.create({
-      data: { tenantId, userId, role: "OWNER", status: "ACTIVE", isDefault: true },
+      data: {
+        tenantId,
+        userId,
+        role: "OWNER",
+        roleTemplateKey: "common.owner",
+        permissions: { dashboard: true, products: true, stock: true, expiryAlerts: true, parties: true, ledger: true, reports: true },
+        dataScope: "TENANT",
+        status: "ACTIVE",
+        isDefault: true,
+      },
     });
     await prisma.product.create({
       data: {

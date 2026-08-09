@@ -9,11 +9,9 @@ import {
   Box,
   Button,
   Chip,
-  Divider,
   Grid,
   IconButton,
   MenuItem,
-  Paper,
   Snackbar,
   Stack,
   Table,
@@ -42,6 +40,11 @@ import { arSD } from "@mui/x-data-grid/locales";
 import { useTranslations } from "next-intl";
 
 import { useLocale } from "@/shared/hooks/use-locale";
+import { AppPageHeader } from "@/shared/ui/app-page-header";
+import { ToolbarActionGroup } from "@/shared/ui/toolbar-action-group";
+import { WorkflowActionBar } from "@/shared/ui/workflow-action-bar";
+import { WorkflowNotice } from "@/shared/ui/workflow-notice";
+import { WorkspaceSurface } from "@/shared/ui/workspace-surface";
 import { createStockInAction } from "../actions/stock-in-actions";
 import { createStockOutAction } from "../actions/stock-out-actions";
 import { StockMetricCard } from "./stock-metric-card";
@@ -540,43 +543,11 @@ export function StockMovementQuickEntry({
       }}
     >
       <Stack spacing={{ xs: 2, md: 2.5 }}>
-        <Stack
-          direction={{ xs: "column", lg: "row" }}
-          spacing={2}
-          sx={{
-            alignItems: { xs: "flex-start", lg: "center" },
-            justifyContent: "space-between",
-          }}
-        >
-          <Box>
-            <Typography
-              component="h1"
-              variant="h5"
-              sx={{
-                fontWeight: 900,
-                letterSpacing: "-0.03em",
-                lineHeight: 1.1,
-              }}
-            >
-              {copy.quickTitle}
-            </Typography>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ mt: 0.4, maxWidth: 560, fontSize: 13 }}
-            >
-              {copy.quickDescription}
-            </Typography>
-          </Box>
-
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{
-              flexWrap: "wrap",
-              justifyContent: { xs: "flex-start", lg: "flex-end" },
-            }}
-          >
+        <AppPageHeader
+          title={copy.quickTitle}
+          description={copy.quickDescription}
+          action={
+          <ToolbarActionGroup>
             <Button
               variant="outlined"
               size="small"
@@ -605,8 +576,9 @@ export function StockMovementQuickEntry({
             >
               {copy.post}
             </Button>
-          </Stack>
-        </Stack>
+          </ToolbarActionGroup>
+          }
+        />
 
         <Grid container spacing={1.5}>
           <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
@@ -647,29 +619,8 @@ export function StockMovementQuickEntry({
           </Grid>
         </Grid>
 
-        <Paper
-          variant="outlined"
-          sx={{
-            overflow: "hidden",
-            bgcolor: "background.paper",
-          }}
-        >
-          <Box
-            sx={{
-              px: { xs: 2, md: 2.5 },
-              py: 1.75,
-              borderBottom: "1px solid",
-              borderColor: "divider",
-              backgroundImage:
-                "linear-gradient(135deg, color-mix(in srgb, var(--mui-palette-primary-main) 6%, transparent), transparent 58%)",
-            }}
-          >
-            <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 850 }}>
-              {copy.defaults}
-            </Typography>
-          </Box>
-
-          <Stack spacing={1.75} sx={{ p: { xs: 2, md: 2.5 } }}>
+        <WorkspaceSurface title={copy.defaults} contentPadding>
+          <Stack spacing={1.75}>
             <Grid container spacing={1.25} sx={{ alignItems: "stretch" }}>
               <Grid size={{ xs: 12, sm: 6, lg: 2 }}>
                 <TextField
@@ -749,7 +700,7 @@ export function StockMovementQuickEntry({
                   onClick={() => addRow()}
                   sx={{
                     ...topActionButtonSx,
-                    minHeight: 38,
+                    minHeight: "var(--ds-control-height)",
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -758,60 +709,20 @@ export function StockMovementQuickEntry({
               </Grid>
             </Grid>
 
-            <Alert
-              severity="info"
-              variant="outlined"
-              sx={{
-                borderRadius: 1.75,
-                bgcolor:
-                  "color-mix(in srgb, var(--mui-palette-primary-main) 4%, var(--mui-palette-background-paper))",
-                "& .MuiAlert-message": { width: "100%" },
-              }}
-            >
-              <Typography component="div" variant="subtitle2" sx={{ fontWeight: 800 }}>
-                {copy.automationTitle}
-              </Typography>
-              <Typography variant="body2">{copy.automationText}</Typography>
-            </Alert>
+            <WorkflowNotice title={copy.automationTitle}>
+              {copy.automationText}
+            </WorkflowNotice>
           </Stack>
-        </Paper>
+        </WorkspaceSurface>
 
         {canCreateIn || canCreateOut ? null : (
           <Alert severity="warning">{copy.noPermission}</Alert>
         )}
 
-        <Paper
-          variant="outlined"
-          sx={{
-            overflow: "hidden",
-            bgcolor: "background.paper",
-          }}
-        >
-          <Stack
-            direction={{ xs: "column", lg: "row" }}
-            spacing={1.5}
-            sx={{
-              alignItems: { xs: "flex-start", lg: "center" },
-              justifyContent: "space-between",
-              px: { xs: 2, md: 2.5 },
-              py: 1.75,
-              backgroundImage:
-                "linear-gradient(180deg, color-mix(in srgb, var(--mui-palette-primary-main) 6%, transparent), transparent 100%)",
-            }}
-          >
-            <Box>
-              <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 850 }}>
-                {copy.gridTitle}
-              </Typography>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mt: 0.25, fontSize: 13 }}
-              >
-                {copy.gridHint}
-              </Typography>
-            </Box>
-
+        <WorkspaceSurface
+          title={copy.gridTitle}
+          description={copy.gridHint}
+          actions={
             <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
               <Button
                 variant="outlined"
@@ -825,9 +736,8 @@ export function StockMovementQuickEntry({
                 {copy.clearEmptyRows}
               </Button>
             </Stack>
-          </Stack>
-
-          <Divider />
+          }
+        >
 
           <QuickEntryTable
             rows={rows}
@@ -847,30 +757,8 @@ export function StockMovementQuickEntry({
             onKeyDown={handleInlineKeyDown}
           />
 
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: { xs: "stretch", md: "center" },
-              flexDirection: { xs: "column", md: "row" },
-              justifyContent: "space-between",
-              gap: 1.25,
-              px: { xs: 1.5, md: 2 },
-              py: 1.25,
-              borderTop: "1px solid",
-              borderColor: "divider",
-              bgcolor: "action.hover",
-            }}
-          >
-            <Button
-              variant="text"
-              size="small"
-              startIcon={<AddRounded />}
-              onClick={() => addRow()}
-              sx={{ alignSelf: { xs: "flex-start", md: "center" } }}
-            >
-              {copy.addNewRow}
-            </Button>
-
+          <WorkflowActionBar
+            summary={
             <Stack
               direction="row"
               spacing={0.75}
@@ -900,50 +788,33 @@ export function StockMovementQuickEntry({
                 variant="outlined"
               />
             </Stack>
+            }
+            actions={
+              <ToolbarActionGroup>
+                <Button
+                  variant="outlined"
+                  startIcon={<AddRounded />}
+                  onClick={() => addRow()}
+                >
+                  {copy.addNewRow}
+                </Button>
+                <Button
+                  variant="contained"
+                  startIcon={<UploadRounded />}
+                  disabled={posting}
+                  onClick={postRows}
+                >
+                  {copy.post} {summary.valid ? `(${summary.valid})` : ""}
+                </Button>
+              </ToolbarActionGroup>
+            }
+          />
+        </WorkspaceSurface>
 
-            <Button
-              variant="contained"
-              size="small"
-              startIcon={<UploadRounded />}
-              disabled={posting}
-              onClick={postRows}
-              sx={{ minHeight: 38 }}
-            >
-              {copy.post} {summary.valid ? `(${summary.valid})` : ""}
-            </Button>
-          </Box>
-        </Paper>
-
-        <Paper
-          variant="outlined"
-          sx={{
-            overflow: "hidden",
-            bgcolor: "background.paper",
-          }}
-        >
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={1}
-            sx={{
-              alignItems: { xs: "flex-start", sm: "center" },
-              justifyContent: "space-between",
-              px: { xs: 2, md: 2.5 },
-              py: 1.75,
-            }}
-          >
-            <Box>
-              <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 850 }}>
-                {copy.recent}
-              </Typography>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mt: 0.25, fontSize: 13 }}
-              >
-                {copy.recentHint}
-              </Typography>
-            </Box>
-
+        <WorkspaceSurface
+          title={copy.recent}
+          description={copy.recentHint}
+          actions={
             <Button
               component={Link}
               href="/inventory/movements"
@@ -952,9 +823,8 @@ export function StockMovementQuickEntry({
             >
               {copy.viewAllMovements}
             </Button>
-          </Stack>
-
-          <Divider />
+          }
+        >
 
           <Box sx={{ height: recentGridHeight, overflow: "hidden" }}>
             <DataGrid
@@ -1004,9 +874,9 @@ export function StockMovementQuickEntry({
                   flex: 0.75,
                 },
               ]}
-              density="compact"
-              rowHeight={38}
-              columnHeaderHeight={36}
+              density="standard"
+              rowHeight={44}
+              columnHeaderHeight={44}
               disableRowSelectionOnClick
               pageSizeOptions={[10, 20]}
               initialState={{
@@ -1064,7 +934,7 @@ export function StockMovementQuickEntry({
               }}
             />
           </Box>
-        </Paper>
+        </WorkspaceSurface>
       </Stack>
 
       <Snackbar
@@ -1130,7 +1000,7 @@ function QuickEntryTable({
         size="small"
         aria-label={copy.gridTitle}
         sx={{
-          minWidth: 1320,
+          minWidth: 1125,
           tableLayout: "fixed",
 
           "& .MuiTableCell-root": {
@@ -1160,25 +1030,25 @@ function QuickEntryTable({
             <TableCell align="center" sx={{ width: 48 }}>
               {copy.line}
             </TableCell>
-            <TableCell sx={{ width: 146 }}>{copy.movementType}</TableCell>
-            <TableCell sx={{ width: 250 }}>{productLabel}</TableCell>
-            <TableCell sx={{ width: 166 }}>{batchLabel}</TableCell>
-            <TableCell sx={{ width: 150 }}>{expiryLabel}</TableCell>
-            <TableCell align="right" sx={{ width: 112 }}>
+            <TableCell sx={{ width: 120 }}>{copy.movementType}</TableCell>
+            <TableCell sx={{ width: 190 }}>{productLabel}</TableCell>
+            <TableCell sx={{ width: 130 }}>{batchLabel}</TableCell>
+            <TableCell sx={{ width: 125 }}>{expiryLabel}</TableCell>
+            <TableCell align="right" sx={{ width: 90 }}>
               {quantityLabel}
             </TableCell>
-            <TableCell align="center" sx={{ width: 78 }}>
+            <TableCell align="center" sx={{ width: 64 }}>
               {copy.unit}
             </TableCell>
-            <TableCell align="right" sx={{ width: 108 }}>
+            <TableCell align="right" sx={{ width: 80 }}>
               {copy.available}
             </TableCell>
-            <TableCell sx={{ width: 156 }}>{copy.reason}</TableCell>
-            <TableCell sx={{ width: 140 }}>{copy.status}</TableCell>
+            <TableCell sx={{ width: 120 }}>{copy.reason}</TableCell>
+            <TableCell sx={{ width: 110 }}>{copy.status}</TableCell>
             <TableCell
               align="center"
               aria-label={copy.delete}
-              sx={{ width: 56 }}
+              sx={{ width: 48 }}
             >
               <Box
                 component="span"
@@ -1425,8 +1295,8 @@ const quickEntryFieldSx = {
   width: "100%",
 
   "& .MuiOutlinedInput-root": {
-    height: 36,
-    borderRadius: 1.25,
+    height: "var(--ds-control-height)",
+    borderRadius: "var(--ds-control-radius)",
     bgcolor: "background.paper",
     transition: "border-color 140ms ease, box-shadow 140ms ease",
 
@@ -1463,8 +1333,8 @@ const quickEntryFieldSx = {
 } as const;
 
 const topActionButtonSx = {
-  minHeight: 34,
-  borderRadius: 1.5,
+  minHeight: "var(--ds-control-height)",
+  borderRadius: "var(--ds-control-radius)",
   px: 1.35,
   fontSize: 13,
   fontWeight: 750,

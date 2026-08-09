@@ -15,7 +15,7 @@ const sourceTenantTable = "Tenant";
 const tenantScoped = '"tenantId" = $1';
 const tableSpecs = [
   { key: "branches", table: "Branch" },
-  { key: "memberships", table: "TenantMembership", columns: '"id", "userId", "branchId", "role", "status", "isDefault", "createdAt"' },
+  { key: "memberships", table: "TenantMembership", columns: '"id", "userId", "branchId", "role", "roleTemplateKey", "permissions", "dataScope", "status", "isDefault", "createdAt"' },
   { key: "products", table: "Product" },
   { key: "batches", table: "Batch" },
   { key: "parties", table: "parties" },
