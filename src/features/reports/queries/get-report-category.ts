@@ -428,12 +428,23 @@ export async function getReportsSummary() {
   const lowStockCount = currentInventory.filter((item) =>
     item.currentQuantity.lte(10),
   ).length;
+  const expiringSoonCount = currentInventory.filter(
+    (item) =>
+      item.expiryDate &&
+      item.expiryDate >= new Date() &&
+      item.expiryDate <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) &&
+      item.currentQuantity.gt(0),
+  ).length;
   const expiredCount = currentInventory.filter(
     (item) =>
       item.expiryDate &&
       item.expiryDate < new Date() &&
       item.currentQuantity.gt(0),
   ).length;
+  const inventoryValue = currentInventory.reduce(
+    (total, item) => total + Number(item.currentQuantity) * item.purchaseCost,
+    0,
+  );
   const sales = Number(salesTotal._sum.grandTotal ?? 0);
   const purchases = Number(purchasesTotal._sum.grandTotal ?? 0);
 
@@ -459,9 +470,19 @@ export async function getReportsSummary() {
       helper: "Active product records",
     },
     {
+      title: "Inventory Value",
+      value: inventoryValue.toFixed(2),
+      helper: "Current quantity at purchase cost",
+    },
+    {
       title: "Low Stock",
       value: String(lowStockCount),
       helper: "Batches at or below threshold",
+    },
+    {
+      title: "Expiring Soon",
+      value: String(expiringSoonCount),
+      helper: "Batches expiring within 30 days",
     },
     {
       title: "Expired Items",

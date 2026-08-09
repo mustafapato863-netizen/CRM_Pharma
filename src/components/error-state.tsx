@@ -13,7 +13,7 @@ export function ErrorState({ title, description, onRetry }: { title?: string; de
       sx={{ alignItems: "flex-start" }}
     >
       <Stack spacing={0.5}>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{title ?? messages.states.errorTitle}</Typography>
+        <Typography component="h1" variant="subtitle2" sx={{ fontWeight: 700 }}>{title ?? messages.states.errorTitle}</Typography>
         {description ? <Typography variant="body2" color="text.secondary">{description}</Typography> : null}
       </Stack>
     </Alert>

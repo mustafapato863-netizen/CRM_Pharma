@@ -1,47 +1,116 @@
-# سجل التنفيذ
+# Progress Log: CRM_Pharma
 
-## 2026-08-02
-- تم اختيار مهارات التخطيط والتنفيذ والمراجعة.
-- تم فحص حالة Git واكتشاف تغييرات محلية سابقة يجب الحفاظ عليها.
-- تم إنشاء ملفات الخطة والنتائج والتقدم.
-- المرحلة الحالية: تدقيق نقاط الدمج.
-- تمت إضافة schema وmigration `20260802190607_assistant_knowledge` وتطبيقها على قاعدة البيانات المحلية.
-- تمت إضافة تسجيل الأسئلة، البحث الداخلي، إجراءات الأدمن، صفحة `/assistant-insights`، وترجمات الواجهة.
-- `npm run typecheck` و`npm run lint` نجحا.
-- محاولة build الأولى تجاوزت مهلة 180 ثانية بدون رسالة خطأ واضحة؛ تحتاج محاولة أطول للتحقق.
-- build نجح بعد مهلة 360 ثانية، وظهر route `/assistant-insights` ضمن routes المنتجة.
-- `npm run test:unit`: 3 files, 11 tests passed.
-- E2E باستخدام Microsoft Edge: smoke `5/5` وRTL `1/1` passed مع worker واحد.
-- `npx prisma validate` و`git diff --check` نجحا.
-- بعد تقييد client tracking على `LOCAL` فقط: `npm run typecheck` نجح، وESLint على الملفات الجديدة والمتأثرة نجح، وunit tests `11/11` نجحت.
-- full lint الأخير تجاوز المهلة بسبب بطء/ضغط البيئة، بينما كان قد نجح قبل التعديل الأمني الأخير؛ تم تشغيل lint المستهدف بعده بنجاح.
-- المرحلة الحالية: التنفيذ مكتمل، مع إبقاء ملف ZIP الموجود من المستخدم دون لمس.
-- تمت إضافة المرجع الإنجليزي الشامل `docs/multi-industry-saas-master-plan.md` وربطه من `README.md` ليكون مصدر الحقيقة للتحول متعدد الصناعات وSaaS.
-- تمت إضافة `docs/implementation-phases.md` كخطة تنفيذ مستقلة من Phase 0 إلى Phase 8، مع dependencies وdeliverables وtests وexit criteria وrelease gates.
+## Session
 
-## Design System Implementation - 2026-08-03
-- تمت إعادة بناء طبقة التصميم باتجاه Modern Operational Intelligence: gradient mesh canvas، layered surfaces، hero workspaces، semantic colors، elevations، radii، motion، z-index، وcomponent tokens تحت `src/shared/theme/tokens`.
-- تم ربط MUI وchart theme والـ global CSS بالـ tokens الجديدة، مع دعم light/dark وRTL/LTR دون تغيير قواعد العمل.
-- تم تحسين الـ application shell والـ sidebar والـ navbar والـ assistant layering، بما في ذلك collapsed sidebar ومساحات المحتوى والـ Arabic geometry.
-- تم إضافة `AmbientPageCanvas` و`HeroInsightPanel` وتحسين `AppPageHeader` و`MetricCard` و`AppDataGrid`، وتركيب dashboard مرجعي بتدرج حديث وKPI hierarchy أوضح.
-- تم تشغيل `npm run lint` و`npm run typecheck` و`npm run test:unit` (20/20) و`npm run test:integration` (16/16) و`npm run build`، وPlaywright smoke/RTL (6/6) بنجاح.
-- بوابة الإصدار التطويرية أوضحت 3 متطلبات خارجية معلقة: restore drill evidence وsecurity review وload test؛ لا يتم اعتبارها ناجحة دون أدلة فعلية من بيئة release.
-## Application-wide UI Consistency Pass - 2026-08-03
-- Selected `planning-with-files`, `ui-design-system`, and `ui-ux-pro-max`.
-- Started audit of shared page primitives and authenticated routes.
-- Initial finding: the dashboard system is available, but page-level composition drift remains the main source of inconsistency.
-- Fixed the shared MUI radius-token bug: numeric radius values in `sx` were scaling by the theme radius and producing oversized capsules. Component radius tokens now use CSS pixel strings.
-- Added `WorkspaceSurface` for operational table/form surfaces, removed the nested clipped DataGrid shell, and aligned page headers/filter toolbars with the dashboard gradient surface language.
-- Repaired Arabic catalog labels that were stored as mojibake.
-- Captured representative Edge screenshots for products, batches, parties, catalog, purchases, and sales in English and Arabic; visual review confirmed corrected geometry and no clipped table surface.
-- Final verification passed: `npm run typecheck`, `npm run lint`, `npm run test:unit` (20/20), `npm run build`, and production Edge smoke/RTL (6/6).
+- Started setup investigation.
+- Created planning files.
+- Confirmed the app uses Next.js + Prisma + PostgreSQL.
+- Found an environment file named `env`, not `.env`; this is likely preventing automatic dotenv loading.
+- Confirmed dependencies are already checked in/installed locally.
+- The configured database target is `localhost:5432/CRM_DB` (credentials withheld).
+- Node `24.12.0` and npm `11.6.2` are below the versions declared by the project.
+- Renamed `env` to `.env` without changing its contents.
+- `npm ci` failed safely before installation because `package-lock.json` is out of sync with `package.json`; it also reported the Node/npm engine mismatch.
+- Refreshed `package-lock.json` with npm's package-lock-only mode.
+- The following clean install timed out; partial-install state is being checked before choosing the next attempt.
+- Re-ran the install with lifecycle scripts disabled; 775 packages installed successfully.
+- Generated Prisma Client successfully.
+- Confirmed `.env` credentials are non-placeholder without exposing values.
+- Confirmed PostgreSQL connectivity; all 13 repository migrations are pending on `CRM_DB`.
+- Applied all 13 migrations successfully.
+- Found the documented seed command was unconfigured; added the existing seed entrypoint to Prisma config and will install its missing `tsx` runner.
+- Installed `tsx` and attempted seeding; it failed immediately because the Prisma singleton imports the undeclared `server-only` package.
+- Added `server-only` to runtime dependencies; the seed then failed as expected because that marker package cannot run in a standalone Node process.
+- Updated `prisma/seed.ts` to use a standalone Prisma adapter/pool and successfully seeded `CRM_DB`.
+- `npm run check` passed completely: lint, typecheck, all 22 unit tests, Prisma generation, and production build.
+- Integration tests exposed a test-runner configuration gap: Vitest was not loading `.env`; release checks passed required gates but reported three non-setup evidence items as pending.
+- Added dotenv loading to Vitest; all 7 integration files and 16 tests passed.
+- Verified a live dev server response (`/login` returned HTTP 200) and stopped the temporary server.
+- Restored generated `tsconfig.tsbuildinfo`; only intentional setup/configuration files remain modified.
+- Started runtime/tooling upgrade phase: target Node `24.15.x`, npm `11.12.x`, and optional PM2 if missing.
+- Attempted to install Node.js LTS `24.18.1` via Winget; the installer command timed out after 184 seconds.
+- Upgraded global npm successfully to `11.12.1`; Node remains at `24.12.0` while the stalled MSI is resolved.
+- Stopped the stalled Winget process; the MSI child could not be stopped due to access protection, so the plan changed to the official user-local ZIP distribution.
+- Installed and checksum-verified the official Node.js `24.18.1` ZIP, updated the user PATH, and upgraded npm to `11.12.1`.
+- Installed PM2 `7.0.3` globally and verified the runtime/tool resolution with a simulated fresh shell.
+- Re-ran the full project check under Node `24.18.1` / npm `11.12.1`; all checks and the production build passed.
+- Re-ran integration tests and Prisma migration status under the upgraded runtime; both passed.
+- Restored generated TypeScript build metadata. Temporary archive cleanup was blocked by policy, so it remains in the OS temp directory only.
+- Started full UI/UX, frontend, and backend audit using the existing local admin account and seeded data without resetting the database.
+- Existing Playwright E2E suite was attempted with `admin` / `admin@123`; all six tests were blocked by the missing Chromium executable before navigating to the app.
+- Installed the required Playwright Chromium browser bundle successfully.
+- Confirmed the webapp-testing Python harness needs the missing `playwright` package before the visual audit can run.
+- Installed Python Playwright and its browser runtime; the first helper-managed production server connection dropped before browser login, so the server will be run in a foreground cell for diagnosis.
+- Re-ran the visual audit with a foreground production server and correct `NEXTAUTH_URL`; the audit completed and saved `audit/full-ui/results/report.json` plus 92 screenshots.
+- Completed authenticated route coverage, smoke checks, RTL checks, responsive screenshots, console/page/network capture, and visual inspection of representative desktop/mobile pages.
+- Confirmed the existing Playwright suite passes all 6 tests with the requested admin credentials.
+- Found one concrete platform breadcrumb defect: the tenants page is `/platform/tenants`, but its `Platform` breadcrumb points to missing `/platform` and generated RSC navigation receives 404 responses.
+- Found mobile touch-target and heuristic unlabeled-control flags for follow-up; no uncaught page errors or body-level horizontal overflow were observed.
+- Completed the full audit and prepared the findings for handoff; no application code or database data was changed during the audit.
+- Started the enhancement pass requested after the audit, keeping the database untouched.
+- Fixed breadcrumb generation so the platform namespace is not rendered as a link to missing `/platform`.
+- Raised shared MUI buttons, icon buttons, inputs, sidebar items, language/theme controls, and navigation controls to the 44px touch-target baseline.
+- Added accessible names to shared search fields and navbar search inputs.
+- Added a dedicated mobile card layout for dashboard recent movements while keeping the full table for larger screens.
+- Initial typecheck caught the MUI v7 `TextField.inputProps` API mismatch; migrated the accessible-name additions to `slotProps.htmlInput`.
+- Focused Chromium verification passed at desktop and 375px mobile: no page/console errors, no horizontal overflow, mobile cards visible, desktop table hidden on mobile, and the invalid `/platform` breadcrumb link removed.
+- The focused geometry probe identified the mobile account-menu trigger as the last small/unlabeled control; added the localized `Account menu` name and raised it to 44px.
+- Production verification initially hit a stale orphaned audit server after rebuilding; stopped the exact process, reran against the fresh build, and confirmed the account trigger now has the localized label and 44px height. Its mobile width will be aligned to 44px in the final touch-target pass.
+- The final verifier encountered an overly strict table-selector assumption after the responsive change; made the verifier handle an absent mobile table node safely before rerunning.
+- Final production verification passed: valid breadcrumb links only, mobile cards visible, table hidden at 375px, body width 375px, zero small interactive controls, and zero console/page errors.
+- Final `npm run check` passed: lint, typecheck, 22 unit tests, Prisma generation, and production build. Integration tests passed: 7 files/16 tests. E2E passed: 6/6 tests.
+- Final mobile screenshot inspection confirms the movement cards are readable and preserve the existing visual system.
+- Started the AI assistant enhancement pass: added dialog semantics, live message-region semantics, focus-on-open/focus-restore-on-close, Escape dismissal, trigger state metadata, labeled composer input, and labeled settings dialog.
+- Added `tests/e2e/assistant.spec.ts` covering the assistant open/focus/log/Escape interaction.
+- Assistant E2E caught omitted `aria-expanded` on the closed trigger; changed the attribute to explicit string values for stable accessible-state output.
+- One E2E command used the optional unbuilt `.next-e2e` directory; rerun is configured against the verified `.next` production build.
+- Focused assistant browser artifacts captured at desktop and mobile; visual inspection confirms the panel and composer remain usable.
+- Final assistant validation passed: lint/typecheck, build, 22 unit tests, 16 integration tests, and 7/7 E2E tests including `tests/e2e/assistant.spec.ts`.
+- AI assistant enhancement phase complete. API-key localStorage/direct-provider fallback remains explicitly documented for a future server-side security pass.
+- Started local AI knowledge enhancement: inspected the assistant action, tenant context, permission map, stock quantity helper, expiry queries, party financial service, and assistant question/knowledge schema.
+- Confirmed the existing reviewed knowledge articles and question counters can continue to feed the local learning loop while live CRM answers are added at the server action boundary.
+- Added `src/features/assistant/utils/local-crm-knowledge.ts` with deterministic English/Arabic intent routing and tenant/permission-safe read-only CRM retrieval.
+- Added live local answers for product stock, low stock, expiry, party balances, recent movements, unpaid/overdue balances, and dashboard summaries; all queries select bounded operational fields and never expose credentials.
+- Updated `askAssistantAction` to return `LOCAL` answers before reviewed FAQ or external provider fallback, and updated the assistant system prompt to recognize supplied live context.
+- Added unit intent coverage and database-backed integration coverage for derived stock, expiry, party balance, permission denial, server-action routing, and LOCAL question tracking.
+- Focused local AI validation passed: typecheck, ESLint, 25 unit tests, and 7 local assistant integration tests.
+- Full project check passed after local AI work: lint, typecheck, 25 unit tests, Prisma generation, and production build.
+- Full integration suite passed: 8 files and 20 tests.
+- Production E2E passed: 8/8 tests, including live assistant database retrieval from the seeded admin session.
+- Confirmed the Playwright server left port 3100 free; no long-running audit server remains.
+- Local AI knowledge enhancement complete. The remaining documented security item is the legacy browser `localStorage` external-provider fallback; supported local database answers work without that key.
+- Started a fresh full-app rating refresh against the current post-local-AI build.
+- Bundle budgets passed and Prisma confirmed the schema is current.
+- `npm audit --omit=dev --audit-level=high` found 4 high and 5 total dependency vulnerabilities; no automatic fix was applied because the suggested forced fixes include breaking changes.
+- The code-review quality checker passed with zero findings after forcing UTF-8 output for its Windows emoji banner.
+- The strict release gate remains blocked by three explicit operational evidence items: backup restore, security review, and load test.
+- Fresh production E2E passed 8/8, including the live local AI question. The full visual wrapper reproduced its known connection/lifecycle failure; the exact leftover listener was verified as this project’s Next process and stopped safely.
+- Full app rating complete: 7.6/10 staging/release-candidate quality; 6.8/10 production readiness.
 
-## SaaS Subscription Pricing Experience - 2026-08-03
-- Added a browser-local demo pricing catalog with Basic, Familiar (recommended), and Premium plans.
-- Added monthly, quarterly, and yearly durations with configurable discount percentages and calculated totals.
-- Rebuilt `/subscription` with a responsive pricing comparison, plan selection preview, trial/status alerts, and usage limits.
-- Added platform-admin `Pricing Studio` to `/platform/tenants` for editing monthly prices and duration discounts, with reset/apply actions.
-- Preserved the existing server-side tenant plan/status controls; demo pricing remains local-only until a billing provider is connected.
-- Repaired Arabic subscription labels, platform breadcrumbs, usage labels, and RTL number direction.
-- Added unit coverage for quarterly discounts and safe discount clamping.
-- Verification passed: `npm run typecheck`, `npm run lint`, `npm run test:unit` (22/22), `npm run build`, and production Edge visual smoke for English/Arabic subscription and pricing-admin pages.
+## Reports workspace redesign
+
+- Started the reports redesign from the supplied Arabic inventory-dashboard reference.
+- Captured the visual requirements as persistent findings before implementation: KPI-first hierarchy, filters, charts, quick actions, detail table, and RTL/responsive behavior.
+- Visual capture attempt 1 failed because the isolated server inherited `NEXTAUTH_URL` for the existing port-3000 server; the next attempt will override the callback URL explicitly.
+- Focused Playwright capture attempt 2 confirmed the same repository callback-url behavior; the test now returns to `/dashboard` on its own origin after the credentials request so `.env` remains untouched.
+- Implemented the reports workspace redesign: eight live KPI cards, searchable/date/type filters, inbound/outbound activity trend, category distribution, top-moving products, alert summary, quick reports/actions, and a detailed inventory table.
+- Added live inventory value and expiring-within-30-days metrics to the reports summary query without changing database data.
+- Added English/Arabic report labels and a focused `tests/e2e/reports-redesign.spec.ts` regression suite for desktop hierarchy, RTL, mobile overflow, and search filtering.
+- Production verification passed after rebuilding: lint, typecheck, production build, and 3/3 reports E2E tests. Final screenshots confirm the quick-report rail stays adjacent at desktop widths in both LTR and RTL, while the mobile layout remains stacked and overflow-free.
+
+## Production hardening
+
+- Started the 10/10 hardening implementation with security/AI as the first gate.
+- Completed server-only AI provider handling, safe admin provider status, sanitized errors, security headers, CSP nonce propagation, and the database/application health endpoint.
+- Added provider-security unit coverage; lint, typecheck, and 28 unit tests pass.
+- Added production E2E checks for `/api/health`, security headers, CSP nonce output, and HSTS behavior.
+- Production E2E exposed a stale default `.next` vendor artifact; the next verification run will use a fresh `.next-hardening` build.
+- Security/AI Phase 1 completed on a fresh `.next-hardening` production build: all 10 E2E tests passed, including the health endpoint, security headers/CSP nonce, seeded admin login, RTL, and live local AI.
+- Moved the middleware to `src/middleware.ts` so Next compiles it with this `src/app` project layout; the production manifest now reports the middleware and headers are observable.
+- Completed Phase 2 accessibility and responsive hardening: semantic heading hierarchy, native MUI labels, named progress indicators, readable table action headers, enforced touch targets, and route-wide responsive geometry/axe evidence.
+- Fresh production route sweep passed for 21 authenticated routes at seven widths with zero overflow, duplicate/heading/label/touch-target issues, and zero axe violations; evidence is recorded in `audit/release/route-geometry.json`.
+
+- Upgraded the verified release baseline to Next.js 16.3.0 after resolving the earlier server/client boundary failures; default Turbopack build, full 11/11 E2E, lint, typecheck, unit, and integration suites pass.
+- Migrated the security boundary from deprecated `src/middleware.ts` to Next 16 `src/proxy.ts`, updated the security-review evidence script, and fixed missing party metadata by using the existing `parties.details` translation.
+- Added reproducible backup/restore, security-review, authenticated load-test, bundle-evidence, and Lighthouse median scripts/artifacts. High/critical dependency audit findings are now zero.
+- Strict release gate is reduced to two measured performance blockers: 102 kB shared JS versus the 90 kB target and mobile Lighthouse performance median 70 versus 90; desktop performance and accessibility/best-practice scores pass.

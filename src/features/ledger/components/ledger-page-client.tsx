@@ -384,6 +384,9 @@ export function LedgerPageClient({
               onChange={(event) => setSearch(event.target.value)}
               placeholder={t("searchPlaceholder")}
               slotProps={{
+                htmlInput: {
+                  "aria-label": t("searchPlaceholder") || "Search ledger",
+                },
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">
@@ -523,6 +526,7 @@ export function LedgerPageClient({
       >
         {isPending ? (
           <LinearProgress
+            aria-label="Loading ledger entries"
             sx={{ position: "absolute", insetInline: 0, top: 0, zIndex: 2 }}
           />
         ) : null}

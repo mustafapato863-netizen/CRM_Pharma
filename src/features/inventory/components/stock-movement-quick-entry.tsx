@@ -664,7 +664,7 @@ export function StockMovementQuickEntry({
                 "linear-gradient(135deg, color-mix(in srgb, var(--mui-palette-primary-main) 6%, transparent), transparent 58%)",
             }}
           >
-            <Typography variant="subtitle2" sx={{ fontWeight: 850 }}>
+            <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 850 }}>
               {copy.defaults}
             </Typography>
           </Box>
@@ -768,7 +768,7 @@ export function StockMovementQuickEntry({
                 "& .MuiAlert-message": { width: "100%" },
               }}
             >
-              <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+              <Typography component="div" variant="subtitle2" sx={{ fontWeight: 800 }}>
                 {copy.automationTitle}
               </Typography>
               <Typography variant="body2">{copy.automationText}</Typography>
@@ -800,7 +800,7 @@ export function StockMovementQuickEntry({
             }}
           >
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 850 }}>
+              <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 850 }}>
                 {copy.gridTitle}
               </Typography>
               <Typography
@@ -932,7 +932,7 @@ export function StockMovementQuickEntry({
             }}
           >
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 850 }}>
+              <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 850 }}>
                 {copy.recent}
               </Typography>
               <Typography
@@ -1179,7 +1179,24 @@ function QuickEntryTable({
               align="center"
               aria-label={copy.delete}
               sx={{ width: 56 }}
-            />
+            >
+              <Box
+                component="span"
+                sx={{
+                  position: "absolute",
+                  width: 1,
+                  height: 1,
+                  p: 0,
+                  m: -1,
+                  overflow: "hidden",
+                  clip: "rect(0 0 0 0)",
+                  whiteSpace: "nowrap",
+                  border: 0,
+                }}
+              >
+                {copy.delete}
+              </Box>
+            </TableCell>
           </TableRow>
         </TableHead>
 

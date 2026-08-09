@@ -460,7 +460,7 @@ export function InvoiceWorkspace({
           sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" } }}
         >
           <Box>
-            <Typography variant="h5" sx={{ fontWeight: 850, letterSpacing: "-0.03em" }}>
+            <Typography component="h2" variant="h5" sx={{ fontWeight: 850, letterSpacing: "-0.03em" }}>
               {title}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -544,7 +544,7 @@ export function InvoiceWorkspace({
                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>
                     {t("invoiceTotal")}
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
+                  <Typography component="div" variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
                     {currency} {grandTotal.toLocaleString(locale, { minimumFractionDigits: 2 })}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
@@ -575,7 +575,7 @@ export function InvoiceWorkspace({
                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>
                     {t("paidAmount")}
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
+                  <Typography component="div" variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
                     {currency} {amountPaid.toLocaleString(locale, { minimumFractionDigits: 2 })}
                   </Typography>
                   <Box sx={{ mt: 0.5 }}>
@@ -619,7 +619,7 @@ export function InvoiceWorkspace({
                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>
                     {t(mode === "purchase" ? "dueAmount" : "balanceChange")}
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
+                  <Typography component="div" variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
                     {currency}{" "}
                     {mode === "purchase"
                       ? remainingBalance.toLocaleString(locale, { minimumFractionDigits: 2 })
@@ -679,7 +679,7 @@ export function InvoiceWorkspace({
                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>
                     {t(mode === "purchase" ? "totalItems" : "itemsCount")}
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
+                  <Typography component="div" variant="h5" sx={{ fontWeight: 850, mt: 0.5 }}>
                     {lineCount}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
@@ -701,7 +701,7 @@ export function InvoiceWorkspace({
         <Grid size={{ xs: 12, md: 6 }}>
           <Card variant="outlined" sx={{ height: "100%" }}>
             <CardContent sx={{ p: 2.25 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 2 }}>
+              <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 800, mb: 2 }}>
                 {t(mode === "purchase" ? "supplierInformation" : "customerInformation")}
               </Typography>
 
@@ -715,6 +715,19 @@ export function InvoiceWorkspace({
                     <TextField
                       {...params}
                       label={t(mode === "purchase" ? "supplierName" : "customerName")}
+                      slotProps={{
+                        ...params.slotProps,
+                        inputLabel: {
+                          ...params.slotProps.inputLabel,
+                          id: `${params.id}-label`,
+                          htmlFor: params.id,
+                        },
+                        htmlInput: {
+                          ...params.slotProps.htmlInput,
+                          "aria-label": t(mode === "purchase" ? "supplierName" : "customerName"),
+                          "aria-labelledby": `${params.id}-label`,
+                        },
+                      }}
                       variant="outlined"
                       size="small"
                     />
@@ -842,7 +855,7 @@ export function InvoiceWorkspace({
         <Grid size={{ xs: 12, md: 6 }}>
           <Card variant="outlined" sx={{ height: "100%" }}>
             <CardContent sx={{ p: 2.25 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 2 }}>
+              <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 800, mb: 2 }}>
                 {t("invoiceDetails")}
               </Typography>
 
@@ -952,9 +965,11 @@ export function InvoiceWorkspace({
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
             <TextField
               fullWidth
+              aria-label={t("scanBarcodePlaceholder")}
               placeholder={t("scanBarcodePlaceholder")}
               size="small"
               slotProps={{
+                htmlInput: { "aria-label": t("scanBarcodePlaceholder") },
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">
@@ -1013,7 +1028,7 @@ export function InvoiceWorkspace({
       {/* 5. Items Grid / Table Card */}
       <Card variant="outlined">
         <Box sx={{ p: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+          <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 800 }}>
             {t("invoiceItems")}
           </Typography>
           <Stack direction="row" spacing={1}>
@@ -1090,7 +1105,19 @@ export function InvoiceWorkspace({
                         value={products.find((p) => p.id === line.productId) || null}
                         onChange={(_, val) => updateLineItem(index, "productId", val ? val.id : "")}
                         renderInput={(params) => (
-                          <TextField {...params} variant="outlined" size="small" fullWidth />
+                          <TextField
+                            {...params}
+                            slotProps={{
+                              ...params.slotProps,
+                              htmlInput: {
+                                ...params.slotProps.htmlInput,
+                                "aria-label": t("product"),
+                              },
+                            }}
+                            variant="outlined"
+                            size="small"
+                            fullWidth
+                          />
                         )}
                         size="small"
                       />
@@ -1101,6 +1128,8 @@ export function InvoiceWorkspace({
                       <>
                         <TableCell>
                           <TextField
+                            aria-label={t("batchNumberShort")}
+                            slotProps={{ htmlInput: { "aria-label": t("batchNumberShort") } }}
                             value={line.batchNumber || ""}
                             onChange={(e) => updateLineItem(index, "batchNumber", e.target.value)}
                             size="small"
@@ -1110,6 +1139,8 @@ export function InvoiceWorkspace({
                         </TableCell>
                         <TableCell>
                           <TextField
+                            aria-label={t("expiryDate")}
+                            slotProps={{ htmlInput: { "aria-label": t("expiryDate") } }}
                             type="date"
                             value={line.expiryDate || ""}
                             onChange={(e) => updateLineItem(index, "expiryDate", e.target.value)}
@@ -1135,6 +1166,14 @@ export function InvoiceWorkspace({
                             renderInput={(params) => (
                               <TextField
                                 {...params}
+                                aria-label={t("batchNumberShort")}
+                                slotProps={{
+                                  ...params.slotProps,
+                                  htmlInput: {
+                                    ...params.slotProps.htmlInput,
+                                    "aria-label": t("batchNumberShort"),
+                                  },
+                                }}
                                 variant="outlined"
                                 size="small"
                                 placeholder={t("selectBatch")}
@@ -1156,6 +1195,10 @@ export function InvoiceWorkspace({
 
                     <TableCell>
                       <TextField
+                        aria-label={t("quantityShort")}
+                        slotProps={{
+                          htmlInput: { "aria-label": t("quantityShort"), min: 0 },
+                        }}
                         type="number"
                         value={line.quantity}
                         onChange={(e) =>
@@ -1163,11 +1206,17 @@ export function InvoiceWorkspace({
                         }
                         size="small"
                         fullWidth
-                        slotProps={{ htmlInput: { min: 0 } }}
                       />
                     </TableCell>
                     <TableCell>
                       <TextField
+                        aria-label={t(mode === "purchase" ? "unitCost" : "unitPrice")}
+                        slotProps={{
+                          htmlInput: {
+                            "aria-label": t(mode === "purchase" ? "unitCost" : "unitPrice"),
+                            min: 0,
+                          },
+                        }}
                         type="number"
                         value={line.unitPrice}
                         onChange={(e) =>
@@ -1175,11 +1224,14 @@ export function InvoiceWorkspace({
                         }
                         size="small"
                         fullWidth
-                        slotProps={{ htmlInput: { min: 0 } }}
                       />
                     </TableCell>
                     <TableCell>
                       <TextField
+                        aria-label={t("discount")}
+                        slotProps={{
+                          htmlInput: { "aria-label": t("discount"), min: 0 },
+                        }}
                         type="number"
                         value={line.discount}
                         onChange={(e) =>
@@ -1187,7 +1239,6 @@ export function InvoiceWorkspace({
                         }
                         size="small"
                         fullWidth
-                        slotProps={{ htmlInput: { min: 0 } }}
                       />
                     </TableCell>
                     <TableCell>
@@ -1226,7 +1277,7 @@ export function InvoiceWorkspace({
             // Purchase Footer: Notes & Attachments
             <Card variant="outlined" sx={{ height: "100%" }}>
               <CardContent sx={{ p: 2.25, display: "flex", flexDirection: "column", gap: 2 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+                <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 800 }}>
                   {t("notesAttachments")}
                 </Typography>
                 <TextField
@@ -1255,6 +1306,7 @@ export function InvoiceWorkspace({
                   <input
                     type="file"
                     multiple
+                    aria-label="Upload invoice attachments"
                     onChange={handleFileUpload}
                     style={{
                       position: "absolute",
@@ -1304,7 +1356,7 @@ export function InvoiceWorkspace({
             <Stack spacing={2} sx={{ height: "100%" }}>
               <Card variant="outlined">
                 <CardContent sx={{ p: 2 }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5 }}>
+                  <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5 }}>
                     {t("notes")}
                   </Typography>
                   <TextField
@@ -1322,7 +1374,7 @@ export function InvoiceWorkspace({
 
               <Card variant="outlined" sx={{ flexGrow: 1 }}>
                 <CardContent sx={{ p: 2 }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5 }}>
+                  <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5 }}>
                     {t("recentCustomers")}
                   </Typography>
                   <Stack spacing={1}>
@@ -1379,7 +1431,7 @@ export function InvoiceWorkspace({
           <Grid size={{ xs: 12, md: 4 }}>
             <Card variant="outlined" sx={{ height: "100%" }}>
               <CardContent sx={{ p: 2 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5 }}>
+                <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5 }}>
                     {t("quickActions")}
                 </Typography>
                 <Stack spacing={1.5}>
@@ -1414,7 +1466,7 @@ export function InvoiceWorkspace({
         <Grid size={{ xs: 12, md: mode === "purchase" ? 5 : 4 }}>
           <Card variant="outlined" sx={{ height: "100%" }}>
             <CardContent sx={{ p: 2.25, display: "flex", flexDirection: "column", gap: 1.75 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+              <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 800 }}>
                 {t(mode === "purchase" ? "invoiceSummary" : "saleSummary")}
               </Typography>
 
@@ -1457,7 +1509,7 @@ export function InvoiceWorkspace({
                       value={shippingCosts}
                       onChange={(e) => setShippingCosts(Math.max(0, parseFloat(e.target.value) || 0))}
                       sx={{ width: 100 }}
-                      slotProps={{ htmlInput: { style: { textAlign: "right" } } }}
+                      slotProps={{ htmlInput: { "aria-label": t("shippingOtherCosts"), style: { textAlign: "right" } } }}
                     />
                   </Box>
                 )}
@@ -1466,10 +1518,10 @@ export function InvoiceWorkspace({
               <Divider />
 
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 850 }}>
+                <Typography component="div" variant="subtitle1" sx={{ fontWeight: 850 }}>
                   {t("grandTotal")}
                 </Typography>
-                <Typography variant="h5" color="primary" sx={{ fontWeight: 900 }}>
+                <Typography component="div" variant="h5" color="primary" sx={{ fontWeight: 900 }}>
                   {currency} {grandTotal.toFixed(2)}
                 </Typography>
               </Box>
@@ -1484,7 +1536,7 @@ export function InvoiceWorkspace({
                   value={amountPaid}
                   onChange={(e) => setAmountPaid(Math.max(0, parseFloat(e.target.value) || 0))}
                   sx={{ width: 120 }}
-                  slotProps={{ htmlInput: { style: { textAlign: "right", color: "green", fontWeight: 700 } } }}
+                  slotProps={{ htmlInput: { "aria-label": t(mode === "purchase" ? "paidAmount" : "amountReceived"), style: { textAlign: "right", color: "green", fontWeight: 700 } } }}
                 />
               </Box>
 
@@ -1505,7 +1557,7 @@ export function InvoiceWorkspace({
                   alignItems: "center",
                 }}
               >
-                <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+                <Typography component="div" variant="subtitle2" sx={{ fontWeight: 800 }}>
                   {mode === "purchase"
                     ? t("remainingBalance")
                     : amountPaid >= grandTotal
@@ -1513,6 +1565,7 @@ export function InvoiceWorkspace({
                     : t("remainingDue")}
                 </Typography>
                 <Typography
+                  component="div"
                   variant="subtitle1"
                   sx={{
                     fontWeight: 900,

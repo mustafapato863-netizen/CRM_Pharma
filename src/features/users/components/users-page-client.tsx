@@ -489,7 +489,7 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
                     <Typography variant="body2" color="text.secondary">
                       {card.label}
                     </Typography>
-                    <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.75 }}>
+                    <Typography component="h2" variant="h6" sx={{ fontWeight: 800, mt: 0.75 }}>
                       {card.value}
                     </Typography>
                   </Box>
@@ -549,7 +549,11 @@ export function UsersPageClient({ users }: { users: UserRow[] }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("searchPlaceholder")}
+              aria-label={t("searchPlaceholder") || "Search users"}
               slotProps={{
+                htmlInput: {
+                  "aria-label": t("searchPlaceholder") || "Search users",
+                },
                 input: {
                   startAdornment: (
                     <InputAdornment position="start">

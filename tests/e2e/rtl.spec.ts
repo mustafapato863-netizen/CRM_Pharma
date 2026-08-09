@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const username = process.env.E2E_USERNAME ?? "admin";
-const password = process.env.E2E_PASSWORD ?? "admin123";
+const password = process.env.E2E_PASSWORD ?? "admin@123";
 const baseUrl = `http://127.0.0.1:${process.env.PLAYWRIGHT_PORT ?? "3100"}`;
 
 test("Arabic mode keeps the workspace and DataGrid in RTL", async ({ page }) => {

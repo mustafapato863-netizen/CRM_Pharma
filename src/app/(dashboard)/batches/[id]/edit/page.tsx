@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Button, Stack } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
@@ -71,7 +70,6 @@ export default async function EditBatchPage({
           ]}
           action={
             <Button
-              component={Link}
               href="/batches"
               variant="outlined"
               startIcon={<ArrowBack />}
@@ -95,7 +93,6 @@ export default async function EditBatchPage({
           }}
         />
         <Button
-          component={Link}
           href={`/batches?productId=${batch.productId}`}
           variant="text"
           sx={{ alignSelf: "flex-start" }}

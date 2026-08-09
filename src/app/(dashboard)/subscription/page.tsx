@@ -17,17 +17,43 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SubscriptionPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
+
+  let workspace: Awaited<ReturnType<typeof getSubscriptionWorkspace>> | null = null;
+  let isArabic = false;
+  let usage: Array<{ key: string; label: string; current: number; limit: number | null }> = [];
+
   try {
-    const workspace = await getSubscriptionWorkspace();
+    workspace = await getSubscriptionWorkspace();
     const definition = getPlanDefinition(workspace.subscription.plan);
     const locale = (await getLocale()) as "en" | "ar";
-    const isArabic = locale === "ar";
+    isArabic = locale === "ar";
     const usageLabels: Record<string, string> = isArabic
       ? { USERS: "المستخدمون", BRANCHES: "الفروع", WAREHOUSES: "المخازن", ITEMS: "الأصناف", PRODUCTION_ORDERS: "أوامر الإنتاج", STORAGE_MB: "التخزين MB" }
       : { USERS: "Users", BRANCHES: "Branches", WAREHOUSES: "Warehouses", ITEMS: "Items", PRODUCTION_ORDERS: "Production orders", STORAGE_MB: "Storage MB" };
-    const usage = Object.entries(workspace.usage).map(([key, current]) => ({ key, label: usageLabels[key] ?? key.replaceAll("_", " "), current, limit: definition.limits[key as keyof typeof definition.limits] }));
-    return <PageShell><AppPageHeader title={isArabic ? "الاشتراك" : "Subscription"} description={isArabic ? "اختر الخطة المناسبة وتابع الاستخدام وحالة التجربة." : "Choose the right plan and track usage and trial status."} /><SubscriptionWorkspace plan={workspace.subscription.plan} status={workspace.subscription.status} trialEndsAt={workspace.subscription.trialEndsAt?.toISOString() ?? null} usage={usage} /></PageShell>;
+    usage = Object.entries(workspace.usage).map(([key, current]) => ({
+      key,
+      label: usageLabels[key] ?? key.replaceAll("_", " "),
+      current,
+      limit: definition.limits[key as keyof typeof definition.limits],
+    }));
   } catch {
     return <PageShell><Unauthorized /></PageShell>;
   }
+
+  if (!workspace) return <PageShell><Unauthorized /></PageShell>;
+
+  return (
+    <PageShell>
+      <AppPageHeader
+        title={isArabic ? "الاشتراك" : "Subscription"}
+        description={isArabic ? "اختر الخطة المناسبة وتابع الاستخدام وحالة التجربة." : "Choose the right plan and track usage and trial status."}
+      />
+      <SubscriptionWorkspace
+        plan={workspace.subscription.plan}
+        status={workspace.subscription.status}
+        trialEndsAt={workspace.subscription.trialEndsAt?.toISOString() ?? null}
+        usage={usage}
+      />
+    </PageShell>
+  );
 }

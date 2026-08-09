@@ -14,12 +14,9 @@ import {
   DialogContent,
   DialogTitle,
   Fab,
-  FormControlLabel,
   IconButton,
   InputAdornment,
   Paper,
-  Radio,
-  RadioGroup,
   Stack,
   TextField,
   Typography,
@@ -33,9 +30,12 @@ import {
   HelpOutlineRounded,
 } from "@mui/icons-material";
 import { SYSTEM_FAQ, type FAQItem } from "../faq/system-faq";
-import { ASSISTANT_SYSTEM_PROMPT } from "../faq/system-summary";
 import { findFAQItem } from "../faq/faq-matcher";
-import { askAssistantAction } from "../actions/assistant-actions";
+import {
+  askAssistantAction,
+  getAssistantProviderStatusAction,
+  type AssistantProviderStatus,
+} from "../actions/assistant-actions";
 import { trackAssistantQuestionAction } from "../actions/assistant-tracking-actions";
 import { useLocale } from "next-intl";
 import { usePathname } from "next/navigation";
@@ -72,35 +72,38 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
   const [inputText, setInputText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Settings for API Key
+  // Provider status is read-only and never contains a secret.
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [apiProvider, setApiProvider] = useState<"gemini" | "openai">("gemini");
-  const [apiKey, setApiKey] = useState("");
+  const [providerStatus, setProviderStatus] = useState<AssistantProviderStatus | null>(null);
+  const [providerStatusLoading, setProviderStatusLoading] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const wasOpenRef = useRef(false);
 
-  // Load API Keys from localStorage on mount
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!isAdmin || !settingsOpen) return;
 
-    const savedProvider = localStorage.getItem("pharmacy_ai_provider");
-    const savedKey = localStorage.getItem("pharmacy_ai_key");
-    if (savedProvider === "openai" || savedProvider === "gemini") {
-      setApiProvider(savedProvider);
-    }
-    if (savedKey) {
-      setApiKey(savedKey);
-    }
-  }, [isAdmin]);
+    let cancelled = false;
+    setProviderStatusLoading(true);
+    void getAssistantProviderStatusAction()
+      .then((result) => {
+        if (cancelled || !result.success) return;
+        setProviderStatus({
+          configured: result.configured,
+          provider: result.provider,
+          localAvailable: result.localAvailable,
+        });
+      })
+      .finally(() => {
+        if (!cancelled) setProviderStatusLoading(false);
+      });
 
-  // Save Settings Helper
-  const saveSettings = () => {
-    if (!isAdmin) return;
-
-    localStorage.setItem("pharmacy_ai_provider", apiProvider);
-    localStorage.setItem("pharmacy_ai_key", apiKey);
-    setSettingsOpen(false);
-  };
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, settingsOpen]);
 
   // Scroll to bottom helper
   useEffect(() => {
@@ -108,6 +111,18 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages, isOpen]);
+
+  useEffect(() => {
+    if (isOpen) {
+      wasOpenRef.current = true;
+      window.requestAnimationFrame(() => inputRef.current?.focus());
+      return;
+    }
+
+    if (wasOpenRef.current) {
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+  }, [isOpen]);
 
   // Handle FAQ Quick Button Click (Zero latency answer)
   const handleFAQClick = (item: FAQItem) => {
@@ -135,103 +150,17 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
     setMessages((prev) => [...prev, userQ, botA]);
   };
 
-  // Call API for AI Generation
+  // All CRM retrieval and optional provider calls stay on the server.
   const callAI = async (prompt: string, history: Message[]) => {
-    // 1. Try server-side action first (reading .env key)
     const formattedHistory = history.map((m) => ({ sender: m.sender, text: m.text }));
     const serverResult = await askAssistantAction(prompt, formattedHistory, {
       locale: isAr ? "ar" : "en",
       pagePath: pathname,
     });
-    
-    if (serverResult.success && serverResult.text) {
-      return serverResult.text;
-    }
 
-    // 2. If server-side key is not set, fallback to user's client key if saved in settings
-    const systemKeyMissing = !serverResult.success && (serverResult.source === "UNANSWERED" ||
-      serverResult.error?.includes("غير متاح") || 
-      serverResult.error?.includes("env")
-    );
-
-    if (systemKeyMissing) {
-      if (!isAdmin) {
-        return isAr
-          ? "إعدادات مزود الذكاء الاصطناعي متاحة للمدير فقط. يمكنك استخدام الأسئلة الجاهزة أو مطالبة المدير بإعداد مفتاح الخدمة على الخادم."
-          : "AI provider settings are available to administrators only. You can use the verified FAQ or ask an administrator to configure the server key.";
-      }
-
-      if (!apiKey) {
-        return isAr
-          ? "عذراً! لم تقم بتكوين مفتاح API الخاص بالذكاء الاصطناعي بعد. يرجى النقر على أيقونة الإعدادات في الأعلى لإضافة مفتاحك (Gemini أو OpenAI). في غضون ذلك، يمكنك النقر على الأسئلة الشائعة بالأسفل للتعلم!"
-          : "Sorry! You haven't configured your AI API Key yet. Please click the Settings icon at the top to add your API Key (Gemini or OpenAI). Meanwhile, feel free to use the quick FAQ buttons below!";
-      }
-
-      try {
-        if (apiProvider === "gemini") {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-          const response = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
-                    { text: ASSISTANT_SYSTEM_PROMPT },
-                    { text: `Previous conversation history:\n${history.map((m) => `${m.sender}: ${m.text}`).join("\n")}` },
-                    { text: `User Question: ${prompt}` },
-                  ],
-                },
-              ],
-              generationConfig: {
-                temperature: 0.3,
-              },
-            }),
-          });
-
-          if (!response.ok) {
-            throw new Error(isAr ? "فشل الاتصال بـ Gemini API. تأكد من صحة المفتاح." : "Failed to connect to Gemini API. Please check your key.");
-          }
-
-          const data = await response.json();
-          return data.candidates?.[0]?.content?.parts?.[0]?.text || (isAr ? "لم أستطع معالجة السؤال." : "Unable to process the request.");
-        } else {
-          // OpenAI Integration
-          const response = await fetch("https://api.openai.com/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${apiKey}`,
-            },
-            body: JSON.stringify({
-              model: "gpt-4o-mini",
-              messages: [
-                { role: "system", content: ASSISTANT_SYSTEM_PROMPT },
-                ...history.map((m) => ({
-                  role: m.sender === "user" ? "user" : "assistant",
-                  content: m.text,
-                })),
-                { role: "user", content: prompt },
-              ],
-              temperature: 0.3,
-            }),
-          });
-
-          if (!response.ok) {
-            throw new Error(isAr ? "فشل الاتصال بـ OpenAI API. تأكد من صحة المفتاح." : "Failed to connect to OpenAI API. Please check your key.");
-          }
-
-          const data = await response.json();
-          return data.choices?.[0]?.message?.content || (isAr ? "لم أستطع معالجة السؤال." : "Unable to process the request.");
-        }
-      } catch (err: any) {
-        console.error(err);
-        return err.message || (isAr ? "حدث خطأ غير متوقع." : "An unexpected error occurred.");
-      }
-    }
-
-    // Return the server-side error if it failed for reasons other than key absence
-    return serverResult.error || (isAr ? "فشل الاتصال بالخادم." : "Server connection failed.");
+    if (serverResult.success && serverResult.text) return serverResult.text;
+    return serverResult.error ||
+      (isAr ? "تعذر إكمال طلب المساعد." : "The assistant could not complete that request.");
   };
 
   // Handle Send Message
@@ -286,6 +215,7 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
     <>
       {/* 1. Floating Action Button (FAB) */}
       <Fab
+        ref={triggerRef}
         color="primary"
         onClick={() => setIsOpen(!isOpen)}
         aria-label={
@@ -297,6 +227,8 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
               ? "فتح المساعد الذكي"
               : "Open AI assistant"
         }
+        aria-expanded={isOpen ? "true" : "false"}
+        aria-controls={isOpen ? "ai-assistant-panel" : undefined}
         data-testid="ai-assistant-trigger"
         sx={{
           position: "fixed",
@@ -317,7 +249,13 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
       {/* 2. Interactive Responsive Chat Window */}
       {isOpen && (
         <Paper
-          variant="glass"
+          id="ai-assistant-panel"
+          role="dialog"
+          aria-modal={false}
+          aria-labelledby="ai-assistant-title"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setIsOpen(false);
+          }}
           sx={{
             position: "fixed",
             bottom: { xs: 80, sm: 96 },
@@ -334,6 +272,7 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
             display: "flex",
             flexDirection: "column",
             bgcolor: "background.paper",
+            backgroundImage: "none",
             animation: "fadeInUp 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards",
             "@keyframes fadeInUp": {
               from: { opacity: 0, transform: "translateY(20px)" },
@@ -345,7 +284,8 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
           <Box
             sx={{
               p: 2,
-              backgroundImage: designGradients.panelCssVariable,
+              bgcolor: "action.hover",
+              backgroundImage: "none",
               borderBottom: 1,
               borderColor: "divider",
               display: "flex",
@@ -354,11 +294,11 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
             }}
           >
             <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-              <Avatar sx={{ bgcolor: "primary.main", color: "white", width: 38, height: 38 }}>
+              <Avatar sx={{ bgcolor: "primary.dark", color: "primary.contrastText", width: 38, height: 38 }}>
                 <SmartToyRounded />
               </Avatar>
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 850 }}>
+                <Typography id="ai-assistant-title" variant="subtitle2" sx={{ fontWeight: 850 }}>
                   {isAr ? "المساعد الذكي للصيدلية" : "Pharmacy AI Guide"}
                 </Typography>
                 <Typography variant="caption" color="success.main" sx={{ fontWeight: 800 }}>
@@ -390,6 +330,11 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
 
           {/* Messages List Area */}
           <Box
+            role="log"
+            aria-live="polite"
+            aria-atomic="false"
+            aria-busy={isLoading}
+            aria-label={isAr ? "رسائل المساعد" : "Assistant messages"}
             sx={{
               flex: 1,
               overflowY: "auto",
@@ -397,7 +342,8 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
               display: "flex",
               flexDirection: "column",
               gap: 2,
-              bgcolor: "action.hover",
+              bgcolor: "background.default",
+              backgroundImage: "none",
             }}
           >
             {messages.map((msg) => (
@@ -409,17 +355,27 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
                 }}
               >
                 <Card
-                  variant="outlined"
+                  variant="elevation"
                   sx={{
                     borderRadius:
                       msg.sender === "user" ? "14px 14px 2px 14px" : "14px 14px 14px 2px",
-                    bgcolor: msg.sender === "user" ? "primary.main" : "background.paper",
+                    backgroundColor: msg.sender === "user" ? "primary.dark" : "background.paper",
+                    backgroundImage: "none",
                     color: msg.sender === "user" ? "primary.contrastText" : "text.primary",
-                    borderColor: msg.sender === "user" ? "primary.main" : "divider",
+                    border: "1px solid",
+                    borderColor: msg.sender === "user" ? "primary.dark" : "divider",
+                    boxShadow:
+                      msg.sender === "user" ? "0 6px 16px rgba(37, 99, 235, 0.18)" : "none",
+                    "& .MuiCardContent-root": {
+                      color: "inherit",
+                    },
                   }}
                 >
                   <CardContent sx={{ p: 1.5, "&:last-child": { pb: 1.5 } }}>
-                    <Typography variant="body2" sx={{ whiteSpace: "pre-line", lineHeight: 1.45 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ whiteSpace: "pre-line", lineHeight: 1.45, color: "inherit" }}
+                    >
                       {msg.text}
                     </Typography>
                   </CardContent>
@@ -457,6 +413,7 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
               borderTop: 1,
               borderColor: "divider",
               bgcolor: "background.paper",
+              backgroundImage: "none",
               overflowX: "auto",
               whiteSpace: "nowrap",
               display: "flex",
@@ -465,14 +422,29 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
             }}
           >
             <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-              <HelpOutlineRounded fontSize="small" color="action" />
+              <HelpOutlineRounded fontSize="small" sx={{ color: "text.secondary" }} />
               {SYSTEM_FAQ.map((item) => (
                 <Chip
                   key={item.question}
                   label={isAr ? item.questionAr : item.question}
                   size="small"
                   onClick={() => handleFAQClick(item)}
-                  sx={{ cursor: "pointer", fontWeight: 700 }}
+                  sx={{
+                    cursor: "pointer",
+                    fontWeight: 700,
+                    color: "text.primary",
+                    bgcolor: "background.paper",
+                    borderColor: "divider",
+                    "&:hover": {
+                      bgcolor: "action.hover",
+                      borderColor: "primary.main",
+                    },
+                    "&:focus-visible": {
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
+                      outlineOffset: 2,
+                    },
+                  }}
                   variant="outlined"
                 />
               ))}
@@ -486,10 +458,12 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
               borderTop: 1,
               borderColor: "divider",
               bgcolor: "background.paper",
+              backgroundImage: "none",
             }}
           >
             <Stack direction="row" spacing={1}>
               <TextField
+                inputRef={inputRef}
                 fullWidth
                 size="small"
                 placeholder={isAr ? "اكتب سؤالك هنا..." : "Ask your question here..."}
@@ -499,6 +473,9 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
                   if (e.key === "Enter") handleSend();
                 }}
                 slotProps={{
+                  htmlInput: {
+                    "aria-label": isAr ? "اكتب سؤالك هنا" : "Ask your question here",
+                  },
                   input: {
                     endAdornment: (
                       <InputAdornment position="end">
@@ -507,8 +484,17 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
                           onClick={handleSend}
                           disabled={isLoading}
                           aria-label="Send message"
+                          sx={{
+                            color: "primary.contrastText",
+                            bgcolor: "primary.dark",
+                            "&:hover": { bgcolor: "primary.main" },
+                            "&.Mui-disabled": {
+                              color: "text.disabled",
+                              bgcolor: "action.disabledBackground",
+                            },
+                          }}
                         >
-                          <SendRounded fontSize="small" color="primary" />
+                          <SendRounded fontSize="small" />
                         </IconButton>
                       </InputAdornment>
                     ),
@@ -520,91 +506,70 @@ export function AIAssistantWidget({ isAdmin }: AIAssistantWidgetProps) {
         </Paper>
       )}
 
-      {/* 3. API Key Settings Dialog */}
+      {/* 3. Safe server-side provider status dialog */}
       <Dialog
         open={isAdmin && settingsOpen}
         onClose={() => setSettingsOpen(false)}
+        aria-labelledby="ai-settings-title"
         fullWidth
         maxWidth="xs"
       >
-        <DialogTitle sx={{ fontWeight: 850 }}>
+        <DialogTitle id="ai-settings-title" sx={{ fontWeight: 850 }}>
           {isAr ? "إعدادات مساعد الذكاء الاصطناعي" : "AI Assistant Settings"}
         </DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.5} sx={{ py: 1 }}>
             <Typography variant="body2" color="text.secondary">
               {isAr
-                ? "لتشغيل المساعد الذكي الكامل للرد على الأسئلة المفتوحة، يرجى حفظ مفتاح الـ API الخاص بك. يتم حفظ المفتاح بأمان محلياً في متصفحك فقط."
-                : "To unlock full open-ended AI guide replies, please save your API Key. The key is securely saved locally in your browser storage only."}
+                ? "يعمل المساعد أولاً ببيانات CRM المحلية والأسئلة المعتمدة. يتم إعداد مزود الذكاء الاصطناعي الاختياري على الخادم فقط."
+                : "The assistant uses local CRM knowledge and reviewed FAQs first. Optional external AI is configured on the server only."}
             </Typography>
 
-            <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1 }}>
-                {isAr ? "مزود الذكاء الاصطناعي" : "AI Provider"}
+            <Stack spacing={1.25} role="status" aria-live="polite">
+              <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+                {isAr ? "حالة إعداد الخادم" : "Server configuration status"}
               </Typography>
-              <RadioGroup
-                row
-                value={apiProvider}
-                onChange={(e) => setApiProvider(e.target.value as "gemini" | "openai")}
-              >
-                <FormControlLabel value="gemini" control={<Radio />} label="Gemini API (Recommended/Free)" />
-                <FormControlLabel value="openai" control={<Radio />} label="OpenAI API" />
-              </RadioGroup>
-            </Box>
-
-            <TextField
-              fullWidth
-              type="password"
-              label={isAr ? "مفتاح الـ API Key" : "API Key"}
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder={
-                apiProvider === "gemini"
-                  ? "AIzaSy..."
-                  : "sk-proj-..."
-              }
-              helperText={
-                apiProvider === "gemini" ? (
-                  <Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
-                    {isAr ? (
-                      <>
-                        يمكنك الحصول على مفتاح مجاني من{" "}
-                        <a
-                          href="https://aistudio.google.com/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ color: "var(--mui-palette-primary-main)" }}
-                        >
-                          Google AI Studio
-                        </a>
-                      </>
-                    ) : (
-                      <>
-                        Get a free Gemini key from{" "}
-                        <a
-                          href="https://aistudio.google.com/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ color: "var(--mui-palette-primary-main)" }}
-                        >
-                          Google AI Studio
-                        </a>
-                      </>
-                    )}
+              {providerStatusLoading ? (
+                <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                  <CircularProgress size={18} aria-label={isAr ? "جار التحقق" : "Checking status"} />
+                  <Typography variant="body2" color="text.secondary">
+                    {isAr ? "جار التحقق من الحالة..." : "Checking configuration..."}
                   </Typography>
-                ) : (
-                  isAr ? "أدخل مفتاح OpenAI الخاص بحسابك الممول." : "Enter your funded OpenAI billing account key."
-                )
-              }
-            />
+                </Stack>
+              ) : (
+                <Stack spacing={0.75}>
+                  <Typography variant="body2">
+                    {isAr ? "المعرفة المحلية: " : "Local CRM knowledge: "}
+                    <strong>{providerStatus?.localAvailable ? (isAr ? "متاحة" : "available") : (isAr ? "غير متاحة" : "unavailable")}</strong>
+                  </Typography>
+                  <Typography variant="body2">
+                    {isAr ? "المزود الخارجي: " : "External provider: "}
+                    <strong>
+                      {providerStatus?.configured
+                        ? providerStatus.provider === "openai"
+                          ? "OpenAI"
+                          : "Gemini"
+                        : isAr
+                          ? "غير مهيأ"
+                          : "not configured"}
+                    </strong>
+                  </Typography>
+                </Stack>
+              )}
+              <Typography variant="caption" color="text.secondary">
+                {isAr
+                  ? "لا يتم عرض أو إرسال مفاتيح الخدمة إلى المتصفح."
+                  : "Provider keys are never displayed or sent to the browser."}
+              </Typography>
+            </Stack>
           </Stack>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setSettingsOpen(false)} color="inherit">
             {isAr ? "إلغاء" : "Cancel"}
           </Button>
-          <Button onClick={saveSettings} variant="contained">
-            {isAr ? "حفظ الإعدادات" : "Save Settings"}
+          <Button onClick={() => setSettingsOpen(false)} variant="contained">
+            {isAr ? "تم" : "Done"}
           </Button>
         </DialogActions>
       </Dialog>

@@ -67,8 +67,8 @@ export function ThemeToggle() {
           onClick={(event) => setAnchorEl(event.currentTarget)}
           size="small"
           sx={{
-            width: 34,
-            height: 34,
+            width: 44,
+            height: 44,
             borderRadius: 1.5,
             color: "primary.main",
             "&:hover": { bgcolor: "action.hover" },

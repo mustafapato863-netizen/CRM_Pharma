@@ -54,7 +54,7 @@ function SectionCard({
           }}
         >
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
               {title}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>

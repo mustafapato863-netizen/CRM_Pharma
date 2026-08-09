@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { sapphireClinicalColors } from "@/theme/sapphire-clinical-colors";
 
-export const siteName = "Pharmacy CRM";
-export const siteDescription = "Premium pharmacy inventory and business management system.";
+export const siteName = "ZGen";
+export const siteDescription =
+  "A multi-industry business platform for inventory, operations, sales, manufacturing, and distribution.";
 export const siteKeywords = [
-  "Pharmacy CRM",
+  "ZGen",
+  "multi-industry business platform",
   "inventory management",
   "pharmacy software",
+  "manufacturing software",
+  "wholesale distribution",
+  "retail operations",
+  "restaurant management",
   "stock in",
   "stock out",
   "ledger",

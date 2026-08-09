@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="platform" x1="8" y1="94" x2="108" y2="18" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0EA5A4"/>
+      <stop offset="0.34" stop-color="#2563EB"/>
+      <stop offset="0.7" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#F97316"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 22h28c9 0 12 5 18 11" stroke="#13B8E6" stroke-width="7" stroke-linecap="round"/>
+  <path d="M12 34h34c7 0 10 4 13 9" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+  <path d="M12 46h36c6 0 9 3 12 6" stroke="#8B5CF6" stroke-width="7" stroke-linecap="round"/>
+  <path d="M12 58h38c5 0 8 0 11 0" stroke="#2563EB" stroke-width="7" stroke-linecap="round"/>
+  <path d="M12 70h36c6 0 9-3 12-6" stroke="#D946EF" stroke-width="7" stroke-linecap="round"/>
+  <path d="M12 82h34c7 0 10-4 13-9" stroke="#F45D48" stroke-width="7" stroke-linecap="round"/>
+  <path d="M12 94h28c9 0 12-5 18-11" stroke="#0EA5A4" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="59" cy="58" r="13" fill="#FFFCF7" stroke="#27348B" stroke-width="7"/>
+  <path d="M68 50c10-10 14-18 24-28" stroke="url(#platform)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M70 61c11-7 16-15 25-26" stroke="url(#platform)" stroke-width="7" stroke-linecap="round"/>
+  <path d="m88 23 23-10-10 25-6-9-7-6Z" fill="#F97316"/>
+</svg>

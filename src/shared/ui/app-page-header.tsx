@@ -91,6 +91,7 @@ export function AppPageHeader({
           <Box sx={{ minWidth: 0 }}>
             <Typography
               variant="h5"
+              component="h1"
               sx={{ fontWeight: 850, letterSpacing: "-0.03em" }}
             >
               {title}

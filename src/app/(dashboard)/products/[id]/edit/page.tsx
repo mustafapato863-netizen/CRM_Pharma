@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Button, Stack } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
@@ -51,7 +50,6 @@ export default async function EditProductPage({
           ]}
           action={
             <Button
-              component={Link}
               href="/products"
               variant="outlined"
               startIcon={<ArrowBack />}

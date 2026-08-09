@@ -214,7 +214,7 @@ export function AssistantInsightsPageClient({
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
                   <Typography variant="caption" color="text.secondary" noWrap>{label}</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 850 }}>{value}</Typography>
+                  <Typography component="h2" variant="h5" sx={{ fontWeight: 850 }}>{value}</Typography>
                 </Box>
               </Stack>
             </CardContent>
@@ -230,19 +230,25 @@ export function AssistantInsightsPageClient({
                 <TextField
                   fullWidth
                   size="small"
+                  aria-label={text.searchPlaceholder || "Search questions"}
                   placeholder={text.searchPlaceholder}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  slotProps={{ input: { startAdornment: <SearchRounded color="action" sx={{ mr: 1 }} /> } }}
+                  slotProps={{
+                    htmlInput: {
+                      "aria-label": text.searchPlaceholder || "Search questions",
+                    },
+                    input: { startAdornment: <SearchRounded color="action" sx={{ mr: 1 }} /> },
+                  }}
                 />
-                <Select size="small" value={status} displayEmpty onChange={(event) => setStatus(event.target.value)} sx={{ minWidth: 160 }}>
+                <Select aria-label={text.allStatuses} size="small" value={status} displayEmpty onChange={(event) => setStatus(event.target.value)} sx={{ minWidth: 160 }}>
                   <MenuItem value="">{text.allStatuses}</MenuItem>
                   <MenuItem value="NEW">{text.statusNew}</MenuItem>
                   <MenuItem value="REVIEWING">{text.statusReviewing}</MenuItem>
                   <MenuItem value="APPROVED">{text.statusApproved}</MenuItem>
                   <MenuItem value="IGNORED">{text.statusIgnored}</MenuItem>
                 </Select>
-                <Select size="small" value={source} displayEmpty onChange={(event) => setSource(event.target.value)} sx={{ minWidth: 160 }}>
+                <Select aria-label={text.allSources} size="small" value={source} displayEmpty onChange={(event) => setSource(event.target.value)} sx={{ minWidth: 160 }}>
                   <MenuItem value="">{text.allSources}</MenuItem>
                   <MenuItem value="LOCAL">{text.sourceLocal}</MenuItem>
                   <MenuItem value="INTERNAL">{text.sourceInternal}</MenuItem>
@@ -251,7 +257,7 @@ export function AssistantInsightsPageClient({
                 </Select>
               </Stack>
 
-              <TableContainer component={Paper} variant="outlined">
+              <TableContainer component={Paper} variant="outlined" tabIndex={0}>
                 <Table size="small">
                   <TableHead>
                     <TableRow>

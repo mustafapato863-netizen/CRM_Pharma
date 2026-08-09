@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { requireTenantContext } from "@/lib/tenant-context";
 import { recordAssistantQuestion } from "../utils/question-log";
+import { logError } from "@/shared/lib/logger";
 
 export async function trackAssistantQuestionAction(input: {
   text: string;
@@ -21,7 +22,7 @@ export async function trackAssistantQuestionAction(input: {
     });
     return { success: true, questionId: question?.id ?? null } as const;
   } catch (error) {
-    console.error("Assistant question tracking failed:", error);
+    logError("assistant.question_tracking_failed", error);
     return { success: false } as const;
   }
 }
@@ -52,7 +53,7 @@ export async function submitAssistantFeedbackAction(input: {
     });
     return { success: true } as const;
   } catch (error) {
-    console.error("Assistant feedback submission failed:", error);
+    logError("assistant.feedback_submission_failed", error);
     return { success: false } as const;
   }
 }

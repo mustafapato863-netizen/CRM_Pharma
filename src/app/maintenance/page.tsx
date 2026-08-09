@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { cookies } from "next/headers";
 import {
   Card,
@@ -84,7 +83,6 @@ export default async function MaintenancePage() {
           >
             <Button
               variant="contained"
-              component={Link}
               href="/dashboard"
               startIcon={<DashboardIcon />}
               fullWidth

@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 const username = process.env.E2E_USERNAME ?? "admin";
-const password = process.env.E2E_PASSWORD ?? "admin123";
+const password = process.env.E2E_PASSWORD ?? "admin@123";
 const baseUrl = `http://127.0.0.1:${process.env.PLAYWRIGHT_PORT ?? "3100"}`;
 type ProtectedRoute = { path: string; expectedPath?: string };
 
@@ -39,15 +39,15 @@ test("login page is reachable", async ({ page }) => {
 test("login page exposes complete private-app metadata", async ({ page }) => {
   await page.goto("/login");
 
-  await expect(page).toHaveTitle(/Sign in \| Pharmacy CRM/);
+  await expect(page).toHaveTitle(/Sign in \| ZGen/);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    /pharmacy inventory and business management/i,
+    /multi-industry business platform/i,
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/login$/);
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     "content",
-    /Sign in \| Pharmacy CRM/,
+    /Sign in \| ZGen/,
   );
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/i);

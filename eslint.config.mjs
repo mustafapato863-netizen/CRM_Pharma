@@ -1,12 +1,8 @@
-import { FlatCompat } from "@eslint/eslintrc";
 import { defineConfig, globalIgnores } from "eslint/config";
-
-const compat = new FlatCompat({
-  baseDirectory: import.meta.dirname,
-});
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 
 export default defineConfig([
-  ...compat.extends("next/core-web-vitals"),
+  ...nextCoreWebVitals,
   {
     // Transitional legacy rules; tighten feature-by-feature during the MUI migration.
     rules: {
@@ -17,5 +13,5 @@ export default defineConfig([
       "react-hooks/set-state-in-effect": "off",
     },
   },
-  globalIgnores([".next/**", ".next-e2e/**", ".next-assistant/**", ".next-saas/**", ".next-hardening/**", "node_modules/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", ".next-*/**", "node_modules/**", "next-env.d.ts"]),
 ]);

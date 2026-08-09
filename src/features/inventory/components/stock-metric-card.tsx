@@ -72,6 +72,7 @@ export function StockMetricCard({
             {label}
           </Typography>
           <Typography
+            component="h2"
             variant="h6"
             sx={{
               mt: 0.25,

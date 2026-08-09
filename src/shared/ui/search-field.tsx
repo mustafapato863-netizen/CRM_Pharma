@@ -13,7 +13,16 @@ export function SearchField(props: { value: string; onChange: (value: string) =>
       value={props.value}
       onChange={(event) => props.onChange(event.target.value)}
       placeholder={props.placeholder ?? messages.common.search}
-      slotProps={{ input: { startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> } }}
+      slotProps={{
+        htmlInput: { "aria-label": props.placeholder ?? messages.common.search },
+        input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <Search fontSize="small" />
+            </InputAdornment>
+          ),
+        },
+      }}
     />
   );
 }

@@ -4,6 +4,7 @@ import { isAdminPermissions } from "@/lib/permissions";
 import { requireTenantContext } from "@/lib/tenant-context";
 import { prisma } from "@/lib/prisma";
 import { ApplicationShell } from "@/components/layout/application-shell";
+import { Providers } from "@/shared/providers/Providers";
 
 export default async function DashboardLayout({
   children,
@@ -21,14 +22,16 @@ export default async function DashboardLayout({
   const enabledModules = await prisma.tenantModule.findMany({ where: { tenantId, enabled: true }, select: { moduleKey: true } });
 
   return (
-    <ApplicationShell
-      permissions={(session.user.permissions ?? {}) as Record<string, boolean>}
-      userName={session.user.name}
-      isAdmin={isAdminPermissions(session.user.permissions)}
-      isPlatformAdmin={Boolean(session.user.isPlatformAdmin)}
-      enabledModules={enabledModules.map((module) => module.moduleKey)}
-    >
-      {children}
-    </ApplicationShell>
+    <Providers>
+      <ApplicationShell
+        permissions={(session.user.permissions ?? {}) as Record<string, boolean>}
+        userName={session.user.name}
+        isAdmin={isAdminPermissions(session.user.permissions)}
+        isPlatformAdmin={Boolean(session.user.isPlatformAdmin)}
+        enabledModules={enabledModules.map((module) => module.moduleKey)}
+      >
+        {children}
+      </ApplicationShell>
+    </Providers>
   );
 }

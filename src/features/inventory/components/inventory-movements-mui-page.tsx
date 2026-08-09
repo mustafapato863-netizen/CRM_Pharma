@@ -374,7 +374,7 @@ export function InventoryMovementsMuiPage({
             }}
           >
             <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+              <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 800 }}>
                 {t.title}
               </Typography>
               <Typography

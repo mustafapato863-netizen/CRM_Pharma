@@ -384,7 +384,7 @@ export function BatchesTable({
               justifyContent: "space-between",
             }}
           >
-            <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+            <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 800 }}>
               {t("batchTable")}
             </Typography>
             <Typography variant="caption" color="text.secondary">

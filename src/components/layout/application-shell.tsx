@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { Box } from "@mui/material";
 import type { PermissionMap } from "@/lib/permissions";
 import { Navbar } from "./navbar";
 import { Sidebar } from "./sidebar";
-import { AIAssistantWidget } from "@/features/assistant/components/ai-assistant-widget";
 import { useLocale } from "@/shared/hooks/use-locale";
 
 import { AnimatedContainer } from "@/shared/ui/animated-container";
@@ -13,6 +13,14 @@ import { surfaceRecipes } from "@/shared/theme/tokens";
 
 const drawerWidth = 228;
 const collapsedDrawerWidth = 76;
+const LazyAIAssistantWidget = dynamic(
+  () =>
+    import("@/features/assistant/components/ai-assistant-widget").then(
+      (module) => module.AIAssistantWidget,
+    ),
+  { ssr: false, loading: () => null },
+);
+
 
 type ApplicationShellProps = {
   children: ReactNode;
@@ -38,6 +46,7 @@ export function ApplicationShell({
   useEffect(() => {
     setSidebarCollapsed(window.localStorage.getItem("pharmacy-crm:sidebar-collapsed") === "true");
   }, []);
+
 
   const handleSidebarToggle = () => {
     setSidebarCollapsed((current) => {
@@ -114,7 +123,7 @@ export function ApplicationShell({
           <AnimatedContainer style={{ minHeight: "100%", width: "100%" }}>
             {children}
           </AnimatedContainer>
-          <AIAssistantWidget isAdmin={isAdmin} />
+          <LazyAIAssistantWidget isAdmin={isAdmin} />
         </Box>
       </Box>
     </Box>

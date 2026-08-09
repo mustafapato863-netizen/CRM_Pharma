@@ -38,7 +38,7 @@ export function FilterToolbar({
             alignItems: { xs: "stretch", md: "center" },
           }}
         >
-          <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+          <Typography component="h2" variant="subtitle2" sx={{ fontWeight: 800 }}>
             {title}
           </Typography>
           {subtitle ? (

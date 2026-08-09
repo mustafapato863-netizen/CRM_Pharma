@@ -1,0 +1,13 @@
+.git
+.github
+.vscode
+node_modules
+.next
+.next-*
+test-results
+playwright-report
+audit
+*.log
+.env
+.env.*
+!.env.example

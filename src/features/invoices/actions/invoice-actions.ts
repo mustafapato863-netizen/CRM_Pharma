@@ -13,6 +13,7 @@ import {
   Prisma,
 } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { logError } from "@/shared/lib/logger";
 
 export type CreateInvoiceInput = {
   type: "SALES" | "PURCHASE";
@@ -222,7 +223,7 @@ export async function createInvoiceAction(input: CreateInvoiceInput) {
 
     return { success: true, data: result };
   } catch (error: any) {
-    console.error("Failed to save invoice:", error);
+    logError("invoice.save_failed", error);
     return { success: false, error: error.message || "Failed to save invoice" };
   }
 }

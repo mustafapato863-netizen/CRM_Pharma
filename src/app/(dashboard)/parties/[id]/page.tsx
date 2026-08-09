@@ -12,7 +12,7 @@ import { getTranslations } from "next-intl/server";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const t = await getTranslations("parties");
   const { id } = await params;
-  return createPageMetadata(t("detailsTitle"), t("profileDescription"), { pathname: `/parties/${id}` });
+  return createPageMetadata(t("details"), t("profileDescription"), { pathname: `/parties/${id}` });
 }
 
 export default async function PartyViewPage({ params }: { params: Promise<{ id: string }> }) {

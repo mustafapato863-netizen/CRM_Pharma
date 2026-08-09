@@ -43,7 +43,7 @@ export function SidebarItem({
         aria-current={active ? "page" : undefined}
         aria-label={collapsed ? label : undefined}
         sx={{
-          minHeight: 38,
+          minHeight: 44,
           mx: 1,
           mb: 0.25,
           px: collapsed ? 1 : 1.25,

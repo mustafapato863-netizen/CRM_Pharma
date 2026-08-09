@@ -356,7 +356,7 @@ function FormPanel({
               {icon}
             </Box>
             <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+              <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 800 }}>
                 {title}
               </Typography>
               <Typography

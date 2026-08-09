@@ -1,6 +1,5 @@
 import { ProductType } from "@prisma/client";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button, Stack } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
@@ -49,7 +48,6 @@ export default async function NewProductPage() {
           ]}
           action={
             <Button
-              component={Link}
               href="/products"
               variant="outlined"
               startIcon={<ArrowBack />}

@@ -6,6 +6,7 @@ node_modules/
 .next-assistant/
 .next-saas/
 .next-hardening/
+.next-*/
 dist/
 build/
 test-results/

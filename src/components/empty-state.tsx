@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Button, Paper, Stack, Typography } from "@mui/material";
 import { Inbox } from "@mui/icons-material";
 
@@ -11,7 +10,7 @@ export function EmptyState({ icon, title, description, ctaLabel, ctaHref, childr
         <Typography variant="h6">{title}</Typography>
         {description ? <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 480 }}>{description}</Typography> : null}
         {children}
-        {ctaLabel && ctaHref ? <Button component={Link} href={ctaHref} variant="contained">{ctaLabel}</Button> : null}
+        {ctaLabel && ctaHref ? <Button href={ctaHref} variant="contained">{ctaLabel}</Button> : null}
       </Stack>
     </Paper>
   );

@@ -118,7 +118,7 @@ function StatCard({
             >
               {label}
             </Typography>
-            <Typography variant="h6" sx={{ mt: 0.25, fontWeight: 900 }}>
+            <Typography component="h2" variant="h6" sx={{ mt: 0.25, fontWeight: 900 }}>
               {value}
             </Typography>
           </Box>
@@ -413,7 +413,11 @@ export function ExpiryAlertsCenter({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t("searchPlaceholder")}
+            aria-label={t("searchPlaceholder") || "Search expiry alerts"}
             slotProps={{
+              htmlInput: {
+                "aria-label": t("searchPlaceholder") || "Search expiry alerts",
+              },
               input: {
                 startAdornment: (
                   <InputAdornment position="start">
@@ -483,6 +487,7 @@ export function ExpiryAlertsCenter({
       >
         {isPending ? (
           <LinearProgress
+            aria-label="Updating expiry alerts"
             sx={{ position: "absolute", insetInline: 0, top: 0, zIndex: 2 }}
           />
         ) : null}
@@ -608,6 +613,7 @@ export function ExpiryAlertsCenter({
 
                     <Box>
                       <LinearProgress
+                        aria-label="Expiry shelf-life progress"
                         variant="determinate"
                         value={selected.isExpired ? 0 : Math.min(100, (selected.expiryDays / 365) * 100)}
                         color={getStatusTone(selected) === "error" ? "error" : getStatusTone(selected) === "warning" ? "warning" : "success"}

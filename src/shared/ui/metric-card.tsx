@@ -6,12 +6,13 @@ import {
   Box,
   Card,
   CardContent,
+  Chip,
   Stack,
   Typography,
 } from "@mui/material";
 import { componentTokens, designGradients } from "@/shared/theme/tokens";
 
-type MetricTone = "info" | "success" | "warning" | "error";
+type MetricTone = "info" | "success" | "warning" | "error" | "primary";
 
 export function MetricCard({
   label,
@@ -20,6 +21,7 @@ export function MetricCard({
   icon,
   tone = "info",
   emphasis = "standard",
+  trend,
 }: {
   label: string;
   value: string;
@@ -27,6 +29,10 @@ export function MetricCard({
   icon?: ReactNode;
   tone?: MetricTone;
   emphasis?: "standard" | "featured";
+  trend?: {
+    value: string;
+    direction: "up" | "down" | "neutral";
+  };
 }) {
   const toneVar = `--mui-palette-${tone}-main`;
 
@@ -39,11 +45,12 @@ export function MetricCard({
         minHeight: emphasis === "featured" ? 184 : 152,
         borderRadius: emphasis === "featured" ? componentTokens.hero.radius : componentTokens.card.radius,
         backgroundImage: emphasis === "featured" ? designGradients.heroMint : "var(--ds-gradient-panel)",
-        transition: componentTokens.transition,
+        transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+        boxShadow: "var(--ds-elevation-raised)",
         "&:hover": {
           transform: emphasis === "featured" ? "translateY(-5px)" : "translateY(-3px)",
-          borderColor: `color-mix(in srgb, var(${toneVar}) 38%, var(--mui-palette-divider))`,
-          boxShadow: "var(--ds-elevation-raised)",
+          borderColor: `color-mix(in srgb, var(${toneVar}) 42%, var(--mui-palette-divider))`,
+          boxShadow: "var(--ds-elevation-sticky)",
         },
       }}
     >
@@ -56,7 +63,7 @@ export function MetricCard({
         }}
       >
         <Stack
-          spacing={2.5}
+          spacing={2}
           sx={{ minHeight: 112, justifyContent: "space-between" }}
         >
           <Stack
@@ -76,32 +83,50 @@ export function MetricCard({
                   fontWeight: 800,
                   letterSpacing: "0.035em",
                   fontSize: emphasis === "featured" ? "0.8rem" : undefined,
+                  textTransform: "uppercase",
                 }}
               >
                 {label}
               </Typography>
-              <Typography
-                variant="h4"
-                sx={{
-                  mt: 0.875,
-                  fontWeight: 850,
-                  lineHeight: 1,
-                  letterSpacing: "-0.04em",
-                }}
-              >
-                {value}
-              </Typography>
+              <Stack direction="row" spacing={1.5} sx={{ mt: 0.875, alignItems: "baseline" }}>
+                <Typography
+                  variant="h4"
+                  component="h2"
+                  sx={{
+                    fontWeight: 850,
+                    lineHeight: 1,
+                    letterSpacing: "-0.04em",
+                  }}
+                >
+                  {value}
+                </Typography>
+
+                {trend ? (
+                  <Chip
+                    label={trend.value}
+                    size="small"
+                    color={trend.direction === "up" ? "success" : trend.direction === "down" ? "error" : "default"}
+                    sx={{
+                      height: 20,
+                      fontSize: "0.7rem",
+                      fontWeight: 700,
+                      borderRadius: 1.5,
+                    }}
+                  />
+                ) : null}
+              </Stack>
             </Box>
+
             {icon ? (
               <Avatar
                 variant="rounded"
                 sx={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: 1.75,
+                  width: 44,
+                  height: 44,
+                  borderRadius: 2,
                   color: `${tone}.main`,
                   background: `linear-gradient(135deg, color-mix(in srgb, var(${toneVar}) 26%, transparent), color-mix(in srgb, var(${toneVar}) 10%, transparent))`,
-                  border: `1px solid color-mix(in srgb, var(${toneVar}) 26%, transparent)`,
+                  border: `1px solid color-mix(in srgb, var(${toneVar}) 28%, transparent)`,
                   boxShadow: `0 10px 20px color-mix(in srgb, var(${toneVar}) 16%, transparent)`,
                 }}
               >
@@ -109,11 +134,12 @@ export function MetricCard({
               </Avatar>
             ) : null}
           </Stack>
+
           {detail ? (
             <Typography
               variant="body2"
               color="text.secondary"
-              sx={{ lineHeight: 1.55 }}
+              sx={{ lineHeight: 1.55, fontWeight: 500 }}
             >
               {detail}
             </Typography>

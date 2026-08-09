@@ -1,0 +1,19 @@
+# Keep Prisma generation independent from the production database during image
+# creation. DATABASE_URL must still be supplied by the deployment at runtime.
+
+[variables]
+NIXPACKS_NODE_VERSION = "24"
+NIXPACKS_PATH = "/app/node_modules/.bin"
+
+[phases.install]
+cmds = [
+  "DATABASE_URL=postgresql://dummy:dummy@localhost:5432/dummy?schema=public npm ci",
+]
+
+[phases.build]
+cmds = [
+  "DATABASE_URL=postgresql://dummy:dummy@localhost:5432/dummy?schema=public npm run build",
+]
+
+[start]
+cmd = "npm start"

@@ -1,4 +1,4 @@
 export const app = {
-  name: "Pharmacy CRM",
+  name: "ZGen",
   version: "1.0",
 } as const;

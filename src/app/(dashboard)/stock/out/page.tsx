@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Stock Out | Pharmacy CRM",
+  title: "Stock Out | ZGen",
   description: "Record outgoing inventory and stock issue operations.",
   alternates: { canonical: "/stock?mode=out" },
   robots: { index: false, follow: false },

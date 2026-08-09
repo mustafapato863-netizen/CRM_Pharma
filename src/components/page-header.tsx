@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Box, Breadcrumbs, Paper, Stack, Typography } from "@mui/material";
 
 export function PageHeader({
@@ -25,7 +24,7 @@ export function PageHeader({
               crumb.href ? (
                 <Box
                   key={crumb.label}
-                  component={Link}
+                  component="a"
                   href={crumb.href}
                   sx={{
                     color: "text.secondary",

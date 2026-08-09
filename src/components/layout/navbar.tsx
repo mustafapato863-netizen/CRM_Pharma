@@ -43,6 +43,8 @@ import { LanguageSwitcher } from "./language-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { useLocale } from "@/shared/hooks/use-locale";
 import { componentTokens, designGradients } from "@/shared/theme/tokens";
+import { app } from "@/shared/constants/app";
+import { BrandLogo } from "@/shared/ui/brand-logo";
 
 type NavbarProps = {
   userName?: string | null;
@@ -196,8 +198,8 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
             size="small"
             sx={{
               display: { lg: "none" },
-              width: 36,
-              height: 36,
+              width: 44,
+              height: 44,
               borderRadius: componentTokens.button.radius,
               color: "text.primary",
               border: "1px solid",
@@ -210,6 +212,10 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
           </IconButton>
         </Tooltip>
 
+        <Box sx={{ display: { xs: "inline-flex", lg: "none" }, alignItems: "center", flexShrink: 0 }}>
+          <BrandLogo variant="mark" width={34} height={34} alt={app.name} />
+        </Box>
+
         <TextField
           size="small"
           placeholder={searchPlaceholder}
@@ -221,7 +227,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
             minWidth: 240,
             cursor: "pointer",
             "& .MuiOutlinedInput-root": {
-              height: 36,
+              height: 44,
               borderRadius: componentTokens.button.radius,
               bgcolor: "background.default",
               cursor: "pointer",
@@ -236,6 +242,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
             "& .MuiInputBase-input": { fontSize: 12, cursor: "pointer" },
           }}
           slotProps={{
+            htmlInput: { "aria-label": searchPlaceholder },
             input: {
               readOnly: true,
               startAdornment: (
@@ -327,7 +334,8 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
             aria-expanded={isMenuOpen ? "true" : undefined}
             onClick={(event) => setAnchorEl(event.currentTarget)}
             sx={{
-              minHeight: 40,
+              minHeight: 44,
+              minWidth: 44,
               px: 0.5,
               gap: 0.875,
               borderRadius: componentTokens.navigation.radius,
@@ -490,6 +498,7 @@ export function Navbar({ userName, onMenuClick }: NavbarProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             slotProps={{
+              htmlInput: { "aria-label": searchPlaceholder },
               input: {
                 startAdornment: (
                   <InputAdornment position="start">

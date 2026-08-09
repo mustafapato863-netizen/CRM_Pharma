@@ -51,7 +51,7 @@ export function AppBreadcrumbs() {
         const href = `/${visibleSegments.slice(0, index + 1).join("/")}`;
         return {
           label: labelFor(segment, messages),
-          href: canLink(segment) ? href : undefined,
+          href: canLink(segment, visibleSegments) ? href : undefined,
         };
       }),
   ];
@@ -90,7 +90,11 @@ export function AppBreadcrumbs() {
   );
 }
 
-function canLink(segment: string) {
+function canLink(segment: string, visibleSegments: string[]) {
+  // Platform is a namespace for the tenants workspace, not a standalone route.
+  // Keeping it as a text crumb prevents a generated /platform 404.
+  if (segment === "platform" && visibleSegments[0] === "platform") return false;
+
   return segment !== "inventory" && !/^[0-9a-f-]{8,}$/i.test(segment);
 }
 

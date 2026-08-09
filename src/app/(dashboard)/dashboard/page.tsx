@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import {
@@ -331,6 +330,7 @@ export default async function DashboardPage() {
                               {metric.label}
                             </Typography>
                             <Typography
+                              component="h2"
                               variant="h4"
                               sx={{
                                 mt: 0.7,
@@ -378,7 +378,6 @@ export default async function DashboardPage() {
                           >
                             <MetricSparkline toneVar={metric.toneVar} featured={metricIndex === 0} />
                             <Button
-                              component={Link}
                               href={metricIndex === 0 ? "/products" : metricIndex === 1 ? "/batches" : metricIndex === 2 ? "/expiry-alerts" : "/products"}
                               size="small"
                               variant="text"
@@ -432,6 +431,7 @@ export default async function DashboardPage() {
                     >
                       <Stack spacing={0.4}>
                         <Typography
+                          component="h2"
                           variant="subtitle1"
                           sx={{ fontWeight: 800 }}
                         >
@@ -442,7 +442,6 @@ export default async function DashboardPage() {
                         </Typography>
                       </Stack>
                       <Button
-                        component={Link}
                         href="/expiry-alerts"
                         size="small"
                         variant="text"
@@ -556,7 +555,7 @@ export default async function DashboardPage() {
                 >
                   <Stack spacing={1.5}>
                     <Stack spacing={0.4}>
-                      <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+                      <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 800 }}>
                         {quickActionsTitle}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
@@ -567,7 +566,6 @@ export default async function DashboardPage() {
                       {actions.map(([label, href, ActionIcon]) => (
                         <Grid key={href} size={{ xs: 12, sm: 4 }}>
                           <Button
-                            component={Link}
                             href={href}
                             fullWidth
                             variant="outlined"
@@ -634,6 +632,7 @@ export default async function DashboardPage() {
                     >
                       <Stack spacing={0.4}>
                         <Typography
+                          component="h2"
                           variant="subtitle1"
                           sx={{ fontWeight: 800 }}
                         >
@@ -644,7 +643,6 @@ export default async function DashboardPage() {
                         </Typography>
                       </Stack>
                       <Button
-                        component={Link}
                         href="/inventory/movements"
                         size="small"
                         variant="text"
@@ -656,8 +654,10 @@ export default async function DashboardPage() {
                     </Stack>
 
                     {stats.recentMovements.length > 0 ? (
+                      <>
                       <TableContainer
                         sx={{
+                          display: { xs: "none", sm: "block" },
                           border: "1px solid",
                           borderColor: "divider",
                           borderRadius: 1.75,
@@ -666,6 +666,7 @@ export default async function DashboardPage() {
                       >
                         <Table
                           size="small"
+                          aria-label={t.recentMovements}
                           sx={{
                             minWidth: 900,
                             whiteSpace: "nowrap",
@@ -745,6 +746,93 @@ export default async function DashboardPage() {
                           </TableBody>
                         </Table>
                       </TableContainer>
+                    <Stack
+                      component="section"
+                      aria-label={t.recentMovements}
+                      spacing={1}
+                      sx={{ display: { xs: "flex", sm: "none" } }}
+                    >
+                      {stats.recentMovements.map((movement) => (
+                        <Box
+                          key={movement.id}
+                          sx={{
+                            p: 1.5,
+                            border: "1px solid",
+                            borderColor: "divider",
+                            borderRadius: 1.75,
+                            bgcolor: "background.default",
+                          }}
+                        >
+                          <Stack
+                            direction="row"
+                            spacing={1.25}
+                            sx={{ alignItems: "flex-start", justifyContent: "space-between" }}
+                          >
+                            <Stack spacing={0.4} sx={{ minWidth: 0 }}>
+                              <Stack
+                                direction="row"
+                                spacing={0.75}
+                                sx={{ alignItems: "center", minWidth: 0 }}
+                              >
+                                <Chip
+                                  label={
+                                    (
+                                      t.movementTypes as Record<string, string>
+                                    )[movement.type] ?? movement.type
+                                  }
+                                  color={movementChipColor(movement.type)}
+                                  variant="outlined"
+                                  sx={{ flexShrink: 0 }}
+                                />
+                                <Typography
+                                  variant="body2"
+                                  noWrap
+                                  sx={{ minWidth: 0, fontWeight: 800 }}
+                                >
+                                  {movement.reference}
+                                </Typography>
+                              </Stack>
+                              <Typography
+                                variant="body2"
+                                sx={{ fontWeight: 700, overflowWrap: "anywhere" }}
+                              >
+                                {movement.productName}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {movement.productCode} · {movement.partyName}
+                              </Typography>
+                            </Stack>
+                            <Stack
+                              spacing={0.25}
+                              sx={{ alignItems: "flex-end", flexShrink: 0 }}
+                            >
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  color: movementQuantityColor(movement.type),
+                                  fontWeight: 800,
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                {movementQuantityLabel(
+                                  movement.type,
+                                  movement.quantity,
+                                  locale,
+                                )}
+                              </Typography>
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ whiteSpace: "nowrap" }}
+                              >
+                                {formatDate(movement.movementAt, locale)}
+                              </Typography>
+                            </Stack>
+                          </Stack>
+                        </Box>
+                      ))}
+                    </Stack>
+                      </>
                     ) : (
                       <Box
                         sx={{
@@ -778,6 +866,7 @@ export default async function DashboardPage() {
                             <ReceiptLongRounded fontSize="small" />
                           </Avatar>
                           <Typography
+                            component="h2"
                             variant="subtitle2"
                             sx={{ fontWeight: 800 }}
                           >

@@ -6,18 +6,15 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import DiamondRoundedIcon from "@mui/icons-material/DiamondRounded";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import {
   Alert,
-  Avatar,
   Box,
   Button,
   Card,
   Collapse,
-  Fade,
   FormControlLabel,
   IconButton,
   InputAdornment,
@@ -31,6 +28,8 @@ import { loginAction } from "@/actions/login";
 import { useLocale } from "@/shared/hooks/use-locale";
 import { pharmacyGradients } from "@/shared/theme/mui-theme";
 import { sapphireClinicalColors } from "@/theme/sapphire-clinical-colors";
+import { app } from "@/shared/constants/app";
+import { BrandLogo, BrandSpectrum } from "@/shared/ui/brand-logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { showError, showSuccess } from "@/shared/lib/toast";
@@ -168,24 +167,9 @@ export default function LoginForm() {
           }}
         />
 
-        <Stack spacing={2.5} sx={{ position: "relative", zIndex: 1 }}>
-          <Stack direction="row" spacing={1.75} sx={{ alignItems: "center" }}>
-            <Avatar
-              variant="rounded"
-              sx={{
-                width: 46,
-                height: 46,
-                borderRadius: 2.5,
-                background: pharmacyGradients.brandFlow,
-                boxShadow: `0 12px 28px -8px ${alpha(sapphireClinicalColors.brand.primary.main, 0.65)}`,
-              }}
-            >
-              <DiamondRoundedIcon fontSize="small" />
-            </Avatar>
-            <Typography variant="h3" sx={{ fontWeight: 700, letterSpacing: "-0.01em" }}>
-              {messages.common.appName}
-            </Typography>
-          </Stack>
+        <Stack spacing={1.25} sx={{ position: "relative", zIndex: 1 }}>
+          <BrandLogo variant="lockup" width={328} height={128} alt={app.name} priority />
+          <BrandSpectrum />
 
           <Typography
             variant="h5"
@@ -235,29 +219,20 @@ export default function LoginForm() {
         </Stack>
 
         <Box sx={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", px: { xs: 2.5, sm: 4 }, pb: 6 }}>
-          <Fade in timeout={450}>
-            <Card variant="glass" sx={{ width: "100%", maxWidth: 428, p: { xs: 3, sm: 5 } }}>
+          <Card variant="glass" sx={{ width: "100%", maxWidth: 428, p: { xs: 3, sm: 5 } }}>
               {/* mobile-only brand mark, since the panel above is hidden here */}
               <Stack
                 direction="row"
                 spacing={1.5}
                 sx={{ alignItems: "center", mb: 4, display: { xs: "flex", md: "none" } }}
               >
-                <Avatar
-                  variant="rounded"
-                  sx={{ borderRadius: 2, width: 40, height: 40, background: pharmacyGradients.brandFlow }}
-                >
-                  <DiamondRoundedIcon fontSize="small" />
-                </Avatar>
-                <Typography variant="h4" sx={{ fontWeight: 700 }}>
-                  {messages.common.appName}
-                </Typography>
+                <BrandLogo variant="lockup" width={224} height={88} alt={app.name} priority />
               </Stack>
 
               <Box component="form" onSubmit={onSubmit} noValidate>
                 <Stack spacing={3}>
                   <Stack spacing={0.75}>
-                    <Typography variant="h1">{messages.login.title}</Typography>
+                    <Typography variant="h1">{app.name}</Typography>
                     <Typography variant="body1" color="text.secondary">
                       {messages.login.subtitle}
                     </Typography>
@@ -350,8 +325,7 @@ export default function LoginForm() {
                   </Stack>
                 </Stack>
               </Box>
-            </Card>
-          </Fade>
+          </Card>
         </Box>
       </Box>
     </Box>

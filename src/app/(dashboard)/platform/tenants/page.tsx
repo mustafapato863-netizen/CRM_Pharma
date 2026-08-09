@@ -16,11 +16,35 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PlatformTenantsPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
+
+  let tenants: Awaited<ReturnType<typeof getPlatformTenantWorkspace>> | null = null;
+  let isArabic = false;
   try {
-    const tenants = await getPlatformTenantWorkspace();
-    const isArabic = (await getLocale()) === "ar";
-    return <PageShell><AppPageHeader title={isArabic ? "إدارة المنصة" : "Platform tenants"} description={isArabic ? "تحكم في الخطط واستعادة مساحات العملاء بأمان دون حذف بيانات العمل." : "Manage plan state and safe tenant recovery without deleting business data."} /><PlatformTenantsWorkspace tenants={tenants.map((tenant) => ({ id: tenant.id, displayName: tenant.displayName, slug: tenant.slug, industryProfile: tenant.industryProfile, status: tenant.status, subscription: tenant.subscription ? { plan: tenant.subscription.plan, status: tenant.subscription.status } : null, _count: tenant._count }))} /></PageShell>;
+    tenants = await getPlatformTenantWorkspace();
+    isArabic = (await getLocale()) === "ar";
   } catch {
     return <PageShell><Unauthorized /></PageShell>;
   }
+
+  if (!tenants) return <PageShell><Unauthorized /></PageShell>;
+
+  return (
+    <PageShell>
+      <AppPageHeader
+        title={isArabic ? "إدارة المنصة" : "Platform tenants"}
+        description={isArabic ? "تحكم في الخطط واستعادة مساحات العملاء بأمان دون حذف بيانات العمل." : "Manage plan state and safe tenant recovery without deleting business data."}
+      />
+      <PlatformTenantsWorkspace
+        tenants={tenants.map((tenant) => ({
+          id: tenant.id,
+          displayName: tenant.displayName,
+          slug: tenant.slug,
+          industryProfile: tenant.industryProfile,
+          status: tenant.status,
+          subscription: tenant.subscription ? { plan: tenant.subscription.plan, status: tenant.subscription.status } : null,
+          _count: tenant._count,
+        }))}
+      />
+    </PageShell>
+  );
 }

@@ -1,10 +1,14 @@
 "use server";
 
+import { auth } from "@/lib/auth";
+import { isAdminPermissions } from "@/lib/permissions";
 import { ASSISTANT_SYSTEM_PROMPT } from "../faq/system-summary";
 import {
   findInternalAssistantAnswer,
   recordAssistantQuestion,
 } from "../utils/question-log";
+import { findLocalCrmAnswer } from "../utils/local-crm-knowledge";
+import { logError } from "@/shared/lib/logger";
 
 export type AssistantMessageInput = {
   sender: "user" | "bot";
@@ -16,14 +20,41 @@ type AssistantContext = {
   pagePath?: string | null;
 };
 
-function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : "Assistant request failed.";
+const SAFE_EXTERNAL_ERROR =
+  "The external AI provider is unavailable. Please try a verified FAQ or a local CRM question.";
+
+export type AssistantProviderStatus = {
+  configured: boolean;
+  provider: "openai" | "gemini" | "local";
+  localAvailable: true;
+};
+
+/** Return provider health without returning credentials or provider payloads. */
+export async function getAssistantProviderStatusAction() {
+  const session = await auth();
+  if (!session?.user || !isAdminPermissions(session.user.permissions)) {
+    return { success: false, error: "Forbidden" } as const;
+  }
+
+  const configured = Boolean(process.env.API_AI_KEY?.trim());
+  const provider: AssistantProviderStatus["provider"] = configured
+    ? process.env.API_AI_KEY?.trim().startsWith("sk-")
+      ? "openai"
+      : "gemini"
+    : "local";
+
+  return {
+    success: true,
+    configured,
+    provider,
+    localAvailable: true,
+  } as const;
 }
 
 async function trackQuestion(
   prompt: string,
   context: AssistantContext,
-  source: "INTERNAL" | "EXTERNAL" | "UNANSWERED",
+  source: "LOCAL" | "INTERNAL" | "EXTERNAL" | "UNANSWERED",
 ) {
   try {
     await recordAssistantQuestion({
@@ -33,7 +64,7 @@ async function trackQuestion(
       source,
     });
   } catch (error) {
-    console.error("Assistant question tracking failed:", error);
+    logError("assistant.question_tracking_failed", error);
   }
 }
 
@@ -48,6 +79,20 @@ export async function askAssistantAction(
   }
 
   try {
+    const localAnswer = await findLocalCrmAnswer(
+      cleanPrompt,
+      context.locale ?? "en",
+    );
+
+    if (localAnswer) {
+      await trackQuestion(cleanPrompt, context, "LOCAL");
+      return {
+        success: true,
+        text: localAnswer.text,
+        source: "LOCAL" as const,
+      };
+    }
+
     const internalAnswer = await findInternalAssistantAnswer(
       cleanPrompt,
       context.locale ?? "en",
@@ -63,7 +108,7 @@ export async function askAssistantAction(
     }
   } catch (error) {
     // A retrieval failure must not prevent the configured provider from replying.
-    console.error("Internal assistant lookup failed:", error);
+    logError("assistant.internal_lookup_failed", error);
   }
 
   const apiKey = process.env.API_AI_KEY;
@@ -144,12 +189,12 @@ export async function askAssistantAction(
     await trackQuestion(cleanPrompt, context, "EXTERNAL");
     return { success: true, text, source: "EXTERNAL" as const };
   } catch (error: unknown) {
-    console.error("Assistant API Error:", error);
+    logError("assistant.external_provider_failed", error);
     await trackQuestion(cleanPrompt, context, "UNANSWERED");
     return {
       success: false,
       source: "UNANSWERED" as const,
-      error: errorMessage(error),
+      error: SAFE_EXTERNAL_ERROR,
     };
   }
 }

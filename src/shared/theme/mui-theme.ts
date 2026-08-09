@@ -444,7 +444,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
 
         styleOverrides: {
           root: {
-            minHeight: componentTokens.button.height,
+            minHeight: componentTokens.button.minTouchTarget,
             borderRadius: componentTokens.button.radius,
           },
         },
@@ -453,6 +453,8 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
       MuiIconButton: {
         styleOverrides: {
           root: {
+            minWidth: componentTokens.button.minTouchTarget,
+            minHeight: componentTokens.button.minTouchTarget,
             borderRadius: radiiTokens.pill,
           },
         },
@@ -469,6 +471,7 @@ export function createPharmacyTheme(direction: "ltr" | "rtl" = "ltr") {
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
+            minHeight: componentTokens.input.height,
             borderRadius: componentTokens.input.radius,
             backgroundColor: "var(--mui-palette-background-paper)",
 

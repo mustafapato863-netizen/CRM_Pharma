@@ -400,7 +400,7 @@ export function ProductsWorkspace({
               justifyContent: "space-between",
             }}
           >
-            <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+            <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 800 }}>
               {t("catalogTable")}
             </Typography>
             <Typography variant="caption" color="text.secondary">

@@ -16,6 +16,21 @@ export const sapphireClinicalColors = {
     },
   },
 
+  /**
+   * Industry accents are intentionally secondary to the ZGen platform blue.
+   * Use them for profile selection, module badges, and contextual highlights;
+   * keep the core navigation and actions on the platform palette.
+   */
+  industries: {
+    pharmacy: { main: "#13B8E6", soft: "#E5F8FD", contrastText: "#073B4C" },
+    foodManufacturing: { main: "#F59E0B", soft: "#FFF6DD", contrastText: "#5C3900" },
+    generalManufacturing: { main: "#8B5CF6", soft: "#F0EAFF", contrastText: "#2E146B" },
+    wholesale: { main: "#2563EB", soft: "#E8F0FF", contrastText: "#102A67" },
+    retail: { main: "#D946EF", soft: "#FDEBFF", contrastText: "#5F155F" },
+    restaurant: { main: "#F45D48", soft: "#FFF0EC", contrastText: "#6B2016" },
+    general: { main: "#0EA5A4", soft: "#E4FAF8", contrastText: "#064B4A" },
+  },
+
   light: {
     background: {
       default: "#F7F9FD",

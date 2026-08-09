@@ -37,14 +37,14 @@ export function LanguageSwitcher() {
   return (
     <>
       <ButtonBase
-        aria-label={messages.language.switchTo}
+        aria-label={`${messages.language.switchTo}: ${activeLanguage.shortLabel}`}
         aria-controls={open ? "language-menu" : undefined}
         aria-haspopup="menu"
         aria-expanded={open ? "true" : undefined}
         onClick={(event) => setAnchorEl(event.currentTarget)}
         sx={{
-          height: 34,
-          minWidth: 34,
+          height: 44,
+          minWidth: 44,
           borderRadius: 1.5,
           px: { xs: 0.5, sm: 0.75 },
           gap: 0.375,

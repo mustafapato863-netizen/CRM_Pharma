@@ -1,13 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="g" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#0EA5E9"/>
-      <stop offset="1" stop-color="#6366F1"/>
-    </linearGradient>
-  </defs>
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#g)"/>
-  <rect x="21" y="15" width="22" height="34" rx="7" fill="white" opacity="0.96"/>
-  <rect x="17" y="27" width="30" height="10" rx="5" fill="#0EA5E9" opacity="0.9"/>
-  <rect x="27" y="17" width="10" height="30" rx="5" fill="#0EA5E9" opacity="0.9"/>
-  <circle cx="50" cy="14" r="4" fill="#ECFEFF" opacity="0.95"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <path d="M12 22h28c9 0 12 5 18 11M12 34h34c7 0 10 4 13 9M12 46h36c6 0 9 3 12 6M12 58h38M12 70h36c6 0 9-3 12-6M12 82h34c7 0 10-4 13-9M12 94h28c9 0 12-5 18-11" stroke="#2563EB" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="59" cy="58" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="8"/>
+  <path d="M68 50c10-10 14-18 24-28M70 61c11-7 16-15 25-26" stroke="#2563EB" stroke-width="8" stroke-linecap="round"/>
+  <path d="m88 23 23-10-10 25-6-9-7-6Z" fill="#2563EB"/>
 </svg>

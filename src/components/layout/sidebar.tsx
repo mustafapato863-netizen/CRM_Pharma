@@ -30,12 +30,12 @@ import {
   WarehouseOutlined,
 } from "@mui/icons-material";
 import {
-  Avatar,
   Box,
   Divider,
   Drawer,
   IconButton,
   List,
+  ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
@@ -47,6 +47,8 @@ import type { PermissionMap } from "@/lib/permissions";
 import { hasPermission, isAdminPermissions } from "@/lib/permissions";
 import { useLocale } from "@/shared/hooks/use-locale";
 import { componentTokens } from "@/shared/theme/tokens";
+import { app } from "@/shared/constants/app";
+import { BrandLogo } from "@/shared/ui/brand-logo";
 
 type SidebarItemKey =
   | "dashboard"
@@ -380,6 +382,9 @@ export function Sidebar({
       sx={{
         height: "100%",
         minHeight: 0,
+        minWidth: 0,
+        width: "100%",
+        overflowX: "hidden",
         bgcolor: "background.paper",
         backgroundImage: "var(--ds-gradient-panel)",
       }}
@@ -390,6 +395,10 @@ export function Sidebar({
           alignItems: "center",
           justifyContent: isCollapsed ? "center" : "space-between",
           minHeight: { xs: 56, md: 64 },
+          minWidth: 0,
+          width: "100%",
+          boxSizing: "border-box",
+          overflow: "hidden",
           px: isCollapsed ? 0.75 : 2,
           gap: isCollapsed ? 0.5 : 1,
           borderBottom: "1px solid",
@@ -401,52 +410,25 @@ export function Sidebar({
           component={Link}
           href="/dashboard"
           onClick={onMobileClose}
-          aria-label={messages.common.appName}
+          aria-label={app.name}
           sx={{
             display: "flex",
             alignItems: "center",
             justifyContent: isCollapsed ? "center" : "flex-start",
-            gap: isCollapsed ? 0 : 1.25,
+            flex: isCollapsed ? "0 0 auto" : "1 1 auto",
             minWidth: 0,
+            maxWidth: "100%",
+            overflow: "hidden",
             color: "text.primary",
             textDecoration: "none",
           }}
         >
-          <Avatar
-            variant="rounded"
-            sx={{
-              width: isCollapsed ? 30 : 32,
-              height: isCollapsed ? 30 : 32,
-              flexShrink: 0,
-              borderRadius: componentTokens.navigation.radius,
-              color: "primary.contrastText",
-              fontSize: 14,
-              fontWeight: 900,
-              background:
-                "linear-gradient(135deg, var(--mui-palette-primary-main), var(--mui-palette-secondary-main))",
-              boxShadow:
-                "0 8px 18px color-mix(in srgb, var(--mui-palette-primary-main) 28%, transparent)",
-            }}
-          >
-            P
-          </Avatar>
-          <Box sx={{ minWidth: 0, display: isCollapsed ? "none" : "block" }}>
-            <Typography
-              variant="subtitle2"
-              noWrap
-              sx={{ fontWeight: 800, lineHeight: 1.2 }}
-            >
-              {messages.common.appName}
-            </Typography>
-            <Typography
-              variant="caption"
-              noWrap
-              color="text.secondary"
-              sx={{ display: "block", mt: 0.125, lineHeight: 1.2 }}
-            >
-              {messages.common.version}
-            </Typography>
-          </Box>
+          <BrandLogo
+            variant={isCollapsed ? "mark" : "lockup"}
+            width={isCollapsed ? 30 : 196}
+            height={isCollapsed ? 30 : 56}
+            alt={app.name}
+          />
         </Box>
 
         {showCollapseControl ? (
@@ -456,8 +438,9 @@ export function Sidebar({
               onClick={onToggle}
               size="small"
               sx={{
-                width: isCollapsed ? 30 : 34,
-                height: isCollapsed ? 30 : 34,
+                width: isCollapsed ? 30 : 44,
+                height: isCollapsed ? 30 : 44,
+                flex: isCollapsed ? "0 0 30px" : "0 0 44px",
                 borderRadius: componentTokens.navigation.radius,
                 border: "1px solid",
                 borderColor: "divider",
@@ -477,8 +460,9 @@ export function Sidebar({
               size="small"
               sx={{
                 display: { lg: "none" },
-                width: 34,
-                height: 34,
+                width: 44,
+                height: 44,
+                flex: "0 0 44px",
                 borderRadius: componentTokens.navigation.radius,
                 border: "1px solid",
                 borderColor: "divider",
@@ -526,7 +510,6 @@ export function Sidebar({
 
                 const itemButton = (
                   <ListItemButton
-                    key={item.href}
                     component={Link}
                     href={item.href}
                     selected={active}
@@ -538,7 +521,7 @@ export function Sidebar({
                       justifyContent: isCollapsed ? "center" : "flex-start",
                       px: isCollapsed ? 0.75 : 1.25,
                       borderRadius: componentTokens.navigation.radius,
-                      color: active ? "primary.main" : "text.secondary",
+                      color: active ? "primary.dark" : "text.secondary",
                       transition: theme.transitions.create(
                         ["background-color", "color"],
                         { duration: theme.transitions.duration.shorter },
@@ -555,8 +538,8 @@ export function Sidebar({
                       },
                       "&.Mui-selected": {
                         bgcolor: "action.selected",
-                        color: "primary.main",
-                        "& .MuiListItemIcon-root": { color: "primary.main" },
+                        color: "primary.dark",
+                        "& .MuiListItemIcon-root": { color: "primary.dark" },
                         "&:hover": { bgcolor: "action.selected" },
                       },
                     })}
@@ -581,16 +564,19 @@ export function Sidebar({
                   </ListItemButton>
                 );
 
-                return isCollapsed ? (
-                  <Tooltip
-                    key={item.href}
-                    title={messages.sidebar[item.key]}
-                    placement={locale === "ar" ? "left" : "right"}
-                  >
-                    {itemButton}
-                  </Tooltip>
-                ) : (
-                  itemButton
+                return (
+                  <ListItem key={item.href} disablePadding>
+                    {isCollapsed ? (
+                      <Tooltip
+                        title={messages.sidebar[item.key]}
+                        placement={locale === "ar" ? "left" : "right"}
+                      >
+                        {itemButton}
+                      </Tooltip>
+                    ) : (
+                      itemButton
+                    )}
+                  </ListItem>
                 );
               })}
             </List>
@@ -633,7 +619,9 @@ export function Sidebar({
           },
         }}
       >
-        {renderContent(collapsed, true)}
+        <Box component="nav" aria-label="Primary navigation" sx={{ height: "100%" }}>
+          {renderContent(collapsed, true)}
+        </Box>
       </Drawer>
 
       <Drawer
@@ -653,7 +641,9 @@ export function Sidebar({
           },
         }}
       >
-        {renderContent(false, false)}
+        <Box component="nav" aria-label="Primary navigation" sx={{ height: "100%" }}>
+          {renderContent(false, false)}
+        </Box>
       </Drawer>
     </>
   );

@@ -1,4 +1,5 @@
 export { sapphireClinicalColors } from "./colors";
+export { sapphireClinicalColors as zgenColors } from "./colors";
 export { designGradients } from "./gradients";
 export { surfaceRecipes } from "./surfaces";
 export { spacingTokens } from "./spacing";

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button, Stack } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
@@ -66,7 +65,6 @@ export default async function NewBatchPage({
           ]}
           action={
             <Button
-              component={Link}
               href="/batches"
               variant="outlined"
               startIcon={<ArrowBack />}
