@@ -36,6 +36,7 @@ export const translations: Record<Locale, Record<string, any>> = {
       viewDetails: "View details",
       goBack: "Go Back",
       goDashboard: "Go to Dashboard",
+      goHome: "Go to ZainX home",
     },
     appearance: {
       label: "Appearance",
@@ -57,6 +58,7 @@ export const translations: Record<Locale, Record<string, any>> = {
       placeholderUsername: "owner",
       brandTitle: "ZainX Multi-Industry Platform",
       brandSubtitle: "Smarter business. One system.",
+      brandFocus: "One connected workspace for every industry.",
       brandDescription:
         "A clear, secure workspace for pharmacy, manufacturing, wholesale, retail, restaurants, and general business.",
       featureSecure: "Secure access",
@@ -106,6 +108,7 @@ export const translations: Record<Locale, Record<string, any>> = {
       notFound: "Page not found",
       notFoundDescription:
         "The page you are looking for does not exist or may have been moved.",
+      notFoundRedirect: "Returning you to the ZainX home page…",
       comingSoon: "Coming soon",
       comingSoonDescription:
         "This feature is planned but not available yet. It will be added in a future release.",
@@ -625,6 +628,7 @@ export const translations: Record<Locale, Record<string, any>> = {
       viewDetails: "عرض التفاصيل",
       goBack: "رجوع",
       goDashboard: "الذهاب إلى لوحة التحكم",
+      goHome: "العودة إلى الصفحة الرئيسية لـ ZainX",
     },
     appearance: {
       label: "المظهر",
@@ -644,10 +648,11 @@ export const translations: Record<Locale, Record<string, any>> = {
       welcomeBack: "مرحبًا بعودتك.",
       version: "الإصدار 1.0",
       placeholderUsername: "المالك",
-      brandTitle: "Sapphire Clinical Glass",
-      brandSubtitle: "نظام مرئي احترافي مميز",
+      brandTitle: "منصة ZainX متعددة الصناعات",
+      brandSubtitle: "أعمال أذكى. نظام واحد.",
+      brandFocus: "مساحة عمل واحدة مترابطة لكل الصناعات.",
       brandDescription:
-        "وصول سريع وواضح وآمن لأعمال الصيدلية اليومية عبر الواجهات الفاتحة والداكنة.",
+        "مساحة عمل واضحة وآمنة لإدارة المخزون والمبيعات والتصنيع والتوزيع من نظام واحد.",
       featureSecure: "دخول آمن",
       featureLocale: "جاهز للعربية والإنجليزية",
       featureTheme: "المظهر الفاتح والداكن والتلقائي",
@@ -694,6 +699,7 @@ export const translations: Record<Locale, Record<string, any>> = {
       loading: "جارٍ التحميل...",
       notFound: "الصفحة غير موجودة",
       notFoundDescription: "الصفحة التي تبحث عنها غير موجودة أو ربما تم نقلها.",
+      notFoundRedirect: "سيتم إعادتك إلى الصفحة الرئيسية لـ ZainX…",
       comingSoon: "قريبًا",
       comingSoonDescription:
         "هذه الميزة مخطط لها ولكنها غير متاحة حاليًا وستُضاف في إصدار لاحق.",

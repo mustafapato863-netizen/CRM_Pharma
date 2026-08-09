@@ -39,15 +39,15 @@ test("login page is reachable", async ({ page }) => {
 test("login page exposes complete private-app metadata", async ({ page }) => {
   await page.goto("/login");
 
-  await expect(page).toHaveTitle(/Sign in \| ZGen/);
+  await expect(page).toHaveTitle(/Sign in \| ZainX/);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    /multi-industry business platform/i,
+    /unified multi-industry operating platform/i,
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/login$/);
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     "content",
-    /Sign in \| ZGen/,
+    /Sign in \| ZainX/,
   );
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/i);

@@ -121,3 +121,17 @@ Install the project dependencies, configure the existing `.env` for the new data
 - [completed] Implement an Arabic-first analytics workspace inspired by the supplied reference
 - [completed] Add richer KPIs, filters, visual summaries, quick actions, and a detailed inventory table without changing database data
 - [completed] Verify light/dark mode, RTL, responsive geometry, accessibility, and production build behavior
+
+## Release UI/UX Sweep and Main Upload
+
+- [completed] Establish a clean baseline and inventory shared components/routes
+- [completed] Audit and fix cross-system UI/UX, accessibility, responsive, RTL, and navigation defects
+- [completed] Verify every route/component with lint, typecheck, tests, production build, and browser smoke
+- [completed] Commit the complete release and push to `origin/main`
+
+### Errors Encountered
+
+- [logged] The first standalone full-audit command omitted its production server and received `ERR_CONNECTION_REFUSED`; rerun through the server lifecycle helper.
+- [logged] The helper-managed audit server dropped the connection during credentials navigation; use a foreground production server for the audit, matching the proven E2E approach.
+- [logged] The failed helper left the exact port listener active; stopped only that listener before starting the foreground audit server.
+- [logged] The foreground audit server used the repository's default `NEXTAUTH_URL` (`localhost:3000`), so credentials redirect attempted that unavailable host; restart with `NEXTAUTH_URL` set to the audit origin.

@@ -153,3 +153,34 @@
 - Final dependency audit passes the required production threshold with 0 high and 0 critical advisories; 2 moderate ExcelJS/uuid advisories remain.
 - Final restore, security, load, route-geometry, and Lighthouse artifacts are present. Lighthouse medians are mobile performance 70, desktop performance 99, accessibility 100/100, and best-practices 100/100.
 - Remaining strict performance blockers are measured, not inferred: shared first-load JavaScript is 102 kB versus the 90 kB target, and mobile Lighthouse performance is 70 versus the 90 target. The release gate correctly remains blocked until those targets are closed.
+
+## Release UI/UX Sweep (2026-08-09)
+
+### Requirements
+
+- Review the entire system UI/UX and shared components, not only one route.
+- Fix issues discovered during the pass, then verify the shipped production build.
+- Commit and push the resulting release to the repository's `main` branch.
+
+### Baseline
+
+- The working tree already contains the prior ZainX login and 404 improvements, plus existing local audit/support artifacts.
+- The project is a Next.js 16.3.0 App Router application using MUI, Prisma, next-intl, and a shared ZainX design-token layer.
+- Existing audit evidence reports broad route coverage and prior fixes for breadcrumbs, touch targets, mobile movement cards, assistant semantics, and reports layout. This sweep will validate the current tree rather than assume older evidence is still current.
+
+### First production-browser findings
+
+- The smoke metadata test still expected the retired `ZGen` brand name; the application correctly renders `ZainX`. The test was updated to assert the current brand.
+- The full geometry sweep found the global `.MuiInputBase-input` override had been relaxed for the login label fix, which made real input/select elements measure below the 44px touch baseline across many routes. The global target is restored and the compact override is now scoped only to the login surface.
+- The metadata smoke test also contained an outdated description assertion; it now matches the canonical ZainX site description.
+- The first full-audit attempt did not start its server and failed before app interaction; this is a harness lifecycle issue, not an application failure.
+- The helper-managed rerun also dropped the connection during login; the production E2E suite remains stable, so the full audit will use a foreground server with an explicit port.
+- The foreground audit reproduced the failure as an auth callback-origin mismatch: `signIn` redirected to `localhost:3000` from `.env`, while the audit server was on 3107. This is harness configuration; production E2E explicitly overrides `NEXTAUTH_URL` and passes.
+
+### Final verification findings
+
+- Full foreground audit completed current production output: 62 route checks, 28 smoke checks, 10 RTL checks, 0 console errors, 0 page errors, and 0 HTTP errors.
+- The audit recorded 2,486 `net::ERR_ABORTED` requests, all Next.js RSC prefetch cancellations during rapid navigation; no failed document/API response accompanied them.
+- The audit's remaining accessibility/touch counts are false positives from hidden MUI native select inputs and controls whose accessible names are supplied through associated labels; the stricter production geometry + axe suite reports zero violations.
+- Final Playwright suite passed 14/14, including the full seven-viewport route geometry and axe sweep.
+- Release gate evidence is current: bundle budget passes its tracked route limits but remains pending the strict 90 kB shared target (102 kB); Lighthouse is accessibility/best-practice 100 and desktop performance 98, but mobile performance remains 70 against the 90 target. These are measured performance blockers, not UI correctness failures.

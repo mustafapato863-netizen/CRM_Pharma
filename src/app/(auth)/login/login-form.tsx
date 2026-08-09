@@ -42,11 +42,40 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
+function LoginBrandLockup({ mobile = false }: { mobile?: boolean }) {
+  return (
+    <Stack direction="row" spacing={{ xs: 1, md: 1.5 }} sx={{ alignItems: "center" }}>
+      <BrandLogo
+        variant="mark"
+        width={mobile ? 64 : 94}
+        height={mobile ? 48 : 70}
+        alt=""
+        priority
+      />
+      <Typography
+        component="span"
+        sx={{
+          color: "#F8FAFC",
+          fontFamily: '"Sora", "Segoe UI", sans-serif',
+          fontSize: mobile ? "1.75rem" : "2.6rem",
+          fontWeight: 750,
+          letterSpacing: "-0.065em",
+          lineHeight: 1,
+        }}
+      >
+        Zain<span style={{ color: "#00E0C6" }}>X</span>
+      </Typography>
+    </Stack>
+  );
+}
+
 export default function LoginForm() {
   const router = useRouter();
   const { messages } = useLocale();
   const [serverError, setServerError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [isEntering, setIsEntering] = useState(true);
+  const [isSuccess, setIsSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [lastUsername, setLastUsername] = useState("");
 
@@ -65,11 +94,14 @@ export default function LoginForm() {
   });
 
   useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setIsEntering(false));
     const saved = window.localStorage.getItem("pharmacy-crm:last-username");
     if (saved) {
       setLastUsername(saved);
       setValue("username", saved);
     }
+
+    return () => window.cancelAnimationFrame(frame);
   }, [setValue]);
 
   const onSubmit = handleSubmit((values) => {
@@ -110,13 +142,57 @@ export default function LoginForm() {
       }
 
       showSuccess(messages.login.welcomeBack);
+      setIsSuccess(true);
+      await new Promise((resolve) => window.setTimeout(resolve, 680));
       router.replace(signInResult?.url ?? "/dashboard");
       router.refresh();
     });
   });
 
   return (
-      <Box component="main" sx={{ minHeight: "100vh", display: "flex" }}>
+    <Box
+      component="main"
+      data-login-state={isSuccess ? "success" : isEntering ? "entering" : "ready"}
+      aria-busy={isPending}
+      sx={{
+        minHeight: "100svh",
+        display: "flex",
+        position: "relative",
+        overflow: "hidden",
+        backgroundColor: "#071126",
+        backgroundImage:
+          "radial-gradient(circle at 74% 18%, rgba(0,178,255,0.16), transparent 30%), radial-gradient(circle at 78% 88%, rgba(0,224,198,0.12), transparent 34%), linear-gradient(135deg, #071126 0%, #0A0F23 48%, #0D1B3D 100%)",
+        backgroundSize: "140% 140%, 140% 140%, 180% 180%",
+        animation: "loginGradientShift 18s ease-in-out infinite",
+        "@keyframes loginGradientShift": {
+          "0%, 100%": { backgroundPosition: "0% 50%, 100% 70%, 0% 50%" },
+          "50%": { backgroundPosition: "100% 34%, 0% 54%, 100% 50%" },
+        },
+        "&[data-login-state='success'] .login-form-surface": {
+          opacity: 0.35,
+          transform: "translateY(14px) scale(0.985)",
+        },
+        "&[data-login-state='success'] .login-brand-lockup": {
+          animation: "loginLogoExit 620ms cubic-bezier(0.2, 0.75, 0.25, 1) forwards",
+        },
+        "@keyframes loginLogoExit": {
+          "0%": { transform: "translateY(0) scale(1)", filter: "brightness(1)" },
+          "45%": { transform: "translateY(-8px) scale(1.045)", filter: "brightness(1.2)" },
+          "100%": { transform: "translateY(-28px) scale(0.78)", filter: "brightness(1.35)", opacity: 0 },
+        },
+        "@media (prefers-reduced-motion: reduce)": {
+          animation: "none",
+          "&[data-login-state='success'] .login-form-surface": {
+            opacity: 0.6,
+            transform: "none",
+          },
+          "&[data-login-state='success'] .login-brand-lockup": {
+            animation: "none",
+            opacity: 0.35,
+          },
+        },
+      }}
+    >
       {/* --------------------------------------------------------------- */}
       {/* Brand panel — the dark, gradient-lit cover treatment from the   */}
       {/* design system's title page, with the brand-flow gradient as an */}
@@ -125,14 +201,22 @@ export default function LoginForm() {
       <Box
         sx={{
           display: { xs: "none", md: "flex" },
-          flex: "0 0 42%",
+          flex: "0 0 44%",
+          minHeight: "100svh",
           position: "relative",
           overflow: "hidden",
           flexDirection: "column",
           justifyContent: "space-between",
-          p: 6,
+          p: { md: 6, lg: 8 },
           color: sapphireClinicalColors.dark.text.primary,
-          background: `linear-gradient(165deg, ${sapphireClinicalColors.dark.background.default} 0%, ${sapphireClinicalColors.dark.background.paper} 55%, ${sapphireClinicalColors.dark.background.elevated} 100%)`,
+          background: `linear-gradient(165deg, ${sapphireClinicalColors.ink.deepest} 0%, ${sapphireClinicalColors.dark.background.paper} 55%, ${sapphireClinicalColors.dark.background.elevated} 100%)`,
+          backgroundSize: "180% 180%",
+          animation: "loginPanelShift 22s ease-in-out infinite",
+          "@keyframes loginPanelShift": {
+            "0%, 100%": { backgroundPosition: "0% 50%" },
+            "50%": { backgroundPosition: "100% 42%" },
+          },
+          "@media (prefers-reduced-motion: reduce)": { animation: "none" },
         }}
       >
         {/* aurora — a soft, slowly drifting wash of the brand gradient */}
@@ -168,7 +252,22 @@ export default function LoginForm() {
         />
 
         <Stack spacing={1.25} sx={{ position: "relative", zIndex: 1 }}>
-          <BrandLogo variant="lockup" width={328} height={128} alt={app.name} priority />
+          <Box
+            className="login-brand-lockup"
+            sx={{
+              width: "fit-content",
+              transformOrigin: "center left",
+              animation: "loginLogoReveal 760ms cubic-bezier(0.2, 0.75, 0.25, 1) both",
+              "@keyframes loginLogoReveal": {
+                "0%": { opacity: 0, transform: "translateY(18px) scale(0.88)", filter: "blur(8px)" },
+                "65%": { opacity: 1, transform: "translateY(-3px) scale(1.02)", filter: "blur(0)" },
+                "100%": { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)" },
+              },
+              "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+            }}
+          >
+            <LoginBrandLockup />
+          </Box>
           <BrandSpectrum />
 
           <Typography
@@ -179,10 +278,51 @@ export default function LoginForm() {
               lineHeight: 1.4,
               maxWidth: 360,
               color: alpha(sapphireClinicalColors.dark.text.primary, 0.82),
+              textWrap: "pretty",
             }}
           >
             {messages.login.brandSubtitle}
           </Typography>
+        </Stack>
+
+        <Stack
+          spacing={1.25}
+          sx={{
+            position: "relative",
+            zIndex: 1,
+            maxWidth: 390,
+            alignSelf: "flex-start",
+            py: 3,
+          }}
+        >
+          <Typography
+            variant="overline"
+            sx={{ color: "#67D9FF", fontWeight: 850, letterSpacing: "0.16em" }}
+          >
+            {messages.login.brandTitle}
+          </Typography>
+          <Typography
+            variant="h4"
+            sx={{
+              fontWeight: 750,
+              letterSpacing: "-0.045em",
+              lineHeight: 1.12,
+              color: "#F8FAFC",
+              textWrap: "balance",
+            }}
+          >
+            {messages.login.brandFocus}
+          </Typography>
+          <Box
+            aria-hidden="true"
+            sx={{
+              width: 112,
+              height: 4,
+              borderRadius: 999,
+              background: "var(--ds-color-brand-gradient)",
+              boxShadow: "0 0 28px rgba(0,178,255,0.42)",
+            }}
+          />
         </Stack>
 
         <Typography
@@ -206,39 +346,154 @@ export default function LoginForm() {
       {/* elevated surface.                                                */}
       {/* --------------------------------------------------------------- */}
       <Box
+        className="login-form-column"
         sx={{
           flex: 1,
           display: "flex",
           flexDirection: "column",
           minHeight: "100vh",
+          position: "relative",
+          overflow: "hidden",
+          backgroundColor: "rgba(7, 17, 38, 0.58)",
+          "&::before": {
+            content: '""',
+            position: "absolute",
+            width: 460,
+            height: 460,
+            borderRadius: "50%",
+            insetInlineEnd: "-18%",
+            insetBlockEnd: "-26%",
+            background: "radial-gradient(circle, rgba(0,224,198,0.2) 0%, rgba(0,178,255,0.08) 38%, transparent 72%)",
+            filter: "blur(16px)",
+            animation: "loginOrbDrift 14s ease-in-out infinite",
+            pointerEvents: "none",
+          },
+          "&::after": {
+            content: '""',
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            opacity: 0.2,
+            backgroundImage: "radial-gradient(rgba(103,217,255,0.26) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+            maskImage: "linear-gradient(135deg, transparent 0%, black 42%, transparent 100%)",
+          },
+          "@keyframes loginOrbDrift": {
+            "0%, 100%": { transform: "translate3d(0, 0, 0) scale(1)" },
+            "50%": { transform: "translate3d(-10%, -8%, 0) scale(1.1)" },
+          },
+          "@media (prefers-reduced-motion: reduce)": {
+            "&::before": { animation: "none" },
+          },
         }}
       >
-        <Stack direction="row" sx={{ justifyContent: "flex-end", alignItems: "center", gap: 0.5, p: { xs: 2, sm: 3 } }}>
+        <Stack
+          direction="row"
+          sx={{
+            position: "relative",
+            zIndex: 1,
+            justifyContent: "flex-end",
+            alignItems: "center",
+            gap: 0.5,
+            p: { xs: 2, sm: 3 },
+          }}
+        >
           <LanguageSwitcher />
           <ThemeToggle />
         </Stack>
 
-        <Box sx={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", px: { xs: 2.5, sm: 4 }, pb: 6 }}>
-          <Card variant="glass" sx={{ width: "100%", maxWidth: 428, p: { xs: 3, sm: 5 } }}>
+        <Box
+          sx={{
+            position: "relative",
+            zIndex: 1,
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            px: { xs: 2, sm: 4, lg: 7 },
+            pb: { xs: 3, sm: 6 },
+          }}
+        >
+          <Card
+            className="login-form-surface"
+            variant="outlined"
+            sx={{
+              width: "100%",
+              maxWidth: 448,
+              p: { xs: 2.5, sm: 4.5 },
+              borderRadius: 3,
+              borderColor: "rgba(103,217,255,0.22)",
+              backgroundColor: "rgba(13,27,61,0.92)",
+              backgroundImage: "linear-gradient(145deg, rgba(255,255,255,0.12), transparent 32%), linear-gradient(160deg, rgba(13,27,61,0.98), rgba(10,15,35,0.96))",
+              boxShadow: "0 24px 70px rgba(0,0,0,0.26), 0 0 0 1px rgba(37,99,235,0.08)",
+              transition: "opacity 360ms ease, transform 360ms ease",
+              color: "#F8FAFC",
+              // Keep the global 44px touch target while allowing the floating
+              // labels to own the compact login-field interior.
+              "& .MuiInputBase-input": {
+                minHeight: "0 !important",
+                height: "auto !important",
+                minWidth: "0 !important",
+              },
+              "& .MuiInputLabel-root": {
+                color: "rgba(203,213,225,0.78)",
+                "&.Mui-focused": { color: "#67D9FF" },
+              },
+              "& .MuiOutlinedInput-root": {
+                backgroundColor: "rgba(7,17,38,0.58)",
+                color: "#F8FAFC",
+                "& .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(148,163,184,0.3)" },
+                "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "rgba(103,217,255,0.6)" },
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#00B2FF", borderWidth: 1 },
+              },
+              "& .MuiOutlinedInput-input": { color: "#F8FAFC", caretColor: "#00B2FF" },
+              "& .MuiFormHelperText-root": { color: "rgba(203,213,225,0.72)" },
+              "& .MuiFormControlLabel-label": { color: "rgba(203,213,225,0.86)" },
+              "& .MuiIconButton-root": { color: "rgba(248,250,252,0.8)" },
+              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+            }}
+          >
               {/* mobile-only brand mark, since the panel above is hidden here */}
               <Stack
                 direction="row"
                 spacing={1.5}
-                sx={{ alignItems: "center", mb: 4, display: { xs: "flex", md: "none" } }}
+                sx={{ alignItems: "center", mb: { xs: 3, sm: 4 }, display: { xs: "flex", md: "none" } }}
               >
-                <BrandLogo variant="lockup" width={224} height={88} alt={app.name} priority />
+                <Box className="login-brand-lockup" sx={{ transformOrigin: "center left" }}>
+                  <LoginBrandLockup mobile />
+                </Box>
               </Stack>
 
               <Box component="form" onSubmit={onSubmit} noValidate>
-                <Stack spacing={3}>
+                <Stack spacing={{ xs: 2.5, sm: 3 }}>
                   <Stack spacing={0.75}>
-                    <Typography variant="h1">{app.name}</Typography>
-                    <Typography variant="body1" color="text.secondary">
+                    <Typography
+                      variant="h1"
+                      sx={{
+                        fontSize: { xs: "2rem", sm: "2.35rem" },
+                        fontWeight: 800,
+                        letterSpacing: "-0.055em",
+                        color: "#F8FAFC",
+                      }}
+                    >
+                      {app.name}
+                    </Typography>
+                    <Typography variant="body1" sx={{ color: "rgba(248,250,252,0.72)", lineHeight: 1.55 }}>
                       {messages.login.subtitle}
                     </Typography>
+                    <Box
+                      aria-hidden="true"
+                      sx={{
+                        width: 48,
+                        height: 3,
+                        mt: 0.5,
+                        borderRadius: 999,
+                        background: "var(--ds-color-brand-gradient)",
+                      }}
+                    />
                   </Stack>
 
-                  <Stack spacing={2.25}>
+                  <Stack spacing={2}>
                     <TextField
                       label={messages.login.username}
                       autoComplete="username"
@@ -248,6 +503,7 @@ export default function LoginForm() {
                       {...register("username")}
                       error={Boolean(errors.username)}
                       helperText={errors.username?.message}
+                      slotProps={{ inputLabel: { shrink: true } }}
                     />
 
                     <TextField
@@ -260,6 +516,7 @@ export default function LoginForm() {
                       error={Boolean(errors.password)}
                       helperText={errors.password?.message}
                       slotProps={{
+                        inputLabel: { shrink: true },
                         input: {
                           endAdornment: (
                             <InputAdornment position="end">
@@ -300,7 +557,22 @@ export default function LoginForm() {
                       fullWidth
                       disabled={isPending}
                       endIcon={!isPending ? <ArrowForwardRoundedIcon /> : null}
-                      sx={{ minHeight: 50, fontSize: 16 }}
+                      sx={{
+                        minHeight: 52,
+                        fontSize: 16,
+                        fontWeight: 800,
+                        background: "var(--ds-color-brand-gradient)",
+                        boxShadow: "0 12px 28px rgba(0,178,255,0.2)",
+                        transition: "transform 180ms ease, box-shadow 180ms ease, filter 180ms ease",
+                        "&:hover": {
+                          background: "var(--ds-color-brand-gradient)",
+                          filter: "brightness(1.08)",
+                          transform: "translateY(-1px)",
+                          boxShadow: "0 16px 32px rgba(0,178,255,0.28)",
+                        },
+                        "&:active": { transform: "translateY(0)" },
+                        "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                      }}
                     >
                       {isPending ? (
                         <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>

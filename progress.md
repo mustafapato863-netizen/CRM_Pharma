@@ -114,3 +114,22 @@
 - Migrated the security boundary from deprecated `src/middleware.ts` to Next 16 `src/proxy.ts`, updated the security-review evidence script, and fixed missing party metadata by using the existing `parties.details` translation.
 - Added reproducible backup/restore, security-review, authenticated load-test, bundle-evidence, and Lighthouse median scripts/artifacts. High/critical dependency audit findings are now zero.
 - Strict release gate is reduced to two measured performance blockers: 102 kB shared JS versus the 90 kB target and mobile Lighthouse performance median 70 versus 90; desktop performance and accessibility/best-practice scores pass.
+
+## Release UI/UX sweep and main upload (2026-08-09)
+
+- Started a full-system UI/UX release pass requested by the user.
+- Read the planning-with-files and UI/UX Pro Max guidance; the pass will prioritize accessibility, touch targets, responsive layout, route recovery, and production verification.
+- Confirmed the current branch is `main`, with prior login and 404 changes still uncommitted and the repository containing existing audit/support artifacts.
+- Baseline `npm run check` passed: lint, typecheck, 28 unit tests, Prisma generation, and production build.
+- Production E2E found two actionable failures: a stale `ZGen` expectation in `tests/e2e/smoke.spec.ts`, and widespread below-44px real input/select geometry caused by the login-specific global input-height relaxation.
+- Updated the metadata test to assert ZainX and scoped the compact input-height override to `.login-form-surface` while restoring the global 44px touch baseline.
+- The rerun exposed a second stale metadata assertion (the description wording had changed to the canonical ZainX site description); updated the test to the current copy.
+- Full audit attempt 1 failed immediately because it was run without a server; the next attempt uses the production server lifecycle helper and an isolated temporary output directory.
+- Helper-managed full audit attempt 2 reached the server but lost the connection during login; switching to a foreground production server to avoid the known lifecycle race.
+- The failed helper left port 3107 occupied; verified the exact listener and stopped only that process before the foreground retry.
+- Foreground audit attempt 3 reached the login page but the auth callback targeted the default `localhost:3000`; confirmed via Playwright request-failure instrumentation and will restart with `NEXTAUTH_URL=http://127.0.0.1:3107`.
+- Foreground full audit completed successfully with the corrected auth origin: 62 route checks, 28 smoke checks, 10 RTL checks, 0 console/page/HTTP errors. The 2,486 request failures were all cancelled RSC prefetches during rapid route traversal.
+- The audit's heuristic unlabeled/small-control findings were inspected and traced to hidden MUI native select inputs/label associations; the production geometry + axe test is the authoritative check and passed.
+- Final full Playwright suite passed 14/14, including seven viewport widths, route geometry, axe, smoke, RTL, reports, assistant, health, and security headers.
+- Integration tests passed 8 files/20 tests and bundle budgets passed. The strict release gate remains pending only on measured bundle/mobile-Lighthouse targets: shared first load 102 kB vs 90 kB and mobile performance median 70 vs 90; desktop performance 98 and accessibility/best-practice 100.
+- Committed the verified UI/UX release as `1a89eea` (`Polish ZainX UI and release verification`); the next step is pushing `main` to `origin`.
